@@ -15,7 +15,9 @@
     "addTarget": "No se pudo agregar el destino.",
     "adjustStock": "No se pudo ajustar el stock.",
     "copyFormula": "No se pudo copiar la fórmula.",
-    "addFormulaLine": "No se pudo agregar la línea."
+    "addFormulaLine": "No se pudo agregar la línea.",
+    "saveLocations": "No se pudieron guardar las ubicaciones.",
+    "layoutValue": "No se pudo completar la operación sobre las Ubicaciones de planta."
   },
   "client": {
     "required": "Campo requerido",
@@ -202,8 +204,20 @@
   "WEIGHT_EXCEEDS_CURRENT": "El peso ingresado no puede superar el peso calculado actual del ítem.",
   "WEIGHT_METHOD_CONFLICT": "No se puede combinar un método de peso calculado con la carga manual de peso.",
   "WEIGHT_METHOD_REQUIRED": "Este segmento requiere un método de peso calculado o la carga manual de peso para la clase.",
+  "WAREHOUSE_CODE_INVALID": "El código {{code}} debe empezar con {{prefix}} seguido de 1 a 4 dígitos.",
+  "WAREHOUSE_VALUE_DUPLICATE": "Ya existe {{code}} en {{level}}.",
+  "WAREHOUSE_VALUE_IN_USE": "No se puede eliminar {{code}} ({{level}}): lo usan {{count}} artículo(s) en sus ubicaciones.",
+  "LOCATION_INVALID_FORMAT": "La ubicación {{slot}} no tiene un formato válido (ejemplo: S1-Z1-E1-F1-C1).",
+  "LOCATION_UNKNOWN_VALUE": "La ubicación {{slot}} usa {{code}} ({{level}}), que no está cargado en Ubicaciones de planta.",
   "NOT_FOUND_generic": "No se encontró el registro solicitado.",
   "enums": {
+    "warehouseLevel": {
+      "SECTION": "Sección",
+      "SECTOR": "Sector",
+      "SHELF": "Estantería",
+      "ROW": "Fila",
+      "COLUMN": "Columna"
+    },
     "weightMethod": {
       "MM_LINEAR": "Mm. (largo de corte)",
       "MM_AREA": "Mm2. (región de corte)",

@@ -14,6 +14,7 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { FormActions, ErrorBanner, FormField } from '@/components/ui/form-field'
 import { inputBase } from '@/components/ui/form-tokens'
 import { EditItemDialog } from '@/components/catalog/EditItemDialog'
+import { ItemLayoutCard } from '@/components/catalog/ItemLayoutCard'
 
 // ─── Local types ──────────────────────────────────────────────────────────────
 
@@ -1179,19 +1180,9 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
             <ImageSection itemId={itemId} />
           </div>
 
-          {/* Warehouse + Notes */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <SectionCard title="Depósito">
-              {!item.warehouseZone && !item.warehouseRack && !item.warehouseSlot ? (
-                <p className="text-[13px] text-[#98A2B3]">Sin ubicación asignada</p>
-              ) : (
-                <>
-                  <InfoRow label="Zona" value={item.warehouseZone} />
-                  <InfoRow label="Rack" value={item.warehouseRack} />
-                  <InfoRow label="Casilla" value={item.warehouseSlot} />
-                </>
-              )}
-            </SectionCard>
+          {/* Locations + Notes */}
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+            <ItemLayoutCard key={item.id} item={item} />
 
             {hasNotes ? (
               <SectionCard title="Notas">
@@ -1200,7 +1191,7 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
                 <InfoRow label="Complemento Op." value={item.operationComplement} />
               </SectionCard>
             ) : (
-              <div /> // grid placeholder so warehouse stays half-width
+              <div /> // grid placeholder so the locations card stays half-width
             )}
           </div>
 

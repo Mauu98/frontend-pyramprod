@@ -26,6 +26,22 @@ export interface MeasureEquivalency {
   factor: number
 }
 
+export type WarehouseLevel = 'SECTION' | 'SECTOR' | 'SHELF' | 'ROW' | 'COLUMN'
+
+export interface WarehouseLayoutValue {
+  id: number
+  level: WarehouseLevel
+  code: string
+  name: string | null
+  sortOrder: number
+}
+
+export interface ItemLocationsPayload {
+  location1: string | null
+  location2: string | null
+  location3: string | null
+}
+
 export const catalogService = {
   getItems: (filter: ItemsFilter = {}) =>
     apiClient.get<{ content: ItemSummary[]; totalElements: number; totalPages: number; number: number }>('/items', { params: { size: 20, ...filter } }).then(r => r.data),
@@ -71,4 +87,21 @@ export const catalogService = {
 
   adjustStock: (id: number, availableDelta?: number, futureDelta?: number) =>
     apiClient.patch<ItemDetail>(`/items/${id}/stock`, { availableDelta, futureDelta }).then(r => r.data),
+
+  updateItemLocations: (id: number, locations: ItemLocationsPayload) =>
+    apiClient.patch<ItemDetail>(`/items/${id}/locations`, locations).then(r => r.data),
+}
+
+export const warehouseLayoutService = {
+  getValues: () =>
+    apiClient.get<WarehouseLayoutValue[]>('/warehouse-layout').then(r => r.data),
+
+  createValue: (data: { level: WarehouseLevel; code: string; name: string | null }) =>
+    apiClient.post<WarehouseLayoutValue>('/warehouse-layout', data).then(r => r.data),
+
+  updateValue: (id: number, data: { name: string | null; sortOrder?: number }) =>
+    apiClient.put<WarehouseLayoutValue>(`/warehouse-layout/${id}`, data).then(r => r.data),
+
+  deleteValue: (id: number) =>
+    apiClient.delete(`/warehouse-layout/${id}`),
 }

@@ -4,6 +4,7 @@ import { LoginPage } from '@/pages/LoginPage'
 import { CodificacionPage } from '@/pages/catalog/CodificacionPage'
 import { ItemFichaPage } from '@/pages/catalog/ItemFichaPage'
 import { MedidasPage } from '@/pages/catalog/MedidasPage'
+import { LayoutPlantaPage } from '@/pages/catalog/LayoutPlantaPage'
 import { StockPage } from '@/pages/stock/StockPage'
 import { ProductionPage } from '@/pages/production/ProductionPage'
 import { PurchasingPage } from '@/pages/purchasing/PurchasingPage'
@@ -39,6 +40,12 @@ const measuresRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/measures',
   component: MedidasPage,
+})
+
+const layoutRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/layout',
+  component: LayoutPlantaPage,
 })
 
 const itemDetailRoute = createRoute({
@@ -85,7 +92,7 @@ const indexRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   indexRoute,
   loginRoute,
-  appRoute.addChildren([catalogRoute, itemDetailRoute, measuresRoute, stockRoute, productionRoute, purchasingRoute, salesRoute]),
+  appRoute.addChildren([catalogRoute, itemDetailRoute, measuresRoute, layoutRoute, stockRoute, productionRoute, purchasingRoute, salesRoute]),
 ])
 
 export const router = createRouter({ routeTree })

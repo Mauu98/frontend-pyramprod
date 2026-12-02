@@ -31,9 +31,6 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
       weight:              item.weight != null ? String(item.weight) : '',
       stockMin:            item.stockMin != null ? String(item.stockMin) : '',
       stockMax:            item.stockMax != null ? String(item.stockMax) : '',
-      warehouseZone:       item.warehouseZone ?? '',
-      warehouseRack:       item.warehouseRack ?? '',
-      warehouseSlot:       item.warehouseSlot ?? '',
       salePrice:           item.salePrice != null ? String(item.salePrice) : '',
       costPrice:           item.costPrice != null ? String(item.costPrice) : '',
       currency:            item.currency ?? 'ARS',
@@ -56,9 +53,6 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
         weight:              item.weight != null ? String(item.weight) : '',
         stockMin:            item.stockMin != null ? String(item.stockMin) : '',
         stockMax:            item.stockMax != null ? String(item.stockMax) : '',
-        warehouseZone:       item.warehouseZone ?? '',
-        warehouseRack:       item.warehouseRack ?? '',
-        warehouseSlot:       item.warehouseSlot ?? '',
         salePrice:           item.salePrice != null ? String(item.salePrice) : '',
         costPrice:           item.costPrice != null ? String(item.costPrice) : '',
         currency:            item.currency ?? 'ARS',
@@ -117,9 +111,6 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
       dim3:                v.dim3 !== '' ? Number(v.dim3) : null,
       stockMin:            v.stockMin !== '' ? Number(v.stockMin) : null,
       stockMax:            v.stockMax !== '' ? Number(v.stockMax) : null,
-      warehouseZone:       v.warehouseZone || null,
-      warehouseRack:       v.warehouseRack || null,
-      warehouseSlot:       v.warehouseSlot || null,
       salePrice:           v.salePrice !== '' ? Number(v.salePrice) : null,
       costPrice:           v.costPrice !== '' ? Number(v.costPrice) : null,
       currency:            v.currency || 'ARS',
@@ -180,20 +171,6 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
                 <input type="number" step="0.000001" {...register('weight')} className={inputBase} placeholder="0.000000" />
               </FormField>
             )}
-          </div>
-        </FormSection>
-
-        <FormSection title="Depósito">
-          <div className="grid grid-cols-3 gap-4">
-            <FormField label="Zona" optional>
-              <input {...register('warehouseZone')} maxLength={10} className={inputBase} />
-            </FormField>
-            <FormField label="Rack" optional>
-              <input {...register('warehouseRack')} maxLength={10} className={inputBase} />
-            </FormField>
-            <FormField label="Casilla" optional>
-              <input {...register('warehouseSlot')} maxLength={10} className={inputBase} />
-            </FormField>
           </div>
         </FormSection>
 

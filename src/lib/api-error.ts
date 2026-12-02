@@ -25,7 +25,7 @@ function readBody(err: unknown): ApiErrorBody | undefined {
 }
 
 /** Params whose backend value is a stable enum name, mapped to their `enums.*` translation group. */
-const ENUM_PARAMS: Record<string, string> = { method: 'weightMethod' }
+const ENUM_PARAMS: Record<string, string> = { method: 'weightMethod', level: 'warehouseLevel' }
 
 /** Translates entity and enum params so they can be interpolated as natural text. */
 function localizeParams(params: Record<string, unknown>): Record<string, unknown> {
