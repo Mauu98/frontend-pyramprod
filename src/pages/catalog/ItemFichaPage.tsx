@@ -16,6 +16,7 @@ import { inputBase } from '@/components/ui/form-tokens'
 import { EditItemDialog } from '@/components/catalog/EditItemDialog'
 import { ItemCommercialCard } from '@/components/catalog/ItemCommercialCard'
 import { ItemLayoutCard } from '@/components/catalog/ItemLayoutCard'
+import { ItemDocumentsCard } from '@/components/catalog/ItemDocumentsCard'
 import { unitRelationLabel, weightLabel } from '@/lib/item-units'
 
 // ─── Local types ──────────────────────────────────────────────────────────────
@@ -1158,6 +1159,8 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
                 <InfoRow label="Rel. und. med." value={unitRelationLabel(item)} />
               </SectionCard>
               <ItemLayoutCard key={item.id} item={item} />
+
+              <ItemDocumentsCard key={item.id} itemId={item.id} fullCode={item.fullCode} className="lg:col-span-2" />
 
               {hasNotes && (
                 <SectionCard title="Notas" className="lg:col-span-2">

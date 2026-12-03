@@ -15,6 +15,9 @@ interface ApiErrorBody {
 }
 
 const VALIDATION_ERROR = 'VALIDATION_ERROR'
+const HTTP_PAYLOAD_TOO_LARGE = 413
+/** Largest accepted upload in megabytes; must match spring.servlet.multipart.max-file-size. */
+export const MAX_UPLOAD_MB = 50
 const NETWORK_KEY = 'generic.network'
 const UNKNOWN_KEY = 'generic.unknown'
 
@@ -78,6 +81,11 @@ function translateViolation(violation: FieldViolation): string {
  */
 export function translateApiError(err: unknown, fallbackKey?: string): string {
   const body = readBody(err)
+  const status = (err as { response?: { status?: number } } | null)?.response?.status
+  // A proxy can reject an oversized upload with a bare 413 before the API answers.
+  if (status === HTTP_PAYLOAD_TOO_LARGE && !body?.code) {
+    return translateString('FILE_TOO_LARGE', { maxMb: MAX_UPLOAD_MB }) ?? i18n.t(UNKNOWN_KEY)
+  }
   if (!body) return i18n.t(NETWORK_KEY)
 
   if (body.code === VALIDATION_ERROR && body.fieldErrors?.length) {

@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/api-client'
-import type { Segment, Family, ItemClass, ItemDetail, ItemSummary } from '@/types/api.types'
+import type { Segment, Family, ItemClass, ItemDetail, ItemSummary, ItemDocument, ItemDocumentType } from '@/types/api.types'
 
 export interface ItemsFilter {
   search?: string
@@ -103,6 +103,46 @@ export const catalogService = {
 
   updateItemCommercial: (id: number, body: ItemCommercialPayload) =>
     apiClient.patch<ItemDetail>(`/items/${id}/commercial`, body).then(r => r.data),
+
+  getItemDocuments: (id: number) =>
+    apiClient.get<ItemDocument[]>(`/items/${id}/documents`).then(r => r.data),
+
+  uploadItemDocument: (id: number, type: ItemDocumentType, file: File) => {
+    const body = new FormData()
+    body.append('file', file)
+    return apiClient.put<ItemDocument>(`/items/${id}/documents/${type}`, body).then(r => r.data)
+  },
+
+  downloadItemDocument: (id: number, type: ItemDocumentType) =>
+    apiClient
+      .get<Blob>(`/items/${id}/documents/${type}`, { responseType: 'blob' })
+      .then(r => ({ blob: r.data, fileName: fileNameFromDisposition(r.headers['content-disposition']) }))
+      .catch(unwrapBlobError),
+
+  deleteItemDocument: (id: number, type: ItemDocumentType) =>
+    apiClient.delete(`/items/${id}/documents/${type}`),
+}
+
+/** Reads the file name from a Content-Disposition header (RFC 5987 `filename*` first), or null. */
+function fileNameFromDisposition(header: unknown): string | null {
+  if (typeof header !== 'string') return null
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(header)
+  if (encoded) {
+    try { return decodeURIComponent(encoded[1]) } catch { return null }
+  }
+  const plain = /filename="?([^";]+)"?/i.exec(header)
+  return plain ? plain[1] : null
+}
+
+/** Blob responses carry error bodies as a Blob: parse it back to JSON so the error translator can read it. */
+async function unwrapBlobError(err: unknown): Promise<never> {
+  const data = (err as { response?: { data?: unknown } } | null)?.response?.data
+  if (data instanceof Blob) {
+    try {
+      ;(err as { response: { data: unknown } }).response.data = JSON.parse(await data.text())
+    } catch { /* keep the original error */ }
+  }
+  throw err
 }
 
 export const warehouseLayoutService = {

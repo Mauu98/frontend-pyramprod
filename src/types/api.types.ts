@@ -753,3 +753,13 @@ export interface StockTransferCandidateResponse {
   orderNumber: number
   gap: number
 }
+
+export type ItemDocumentType = 'PDF' | 'DOCX' | 'XLSX' | 'DWG' | 'SLDPRT' | 'SLDASM' | 'SLDDRW'
+
+/** State of one document slot of an item. */
+export interface ItemDocument {
+  type: ItemDocumentType
+  present: boolean
+  size: number | null
+  uploadedAt: string | null
+}
