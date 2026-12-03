@@ -31,10 +31,6 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
       weight:              item.weight != null ? String(item.weight) : '',
       stockMin:            item.stockMin != null ? String(item.stockMin) : '',
       stockMax:            item.stockMax != null ? String(item.stockMax) : '',
-      salePrice:           item.salePrice != null ? String(item.salePrice) : '',
-      costPrice:           item.costPrice != null ? String(item.costPrice) : '',
-      currency:            item.currency ?? 'ARS',
-      daysLeadTime:        item.daysLeadTime != null ? String(item.daysLeadTime) : '',
       productionMemo:      item.productionMemo ?? '',
       observations:        item.observations ?? '',
     },
@@ -53,10 +49,6 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
         weight:              item.weight != null ? String(item.weight) : '',
         stockMin:            item.stockMin != null ? String(item.stockMin) : '',
         stockMax:            item.stockMax != null ? String(item.stockMax) : '',
-        salePrice:           item.salePrice != null ? String(item.salePrice) : '',
-        costPrice:           item.costPrice != null ? String(item.costPrice) : '',
-        currency:            item.currency ?? 'ARS',
-        daysLeadTime:        item.daysLeadTime != null ? String(item.daysLeadTime) : '',
         productionMemo:      item.productionMemo ?? '',
         observations:        item.observations ?? '',
       })
@@ -99,6 +91,11 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
       piecesFraction:      item.piecesFraction,
       invoiceSaleMargin:   item.invoiceSaleMargin,
       invoiceStockMargin:  item.invoiceStockMargin,
+      // Commercial data is edited in ItemCommercialCard (PATCH /items/{id}/commercial); pass it through.
+      salePrice:           item.salePrice,
+      costPrice:           item.costPrice,
+      currency:            item.currency,
+      daysLeadTime:        item.daysLeadTime,
       salePriceDate:       item.salePriceDate,
       costPriceDate:       item.costPriceDate,
       exchangeRate:        item.exchangeRate,
@@ -111,10 +108,6 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
       dim3:                v.dim3 !== '' ? Number(v.dim3) : null,
       stockMin:            v.stockMin !== '' ? Number(v.stockMin) : null,
       stockMax:            v.stockMax !== '' ? Number(v.stockMax) : null,
-      salePrice:           v.salePrice !== '' ? Number(v.salePrice) : null,
-      costPrice:           v.costPrice !== '' ? Number(v.costPrice) : null,
-      currency:            v.currency || 'ARS',
-      daysLeadTime:        v.daysLeadTime !== '' ? Number(v.daysLeadTime) : null,
       productionMemo:      v.productionMemo || null,
       observations:        v.observations || null,
     }
@@ -171,23 +164,6 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
                 <input type="number" step="0.000001" {...register('weight')} className={inputBase} placeholder="0.000000" />
               </FormField>
             )}
-          </div>
-        </FormSection>
-
-        <FormSection title="Precio y compras">
-          <div className="grid grid-cols-3 gap-4">
-            <FormField label="Precio venta" optional>
-              <input type="number" step="0.01" {...register('salePrice')} className={inputBase} placeholder="0.00" />
-            </FormField>
-            <FormField label="Precio costo" optional>
-              <input type="number" step="0.01" {...register('costPrice')} className={inputBase} placeholder="0.00" />
-            </FormField>
-            <FormField label="Moneda" optional>
-              <input {...register('currency')} maxLength={3} className={inputBase} placeholder="ARS" />
-            </FormField>
-            <FormField label="Días de compra" optional>
-              <input type="number" min="0" {...register('daysLeadTime')} className={inputBase} placeholder="0" />
-            </FormField>
           </div>
         </FormSection>
 

@@ -14,7 +14,9 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { FormActions, ErrorBanner, FormField } from '@/components/ui/form-field'
 import { inputBase } from '@/components/ui/form-tokens'
 import { EditItemDialog } from '@/components/catalog/EditItemDialog'
+import { ItemCommercialCard } from '@/components/catalog/ItemCommercialCard'
 import { ItemLayoutCard } from '@/components/catalog/ItemLayoutCard'
+import { unitRelationLabel, weightLabel } from '@/lib/item-units'
 
 // ─── Local types ──────────────────────────────────────────────────────────────
 
@@ -62,11 +64,6 @@ function fmt(n: number | null | undefined, dec = 2) {
   return n.toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec })
 }
 
-function fmtDate(d: string | null | undefined) {
-  if (!d) return null
-  return new Date(d).toLocaleDateString('es-AR')
-}
-
 // ─── Shared UI atoms ──────────────────────────────────────────────────────────
 
 function StatCard({ label, value, sub, variant = 'default' }: {
@@ -102,13 +99,19 @@ function InfoRow({ label, value }: { label: string; value: string | null | undef
   )
 }
 
-function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
+function SectionCard({ title, meta, className, children }: {
+  title: string
+  meta?: string
+  className?: string
+  children: React.ReactNode
+}) {
   return (
-    <div className="rounded-xl border border-[#E4E7EC] bg-white">
-      <div className="border-b border-[#F2F4F7] px-6 py-4">
+    <div className={cn('flex flex-col rounded-xl border border-[#E4E7EC] bg-white', className)}>
+      <div className="flex items-center justify-between gap-3 border-b border-[#F2F4F7] px-6 py-4">
         <h3 className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#667085]">{title}</h3>
+        {meta && <span className="text-[11px] text-[#98A2B3]">{meta}</span>}
       </div>
-      <div className="px-6 py-5">{children}</div>
+      <div className="flex-1 px-6 py-5">{children}</div>
     </div>
   )
 }
@@ -1135,64 +1138,34 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
             </div>
           )}
 
-          {/* Technical + Pricing + Image */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <SectionCard title="Datos Técnicos">
-              <InfoRow label="Método de peso" value={item.manualWeight ? 'Manual (por ítem)' : item.weightMethod} />
-              <InfoRow label="Dimensión 2" value={item.dim2 != null ? String(item.dim2) : null} />
-              <InfoRow label="Dimensión 3" value={item.dim3 != null ? String(item.dim3) : null} />
-              <InfoRow label="Peso (kg)" value={item.weight != null ? fmt(item.weight, 4) : null} />
-              <InfoRow label="Material" value={item.material} />
-              <InfoRow label="Desarrollo mat." value={item.materialDevelopment != null ? fmt(item.materialDevelopment, 4) : null} />
-              <InfoRow label="Unid. Consumo" value={item.unitConsumption} />
-              <InfoRow label="Unid. Compra" value={item.unitPurchase} />
-              <InfoRow label="Factor Convers." value={item.unitConversionFactor !== 1 ? fmt(item.unitConversionFactor, 4) : null} />
-              <InfoRow label="Unid. Emisión" value={item.unitIssueItem != null ? String(item.unitIssueItem) : null} />
-              <InfoRow label="Fracc. Piezas" value={item.piecesFraction != null ? fmt(item.piecesFraction, 3) : null} />
-            </SectionCard>
+          {/* Paired rows: image beside commercial data, technical data beside locations. Each pair shares its height. */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(280px,1fr)_minmax(0,2fr)]">
+              <ImageSection itemId={itemId} />
+              <ItemCommercialCard key={item.id} item={item} />
 
-            <SectionCard title="Precio & Compras">
-              <InfoRow
-                label="Precio Venta"
-                value={item.salePrice != null ? `${fmt(item.salePrice)} ${item.currency}` : null}
-              />
-              <InfoRow label="Fecha Precio V." value={fmtDate(item.salePriceDate)} />
-              <InfoRow
-                label="Precio Costo"
-                value={item.costPrice != null ? `${fmt(item.costPrice)} ${item.currency}` : null}
-              />
-              <InfoRow label="Fecha Precio C." value={fmtDate(item.costPriceDate)} />
-              <InfoRow label="Cotización" value={item.exchangeRate != null ? fmt(item.exchangeRate, 4) : null} />
-              <InfoRow
-                label="Días Compra"
-                value={item.daysLeadTime ? `${item.daysLeadTime} días` : null}
-              />
-              <InfoRow
-                label="Margen Factura"
-                value={item.invoiceSaleMargin != null ? `${fmt(item.invoiceSaleMargin)} %` : null}
-              />
-              <InfoRow
-                label="Margen Stock"
-                value={item.invoiceStockMargin != null ? `${fmt(item.invoiceStockMargin)} %` : null}
-              />
-            </SectionCard>
-
-            <ImageSection itemId={itemId} />
-          </div>
-
-          {/* Locations + Notes */}
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-            <ItemLayoutCard key={item.id} item={item} />
-
-            {hasNotes ? (
-              <SectionCard title="Notas">
-                <InfoRow label="Memo Producción" value={item.productionMemo} />
-                <InfoRow label="Observaciones" value={item.observations} />
-                <InfoRow label="Complemento Op." value={item.operationComplement} />
+              <SectionCard title="Datos Técnicos" meta="Calculados por Artículos">
+                <InfoRow label="Método de peso" value={item.manualWeight ? 'Manual (por ítem)' : item.weightMethod} />
+                <InfoRow label="Dimensión 2" value={item.dim2 != null ? String(item.dim2) : null} />
+                <InfoRow label="Dimensión 3" value={item.dim3 != null ? String(item.dim3) : null} />
+                <InfoRow label="Material" value={item.material} />
+                <InfoRow label="Desarrollo mat." value={item.materialDevelopment != null ? fmt(item.materialDevelopment, 4) : null} />
+                <InfoRow label="Unid. Emisión" value={item.unitIssueItem != null ? String(item.unitIssueItem) : null} />
+                <InfoRow label="Fracc. Piezas" value={item.piecesFraction != null ? fmt(item.piecesFraction, 3) : null} />
+                <p className="mb-1 mt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[#98A2B3]">Unidades</p>
+                <InfoRow label="Peso" value={weightLabel(item)} />
+                <InfoRow label="U.M. prov." value={item.unitPurchase} />
+                <InfoRow label="U.M. cons." value={item.unitConsumption} />
+                <InfoRow label="Rel. und. med." value={unitRelationLabel(item)} />
               </SectionCard>
-            ) : (
-              <div /> // grid placeholder so the locations card stays half-width
-            )}
+              <ItemLayoutCard key={item.id} item={item} />
+
+              {hasNotes && (
+                <SectionCard title="Notas" className="lg:col-span-2">
+                  <InfoRow label="Memo Producción" value={item.productionMemo} />
+                  <InfoRow label="Observaciones" value={item.observations} />
+                  <InfoRow label="Complemento Op." value={item.operationComplement} />
+                </SectionCard>
+              )}
           </div>
 
           {/* BOM */}

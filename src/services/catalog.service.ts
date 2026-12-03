@@ -36,6 +36,16 @@ export interface WarehouseLayoutValue {
   sortOrder: number
 }
 
+export interface ItemCommercialPayload {
+  salePrice: number
+  salePriceDate: string | null
+  costPrice: number
+  costPriceDate: string | null
+  currency: string
+  exchangeRate: number | null
+  daysLeadTime: number
+}
+
 export interface ItemLocationsPayload {
   location1: string | null
   location2: string | null
@@ -90,6 +100,9 @@ export const catalogService = {
 
   updateItemLocations: (id: number, locations: ItemLocationsPayload) =>
     apiClient.patch<ItemDetail>(`/items/${id}/locations`, locations).then(r => r.data),
+
+  updateItemCommercial: (id: number, body: ItemCommercialPayload) =>
+    apiClient.patch<ItemDetail>(`/items/${id}/commercial`, body).then(r => r.data),
 }
 
 export const warehouseLayoutService = {

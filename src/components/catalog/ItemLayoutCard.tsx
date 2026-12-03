@@ -26,13 +26,13 @@ function optionLabel(value: WarehouseLayoutValue) {
   return value.name ? `${value.code} · ${value.name}` : value.code
 }
 
-function CardShell({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
+function CardShell({ children, footer, className }: { children: React.ReactNode; footer?: React.ReactNode; className?: string }) {
   return (
-    <div className="rounded-xl border border-[#E4E7EC] bg-white">
+    <div className={cn('flex flex-col rounded-xl border border-[#E4E7EC] bg-white', className)}>
       <div className="border-b border-[#F2F4F7] px-6 py-4">
         <h3 className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#667085]">Ubicaciones</h3>
       </div>
-      <div className="flex flex-col gap-5 px-6 py-5">{children}</div>
+      <div className="flex flex-1 flex-col gap-5 px-6 py-5">{children}</div>
       {footer}
     </div>
   )
@@ -74,7 +74,7 @@ function SlotRow({ label, value, original, canChange, onChange, onClear }: {
 }
 
 /** Locations card of the item sheet: pick a position, assign it to one of the 3 slots and save. */
-export function ItemLayoutCard({ item }: { item: ItemDetail }) {
+export function ItemLayoutCard({ item, className }: { item: ItemDetail; className?: string }) {
   const qc = useQueryClient()
   const { data: values = [], isLoading } = useWarehouseLayout()
   const saved = savedSlots(item)
@@ -103,7 +103,7 @@ export function ItemLayoutCard({ item }: { item: ItemDetail }) {
   })
 
   if (isLoading) {
-    return <CardShell><p className="text-[13px] text-[#98A2B3]">Cargando...</p></CardShell>
+    return <CardShell className={className}><p className="text-[13px] text-[#98A2B3]">Cargando...</p></CardShell>
   }
 
   const byLevel = (level: WarehouseLevel) => values.filter(v => v.level === level)
@@ -148,7 +148,7 @@ export function ItemLayoutCard({ item }: { item: ItemDetail }) {
   )
 
   return (
-    <CardShell footer={footer}>
+    <CardShell className={className} footer={footer}>
       {!canPick ? (
         <div className="rounded-lg border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-3">
           <p className="text-[13px] text-[#344054]">
