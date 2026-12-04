@@ -97,6 +97,7 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
     }),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ['item-detail', item.id] })
+      void qc.invalidateQueries({ queryKey: ['item-changes', item.id] })
       setEdited(null)
       setJustSaved(true)
     },

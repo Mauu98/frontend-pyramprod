@@ -769,6 +769,8 @@ export type ItemChangeField =
   | 'code' | 'fullName' | 'abbreviation' | 'description' | 'dim2' | 'dim3'
   | 'unitPurchase' | 'unitConsumption' | 'currency' | 'salePrice' | 'saleDate'
   | 'purchasePrice' | 'costDate' | 'observations' | 'productionMemo'
+  | 'weight' | 'unitConversionFactor' | 'stockMin' | 'stockMax' | 'daysLeadTime'
+  | 'warehouseZone' | 'warehouseRack' | 'warehouseSlot'
 
 export type ItemChangeValue = string | number | null
 
@@ -785,6 +787,7 @@ export interface ItemChange {
   changedAt: string
   changedBy: string | null
   commercialTracked: boolean
+  propertiesTracked: boolean
   values: Record<ItemChangeField, ItemChangeValue>
   changes: ItemFieldChange[]
 }

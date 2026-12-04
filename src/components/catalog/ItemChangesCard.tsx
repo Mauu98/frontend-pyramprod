@@ -9,7 +9,9 @@ import type { ItemChange, ItemChangeField, ItemChangeValue } from '@/types/api.t
 const COLLAPSED_COUNT = 3
 const PAGE_SIZE = 50
 
-type Kind = 'text' | 'dim' | 'money' | 'date'
+type Kind = 'text' | 'dim' | 'money' | 'date' | 'weight' | 'factor' | 'quantity' | 'integer'
+
+const NUMERIC_KINDS: Kind[] = ['dim', 'money', 'weight', 'factor', 'quantity', 'integer']
 
 interface Column {
   field: ItemChangeField
@@ -18,6 +20,10 @@ interface Column {
   kind: Kind
   /** Only recorded once the commercial fields started being tracked; older rows show a dash. */
   commercial?: boolean
+  /** Only recorded once weight, unit factor, stock limits, lead time and locations started being tracked. */
+  properties?: boolean
+  /** Suffix shown next to the value in "Por cambio". */
+  unit?: string
 }
 
 // Order and headers of the history table.
@@ -37,6 +43,14 @@ const COLUMNS: Column[] = [
   { field: 'costDate', header: 'Fecha Costo', label: 'Fecha de costo', kind: 'date', commercial: true },
   { field: 'observations', header: 'Observaciones', label: 'Observaciones', kind: 'text', commercial: true },
   { field: 'productionMemo', header: 'Memo Producción', label: 'Memo producción', kind: 'text', commercial: true },
+  { field: 'weight', header: 'Peso', label: 'Peso', kind: 'weight', properties: true, unit: 'Kg.' },
+  { field: 'unitConversionFactor', header: 'Rel. UM', label: 'Relación de unidades', kind: 'factor', properties: true },
+  { field: 'stockMin', header: 'Stock mín.', label: 'Stock mínimo', kind: 'quantity', properties: true },
+  { field: 'stockMax', header: 'Stock máx.', label: 'Stock máximo', kind: 'quantity', properties: true },
+  { field: 'daysLeadTime', header: 'Días aprov.', label: 'Días de aprovisionamiento', kind: 'integer', properties: true },
+  { field: 'warehouseZone', header: 'Ubic. 1', label: 'Ubicación 1', kind: 'text', properties: true },
+  { field: 'warehouseRack', header: 'Ubic. 2', label: 'Ubicación 2', kind: 'text', properties: true },
+  { field: 'warehouseSlot', header: 'Ubic. 3', label: 'Ubicación 3', kind: 'text', properties: true },
 ]
 
 const COLUMN_BY_FIELD = Object.fromEntries(COLUMNS.map(c => [c.field, c])) as Record<ItemChangeField, Column>
@@ -60,7 +74,14 @@ function formatValue(kind: Kind, value: ItemChangeValue | undefined): string | n
   if (value == null || value === '') return null
   if (kind === 'date') return formatDay(String(value))
   if (typeof value === 'number') {
-    return kind === 'money' ? formatNumber(value, 2, 2) : formatNumber(value, 0, 3)
+    switch (kind) {
+      case 'money': return formatNumber(value, 2, 2)
+      case 'weight': return formatNumber(value, 2, 4)
+      case 'factor': return formatNumber(value, 0, 4)
+      case 'quantity': return formatNumber(value, 0, 3)
+      case 'integer': return formatNumber(value, 0, 0)
+      default: return formatNumber(value, 0, 3)
+    }
   }
   return value
 }
@@ -68,8 +89,9 @@ function formatValue(kind: Kind, value: ItemChangeValue | undefined): string | n
 const OLD_CHIP = 'rounded bg-[#FDECEA] px-[5px] tabular-nums text-[#B42318] line-through [overflow-wrap:anywhere]'
 const NEW_CHIP = 'rounded bg-[#E6F4EC] px-[5px] font-medium tabular-nums text-[#17794A] [overflow-wrap:anywhere]'
 
-function ValueChip({ kind, value, tone }: { kind: Kind; value: ItemChangeValue; tone: 'old' | 'new' }) {
-  const text = formatValue(kind, value)
+function ValueChip({ kind, value, tone, unit }: { kind: Kind; value: ItemChangeValue; tone: 'old' | 'new'; unit?: string }) {
+  const formatted = formatValue(kind, value)
+  const text = formatted != null && unit ? `${formatted} ${unit}` : formatted
   return (
     <span className={cn(tone === 'old' ? OLD_CHIP : NEW_CHIP, text == null && 'italic opacity-80')}>
       {text ?? 'vacío'}
@@ -91,9 +113,9 @@ function ChangeEntry({ entry }: { entry: ItemChange }) {
             <div key={change.field} className="grid grid-cols-1 items-baseline gap-0.5 text-[13px] sm:grid-cols-[130px_minmax(0,1fr)] sm:gap-2.5">
               <span className="text-[#667085]">{col?.label ?? change.field}</span>
               <span className="flex min-w-0 flex-wrap items-baseline gap-1.5">
-                <ValueChip kind={col?.kind ?? 'text'} value={change.before} tone="old" />
+                <ValueChip kind={col?.kind ?? 'text'} value={change.before} tone="old" unit={col?.unit} />
                 <span className="text-[#667085]" aria-hidden="true">→</span>
-                <ValueChip kind={col?.kind ?? 'text'} value={change.after} tone="new" />
+                <ValueChip kind={col?.kind ?? 'text'} value={change.after} tone="new" unit={col?.unit} />
               </span>
             </div>
           )
@@ -103,9 +125,10 @@ function ChangeEntry({ entry }: { entry: ItemChange }) {
   )
 }
 
-/** Cell text of one history row; commercial columns of untracked rows read as a dash. */
+/** Cell text of one history row; columns the row predates read as a dash. */
 function cellText(entry: ItemChange, col: Column): string {
   if (col.commercial && !entry.commercialTracked) return '—'
+  if (col.properties && !entry.propertiesTracked) return '—'
   return formatValue(col.kind, entry.values[col.field]) ?? ''
 }
 
@@ -116,7 +139,7 @@ function ChangesTable({ entries, loadMore }: {
   return (
     <div className="flex flex-col gap-2.5">
       <div className="overflow-x-auto rounded-lg border border-[#E4E7EC]">
-        <table className="w-full min-w-[1500px] border-collapse text-[12.5px]">
+        <table className="w-full min-w-[2000px] border-collapse text-[12.5px]">
           <thead>
             <tr>
               {['Fecha', 'Usuario', ...COLUMNS.map(c => c.header)].map(h => (
@@ -143,7 +166,7 @@ function ChangesTable({ entries, loadMore }: {
                         title={isChanged ? `Cambió a ${after} el ${changedOn}` : undefined}
                         className={cn(
                           'whitespace-nowrap border-b border-[#E4E7EC] px-2.5 py-[7px] text-[#101828]',
-                          (col.kind === 'dim' || col.kind === 'money') && 'text-right tabular-nums',
+                          NUMERIC_KINDS.includes(col.kind) && 'text-right tabular-nums',
                           isChanged && 'cursor-help bg-[#FEF3C7] font-medium',
                         )}
                       >
@@ -182,6 +205,7 @@ function exportChanges(entries: ItemChange[], fullCode: string) {
     { wch: 17 }, { wch: 14 }, { wch: 14 }, { wch: 36 }, { wch: 14 }, { wch: 40 }, { wch: 10 }, { wch: 10 },
     { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 30 }, { wch: 30 },
     { wch: 30 },
+    { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 18 }, { wch: 18 }, { wch: 18 },
   ].slice(0, headers.length)
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, 'Cambios')
@@ -319,7 +343,7 @@ export function ItemChangesCard({ itemId, fullCode, className }: {
           />
         )}
         <p className="border-t border-[#F2F4F7] pt-3 text-[12.5px] text-[#667085]">
-          Registra cambios de identificación (código, nombre, abreviatura, detalle), dimensiones, unidades y datos comerciales (moneda, precios, fechas, observaciones, memo), solo si cambió algún campo. No registra ubicaciones, imagen, documentos ni stock.
+          Registra cambios de identificación (código, nombre, abreviatura, detalle), dimensiones, unidades, peso, relación de unidades, stock mínimo y máximo, días de aprovisionamiento, ubicaciones y datos comerciales (moneda, precios, fechas, observaciones, memo), solo si cambió algún campo. No registra cantidades de stock, imagen ni documentos.
         </p>
       </div>
     </section>
