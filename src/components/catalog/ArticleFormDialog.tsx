@@ -266,7 +266,10 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
       : apiClient.post<ItemDetail>('/items', payload).then(r => r.data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['items', itemClass.id] })
-      if (item) qc.invalidateQueries({ queryKey: ['item-detail', item.id] })
+      if (item) {
+        qc.invalidateQueries({ queryKey: ['item-detail', item.id] })
+        qc.invalidateQueries({ queryKey: ['item-changes', item.id] })
+      }
       setConfirmOpen(false)
       onSaved()
       onClose()

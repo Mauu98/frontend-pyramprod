@@ -763,3 +763,37 @@ export interface ItemDocument {
   size: number | null
   uploadedAt: string | null
 }
+
+/** Item fields tracked by the change history. */
+export type ItemChangeField =
+  | 'code' | 'fullName' | 'abbreviation' | 'description' | 'dim2' | 'dim3'
+  | 'unitPurchase' | 'unitConsumption' | 'currency' | 'salePrice' | 'saleDate'
+  | 'purchasePrice' | 'costDate' | 'observations' | 'productionMemo'
+
+export type ItemChangeValue = string | number | null
+
+/** One changed field of a history entry. */
+export interface ItemFieldChange {
+  field: ItemChangeField
+  before: ItemChangeValue
+  after: ItemChangeValue
+}
+
+/** One entry of the item change history: the values the item had up to that moment. */
+export interface ItemChange {
+  id: number
+  changedAt: string
+  changedBy: string | null
+  commercialTracked: boolean
+  values: Record<ItemChangeField, ItemChangeValue>
+  changes: ItemFieldChange[]
+}
+
+/** One page of the item change history, newest first. */
+export interface ItemChangePage {
+  content: ItemChange[]
+  page: number
+  size: number
+  totalElements: number
+  hasMore: boolean
+}

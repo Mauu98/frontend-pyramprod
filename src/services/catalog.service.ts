@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/api-client'
-import type { Segment, Family, ItemClass, ItemDetail, ItemSummary, ItemDocument, ItemDocumentType } from '@/types/api.types'
+import type { Segment, Family, ItemClass, ItemDetail, ItemSummary, ItemDocument, ItemDocumentType, ItemChange, ItemChangePage } from '@/types/api.types'
 
 export interface ItemsFilter {
   search?: string
@@ -103,6 +103,13 @@ export const catalogService = {
 
   updateItemCommercial: (id: number, body: ItemCommercialPayload) =>
     apiClient.patch<ItemDetail>(`/items/${id}/commercial`, body).then(r => r.data),
+
+  getItemChangesPage: (id: number, page: number, size: number) =>
+    apiClient.get<ItemChangePage>(`/items/${id}/changes`, { params: { page, size } }).then(r => r.data),
+
+  /** The whole history as a plain list, for the Excel export. */
+  getAllItemChanges: (id: number) =>
+    apiClient.get<ItemChange[]>(`/items/${id}/changes/all`).then(r => r.data),
 
   getItemDocuments: (id: number) =>
     apiClient.get<ItemDocument[]>(`/items/${id}/documents`).then(r => r.data),

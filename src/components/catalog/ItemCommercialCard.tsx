@@ -178,6 +178,7 @@ export function ItemCommercialCard({ item, className }: { item: ItemDetail; clas
     }),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ['item-detail', item.id] })
+      qc.invalidateQueries({ queryKey: ['item-changes', item.id] })
       setEdited(null)
       setEditingDate(null)
       setJustSaved(true)

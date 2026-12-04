@@ -2582,6 +2582,7 @@ export function CodificacionPage() {
             typeLabel={renameTarget.label}
             onSave={() => {
               qc.invalidateQueries({ queryKey: ['items', renameTarget.id] })
+              qc.invalidateQueries({ queryKey: ['item-changes'] })
               closeRename()
             }}
             onClose={closeRename}
