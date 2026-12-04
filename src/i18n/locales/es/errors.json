@@ -103,8 +103,6 @@
     "piecesFraction": "Fracción de piezas",
     "invoiceSaleMargin": "Margen de venta en factura",
     "invoiceStockMargin": "Margen de stock en factura",
-    "availableDelta": "Ajuste de disponible",
-    "futureDelta": "Ajuste de futuro",
     "equivalentMeasureId": "Unidad equivalente",
     "factor": "Factor"
   },
