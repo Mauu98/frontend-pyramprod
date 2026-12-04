@@ -22,6 +22,8 @@ interface Column {
   commercial?: boolean
   /** Only recorded once weight, unit factor, stock limits, lead time and locations started being tracked. */
   properties?: boolean
+  /** Only recorded once the exchange rate started being tracked. */
+  exchangeRate?: boolean
   /** Suffix shown next to the value in "Por cambio". */
   unit?: string
 }
@@ -37,6 +39,7 @@ const COLUMNS: Column[] = [
   { field: 'unitPurchase', header: 'UM Ext.', label: 'U.M. provisión', kind: 'text' },
   { field: 'unitConsumption', header: 'UM Int.', label: 'U.M. consumo', kind: 'text' },
   { field: 'currency', header: 'Moneda', label: 'Moneda', kind: 'text', commercial: true },
+  { field: 'exchangeRate', header: 'T.C.', label: 'Tipo de cambio', kind: 'factor', exchangeRate: true },
   { field: 'salePrice', header: '$Venta', label: 'Precio de venta', kind: 'money', commercial: true },
   { field: 'saleDate', header: 'Fecha Vta.', label: 'Fecha de venta', kind: 'date', commercial: true },
   { field: 'purchasePrice', header: '$Compra', label: 'Precio de compra', kind: 'money', commercial: true },
@@ -129,6 +132,7 @@ function ChangeEntry({ entry }: { entry: ItemChange }) {
 function cellText(entry: ItemChange, col: Column): string {
   if (col.commercial && !entry.commercialTracked) return '—'
   if (col.properties && !entry.propertiesTracked) return '—'
+  if (col.exchangeRate && !entry.exchangeRateTracked) return '—'
   return formatValue(col.kind, entry.values[col.field]) ?? ''
 }
 
@@ -203,7 +207,7 @@ function exportChanges(entries: ItemChange[], fullCode: string) {
   const ws = XLSX.utils.aoa_to_sheet([headers, ...rows])
   ws['!cols'] = [
     { wch: 17 }, { wch: 14 }, { wch: 14 }, { wch: 36 }, { wch: 14 }, { wch: 40 }, { wch: 10 }, { wch: 10 },
-    { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 30 }, { wch: 30 },
+    { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 30 },
     { wch: 30 },
     { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 18 }, { wch: 18 }, { wch: 18 },
   ].slice(0, headers.length)
@@ -343,7 +347,7 @@ export function ItemChangesCard({ itemId, fullCode, className }: {
           />
         )}
         <p className="border-t border-[#F2F4F7] pt-3 text-[12.5px] text-[#667085]">
-          Registra cambios de identificación (código, nombre, abreviatura, detalle), dimensiones, unidades, peso, relación de unidades, stock mínimo y máximo, días de aprovisionamiento, ubicaciones y datos comerciales (moneda, precios, fechas, observaciones, memo), solo si cambió algún campo. No registra cantidades de stock, imagen ni documentos.
+          Registra cambios de identificación (código, nombre, abreviatura, detalle), dimensiones, unidades, peso, relación de unidades, stock mínimo y máximo, días de aprovisionamiento, ubicaciones y datos comerciales (moneda, tipo de cambio, precios, fechas, observaciones, memo), solo si cambió algún campo. No registra cantidades de stock, imagen ni documentos.
         </p>
       </div>
     </section>

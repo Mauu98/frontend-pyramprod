@@ -767,7 +767,7 @@ export interface ItemDocument {
 /** Item fields tracked by the change history. */
 export type ItemChangeField =
   | 'code' | 'fullName' | 'abbreviation' | 'description' | 'dim2' | 'dim3'
-  | 'unitPurchase' | 'unitConsumption' | 'currency' | 'salePrice' | 'saleDate'
+  | 'unitPurchase' | 'unitConsumption' | 'currency' | 'exchangeRate' | 'salePrice' | 'saleDate'
   | 'purchasePrice' | 'costDate' | 'observations' | 'productionMemo'
   | 'weight' | 'unitConversionFactor' | 'stockMin' | 'stockMax' | 'daysLeadTime'
   | 'warehouseZone' | 'warehouseRack' | 'warehouseSlot'
@@ -788,6 +788,7 @@ export interface ItemChange {
   changedBy: string | null
   commercialTracked: boolean
   propertiesTracked: boolean
+  exchangeRateTracked: boolean
   values: Record<ItemChangeField, ItemChangeValue>
   changes: ItemFieldChange[]
 }
