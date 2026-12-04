@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { LayoutGrid, Pencil, Trash2, Check, X, AlertTriangle } from 'lucide-react'
+import { LayoutGrid, Pencil, Trash2, Check, X } from 'lucide-react'
 import { translateApiError } from '@/lib/api-error'
 import { cn } from '@/lib/utils'
+import { AlertDialog } from '@/components/ui/alert-dialog'
 import { ErrorBanner } from '@/components/ui/form-field'
 import { inputBase } from '@/components/ui/form-tokens'
 import { warehouseLayoutService, type WarehouseLayoutValue } from '@/services/catalog.service'
@@ -29,25 +30,6 @@ function ValueRow({ value, onError }: { value: WarehouseLayoutValue; onError: (m
     onSuccess: () => { onError(null); refresh() },
     onError: (err: unknown) => { setConfirming(false); onError(translateApiError(err, FALLBACK_KEY)) },
   })
-
-  if (confirming) {
-    return (
-      <div className="flex items-center gap-3 rounded-lg border border-red-100 bg-red-50/60 px-3 py-2">
-        <AlertTriangle size={13} className="shrink-0 text-red-500" />
-        <span className="text-[13px] text-red-700">¿Eliminar <strong>{value.code}</strong>?</span>
-        <div className="ml-auto flex gap-2">
-          <button onClick={() => setConfirming(false)} className="text-[13px] text-[#667085] hover:text-[#344054]">Cancelar</button>
-          <button
-            onClick={() => remove.mutate()}
-            disabled={remove.isPending}
-            className="rounded-lg bg-red-600 px-3 py-1 text-[13px] font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-          >
-            {remove.isPending ? '...' : 'Eliminar'}
-          </button>
-        </div>
-      </div>
-    )
-  }
 
   if (editing) {
     return (
@@ -87,6 +69,18 @@ function ValueRow({ value, onError }: { value: WarehouseLayoutValue; onError: (m
       <button onClick={() => setConfirming(true)} title="Eliminar" className="flex h-7 w-7 items-center justify-center rounded-lg text-[#98A2B3] hover:bg-red-50 hover:text-red-500">
         <Trash2 size={13} strokeWidth={2} />
       </button>
+      <AlertDialog
+        open={confirming}
+        variant="warning"
+        destructive
+        title="¿Eliminar el valor?"
+        description={<>Se elimina <strong>{value.code}</strong> del layout de planta.</>}
+        confirmLabel="Eliminar"
+        pendingLabel="Eliminando..."
+        isPending={remove.isPending}
+        onConfirm={() => remove.mutate()}
+        onCancel={() => setConfirming(false)}
+      />
     </div>
   )
 }

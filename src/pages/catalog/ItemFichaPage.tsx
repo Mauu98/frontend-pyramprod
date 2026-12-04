@@ -10,6 +10,7 @@ import { apiClient } from '@/lib/api-client'
 import { translateApiError } from '@/lib/api-error'
 import type { ItemDetail } from '@/types/api.types'
 import { cn } from '@/lib/utils'
+import { AlertDialog } from '@/components/ui/alert-dialog'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { FormActions, ErrorBanner, FormField } from '@/components/ui/form-field'
 import { inputBase } from '@/components/ui/form-tokens'
@@ -123,7 +124,7 @@ function FormulaRow({
   line, isEditing, isDeleting,
   onEdit, onCancelEdit, onSaveEdit,
   onDelete, onConfirmDelete, onCancelDelete,
-  savePending, deletePending,
+  savePending, deletePending, deleteError,
 }: {
   line: FormulaLine
   isEditing: boolean
@@ -136,6 +137,7 @@ function FormulaRow({
   onCancelDelete: () => void
   savePending: boolean
   deletePending: boolean
+  deleteError: string | null
 }) {
   const [qty, setQty] = useState(String(line.quantity))
   const [memo, setMemo] = useState(line.memo ?? '')
@@ -147,32 +149,29 @@ function FormulaRow({
     }
   }, [isEditing, line.quantity, line.memo])
 
-  if (isDeleting) {
-    return (
-      <tr className="border-b border-red-100 bg-red-50/60">
-        <td colSpan={7} className="px-6 py-3">
-          <div className="flex items-center gap-3">
-            <AlertTriangle size={14} className="shrink-0 text-red-500" />
-            <span className="text-[13px] text-red-700">
-              ¿Eliminar <strong>{line.componentCode}</strong>?
+  const deleteDialog = (
+    <AlertDialog
+      open={isDeleting}
+      variant="warning"
+      destructive
+      title="¿Eliminar componente?"
+      description={(
+        <>
+          Se elimina <strong>{line.componentCode}</strong> de la formulación.
+          {deleteError && (
+            <span role="alert" className="mt-3 block rounded-lg bg-red-50 px-3 py-2 text-[13px] leading-snug text-red-600">
+              {deleteError}
             </span>
-            <div className="ml-auto flex gap-2">
-              <button onClick={onCancelDelete} className="text-[13px] text-[#667085] hover:text-[#344054]">
-                Cancelar
-              </button>
-              <button
-                onClick={onConfirmDelete}
-                disabled={deletePending}
-                className="rounded-lg bg-red-600 px-3 py-1 text-[13px] font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-              >
-                {deletePending ? '...' : 'Eliminar'}
-              </button>
-            </div>
-          </div>
-        </td>
-      </tr>
-    )
-  }
+          )}
+        </>
+      )}
+      confirmLabel="Eliminar"
+      pendingLabel="Eliminando..."
+      isPending={deletePending}
+      onConfirm={onConfirmDelete}
+      onCancel={onCancelDelete}
+    />
+  )
 
   if (isEditing) {
     return (
@@ -221,30 +220,33 @@ function FormulaRow({
   }
 
   return (
-    <tr className="border-b border-[#F2F4F7] hover:bg-[#F9FAFB]">
-      <td className="px-6 py-3 text-[13px] text-[#98A2B3]">{line.sortOrder}</td>
-      <td className="px-3 py-3 font-mono text-[13px] text-[#344054]">{line.componentCode}</td>
-      <td className="px-3 py-3 text-[14px] text-[#101828]">{line.componentName}</td>
-      <td className="px-3 py-3 text-[13px] text-[#667085]">{line.componentUnit ?? '—'}</td>
-      <td className="px-3 py-3 text-right text-[14px] font-semibold text-[#101828]">{fmt(line.quantity, 3)}</td>
-      <td className="px-3 py-3 text-[13px] text-[#667085]">{line.memo ?? '—'}</td>
-      <td className="px-3 py-3">
-        <div className="flex items-center gap-1">
-          <button
-            onClick={onEdit}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#98A2B3] hover:bg-[#F2F4F7] hover:text-[#344054]"
-          >
-            <Pencil size={13} strokeWidth={2} />
-          </button>
-          <button
-            onClick={onDelete}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#98A2B3] hover:bg-red-50 hover:text-red-500"
-          >
-            <Trash2 size={13} strokeWidth={2} />
-          </button>
-        </div>
-      </td>
-    </tr>
+    <>
+      {deleteDialog}
+      <tr className="border-b border-[#F2F4F7] hover:bg-[#F9FAFB]">
+        <td className="px-6 py-3 text-[13px] text-[#98A2B3]">{line.sortOrder}</td>
+        <td className="px-3 py-3 font-mono text-[13px] text-[#344054]">{line.componentCode}</td>
+        <td className="px-3 py-3 text-[14px] text-[#101828]">{line.componentName}</td>
+        <td className="px-3 py-3 text-[13px] text-[#667085]">{line.componentUnit ?? '—'}</td>
+        <td className="px-3 py-3 text-right text-[14px] font-semibold text-[#101828]">{fmt(line.quantity, 3)}</td>
+        <td className="px-3 py-3 text-[13px] text-[#667085]">{line.memo ?? '—'}</td>
+        <td className="px-3 py-3">
+          <div className="flex items-center gap-1">
+            <button
+              onClick={onEdit}
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-[#98A2B3] hover:bg-[#F2F4F7] hover:text-[#344054]"
+            >
+              <Pencil size={13} strokeWidth={2} />
+            </button>
+            <button
+              onClick={onDelete}
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-[#98A2B3] hover:bg-red-50 hover:text-red-500"
+            >
+              <Trash2 size={13} strokeWidth={2} />
+            </button>
+          </div>
+        </td>
+      </tr>
+    </>
   )
 }
 
@@ -1007,11 +1009,12 @@ function FormulaSection({ itemId }: { itemId: number }) {
                   onEdit={() => setEditingId(line.id)}
                   onCancelEdit={() => setEditingId(null)}
                   onSaveEdit={(qty, memo) => updateMut.mutate({ id: line.id, quantity: qty, memo })}
-                  onDelete={() => setDeletingId(line.id)}
+                  onDelete={() => { deleteMut.reset(); setDeletingId(line.id) }}
                   onConfirmDelete={() => deleteMut.mutate(line.id)}
-                  onCancelDelete={() => setDeletingId(null)}
+                  onCancelDelete={() => { deleteMut.reset(); setDeletingId(null) }}
                   savePending={updateMut.isPending}
                   deletePending={deleteMut.isPending}
+                  deleteError={deleteMut.isError ? translateApiError(deleteMut.error) : null}
                 />
               ))}
             </tbody>
@@ -1142,7 +1145,7 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
           {/* Paired rows: image beside commercial data, technical data beside locations. Each pair shares its height. */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(280px,1fr)_minmax(0,2fr)]">
               <ImageSection itemId={itemId} />
-              <ItemCommercialCard key={item.id} item={item} />
+              <ItemCommercialCard key={`commercial-${item.id}`} item={item} />
 
               <SectionCard title="Datos Técnicos" meta="Calculados por Artículos">
                 <InfoRow label="Método de peso" value={item.manualWeight ? 'Manual (por ítem)' : item.weightMethod} />
@@ -1158,9 +1161,9 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
                 <InfoRow label="U.M. cons." value={item.unitConsumption} />
                 <InfoRow label="Rel. und. med." value={unitRelationLabel(item)} />
               </SectionCard>
-              <ItemLayoutCard key={item.id} item={item} />
+              <ItemLayoutCard key={`layout-${item.id}`} item={item} />
 
-              <ItemDocumentsCard key={item.id} itemId={item.id} fullCode={item.fullCode} className="lg:col-span-2" />
+              <ItemDocumentsCard key={`documents-${item.id}`} itemId={item.id} fullCode={item.fullCode} className="lg:col-span-2" />
 
               {hasNotes && (
                 <SectionCard title="Notas" className="lg:col-span-2">

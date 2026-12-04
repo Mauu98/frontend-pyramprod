@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { FormDialog } from '@/components/ui/form-dialog'
+import { AlertDialog } from '@/components/ui/alert-dialog'
+import { useToast } from '@/components/ui/use-toast'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { cn } from '@/lib/utils'
 import { translateApiError, MAX_UPLOAD_MB } from '@/lib/api-error'
@@ -32,7 +33,6 @@ const BYTES_PER_MB = 1024 * 1024
 
 const LINK = 'bg-transparent p-0 text-[12.5px] font-medium text-[#2C6B2F] hover:underline focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F] disabled:cursor-not-allowed disabled:opacity-50'
 const LINK_DIM = 'bg-transparent p-0 text-[12.5px] font-medium text-[#667085] hover:underline focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F] disabled:cursor-not-allowed disabled:opacity-50'
-const LINK_DANGER = 'bg-transparent p-0 text-[12.5px] font-medium text-[#B42318] hover:underline focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B42318]'
 
 type Busy = 'uploading' | 'removing'
 
@@ -67,10 +67,9 @@ function shortName(name: string) {
 
 interface ErrorNotice { title: string; message: string; fileName?: string }
 
-function DocumentTile({ info, doc, fullCode, busy, confirming, dropping, handlers }: {
+function DocumentTile({ info, doc, busy, confirming, dropping, handlers }: {
   info: TypeInfo
   doc: ItemDocument | undefined
-  fullCode: string
   busy: Busy | undefined
   confirming: boolean
   dropping: boolean
@@ -78,15 +77,12 @@ function DocumentTile({ info, doc, fullCode, busy, confirming, dropping, handler
     onOpen: () => void
     onPick: (file: File) => void
     onAskRemove: () => void
-    onCancelRemove: () => void
-    onRemove: () => void
     onDragState: (dragging: boolean) => void
     onDropFile: (file: File) => void
   }
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const present = doc?.present === true
-  const fileName = `${fullCode}.${info.ext}`
   const isPdf = info.type === 'PDF'
   const locked = busy !== undefined || confirming
 
@@ -139,39 +135,29 @@ function DocumentTile({ info, doc, fullCode, busy, confirming, dropping, handler
         <span className="text-[12px] tabular-nums text-[#667085]">{detail}</span>
       )}
 
-      {confirming ? (
-        <div className="mt-auto flex flex-col gap-1 rounded-md bg-[#FEF3F2] px-2 py-1.5 text-[12px] text-[#344054]">
-          <span>¿Quitar {fileName}?</span>
-          <span className="flex gap-2.5">
-            <button type="button" className={LINK_DANGER} onClick={handlers.onRemove}>Sí, quitar</button>
-            <button type="button" className={LINK_DIM} onClick={handlers.onCancelRemove}>Cancelar</button>
-          </span>
-        </div>
-      ) : (
-        <div className="mt-auto flex flex-col items-start gap-1 pt-1">
-          {present ? (
-            <>
-              <button type="button" className={LINK} disabled={busy !== undefined} onClick={handlers.onOpen}>
-                {isPdf ? 'Abrir' : 'Descargar'}
-              </button>
-              <span className="flex flex-wrap gap-x-2.5">
-                <button type="button" className={LINK_DIM} disabled={busy !== undefined}
-                  onClick={() => inputRef.current?.click()}>
-                  Reemplazar
-                </button>
-                <button type="button" className={LINK_DIM} disabled={busy !== undefined} onClick={handlers.onAskRemove}>
-                  Quitar
-                </button>
-              </span>
-            </>
-          ) : (
-            <button type="button" className={LINK} disabled={busy !== undefined}
-              onClick={() => inputRef.current?.click()}>
-              Subir
+      <div className="mt-auto flex flex-col items-start gap-1 pt-1">
+        {present ? (
+          <>
+            <button type="button" className={LINK} disabled={busy !== undefined} onClick={handlers.onOpen}>
+              {isPdf ? 'Abrir' : 'Descargar'}
             </button>
-          )}
-        </div>
-      )}
+            <span className="flex flex-wrap gap-x-2.5">
+              <button type="button" className={LINK_DIM} disabled={busy !== undefined}
+                onClick={() => inputRef.current?.click()}>
+                Reemplazar
+              </button>
+              <button type="button" className={LINK_DIM} disabled={busy !== undefined} onClick={handlers.onAskRemove}>
+                Quitar
+              </button>
+            </span>
+          </>
+        ) : (
+          <button type="button" className={LINK} disabled={busy !== undefined}
+            onClick={() => inputRef.current?.click()}>
+            Subir
+          </button>
+        )}
+      </div>
     </div>
   )
 }
@@ -190,7 +176,8 @@ export function ItemDocumentsCard({ itemId, fullCode, className }: {
   })
   const [busy, setBusy] = useState<Partial<Record<ItemDocumentType, Busy>>>({})
   const [notice, setNotice] = useState<ErrorNotice | null>(null)
-  const [confirming, setConfirming] = useState<ItemDocumentType | null>(null)
+  const [confirming, setConfirming] = useState<TypeInfo | null>(null)
+  const { toast } = useToast()
   const [dropping, setDropping] = useState<ItemDocumentType | null>(null)
 
   const loaded = documents.filter(d => d.present).length
@@ -213,6 +200,7 @@ export function ItemDocumentsCard({ itemId, fullCode, className }: {
     try {
       await catalogService.uploadItemDocument(itemId, info.type, file)
       await qc.invalidateQueries({ queryKey })
+      toast(`${info.kind} subido`)
     } catch (err) {
       showError('No se pudo subir el archivo', translateApiError(err))
     } finally {
@@ -245,6 +233,7 @@ export function ItemDocumentsCard({ itemId, fullCode, className }: {
     try {
       await catalogService.deleteItemDocument(itemId, info.type)
       await qc.invalidateQueries({ queryKey })
+      toast('Archivo quitado')
     } catch (err) {
       showError('No se pudo quitar el archivo', translateApiError(err))
     } finally {
@@ -257,16 +246,13 @@ export function ItemDocumentsCard({ itemId, fullCode, className }: {
       key={info.type}
       info={info}
       doc={documents.find(d => d.type === info.type)}
-      fullCode={fullCode}
       busy={busy[info.type]}
-      confirming={confirming === info.type}
+      confirming={confirming?.type === info.type}
       dropping={dropping === info.type}
       handlers={{
         onOpen: () => void open(info),
         onPick: (file) => void upload(info, file),
-        onAskRemove: () => setConfirming(info.type),
-        onCancelRemove: () => setConfirming(null),
-        onRemove: () => void remove(info),
+        onAskRemove: () => setConfirming(info),
         onDragState: (dragging) => setDropping(dragging ? info.type : prev => (prev === info.type ? null : prev)),
         onDropFile: (file) => void upload(info, file),
       }}
@@ -304,33 +290,36 @@ export function ItemDocumentsCard({ itemId, fullCode, className }: {
           <span>Máx. {MAX_UPLOAD_MB} MB por archivo</span>
         </div>
       </div>
-      <FormDialog open={notice !== null} title={notice?.title ?? ''} onClose={() => setNotice(null)} width="w-[min(460px,calc(100vw-32px))]">
-        {notice && (
-          <div className="flex flex-col gap-5">
-            <p className="text-[14px] leading-relaxed text-[#344054]">
-              {notice.fileName ? (
-                <>
-                  El archivo{' '}
-                  <span title={notice.fileName} className="break-all font-mono text-[13px] font-medium text-[#101828]">
-                    {shortName(notice.fileName)}
-                  </span>{' '}
-                  {notice.message}
-                </>
-              ) : notice.message}
-            </p>
-            <div className="flex justify-end">
-              <button
-                type="button"
-                autoFocus
-                onClick={() => setNotice(null)}
-                className="rounded-lg bg-[#2C6B2F] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#245a27] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F]"
-              >
-                Entendido
-              </button>
-            </div>
-          </div>
+      <AlertDialog
+        open={notice !== null}
+        variant="error"
+        title={notice?.title ?? ''}
+        onCancel={() => setNotice(null)}
+        description={notice && (
+          notice.fileName ? (
+            <>
+              El archivo{' '}
+              <span title={notice.fileName} className="break-all font-mono text-[12.5px] text-[#101828]">
+                {shortName(notice.fileName)}
+              </span>{' '}
+              {notice.message}
+            </>
+          ) : notice.message
         )}
-      </FormDialog>
+      />
+      <AlertDialog
+        open={confirming !== null}
+        variant="warning"
+        destructive
+        title={confirming ? `¿Quitar el archivo .${confirming.ext}?` : ''}
+        description={confirming && (
+          <>Se borra <span className="break-all font-mono text-[12.5px] text-[#101828]">{fullCode}.{confirming.ext}</span> de este artículo. No se puede deshacer.</>
+        )}
+        confirmLabel="Quitar"
+        pendingLabel="Quitando..."
+        onCancel={() => setConfirming(null)}
+        onConfirm={() => { const info = confirming; if (info) void remove(info) }}
+      />
     </section>
   )
 }

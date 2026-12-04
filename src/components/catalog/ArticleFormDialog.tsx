@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/lib/api-client'
 import { translateApiError } from '@/lib/api-error'
@@ -6,7 +7,9 @@ import { cn } from '@/lib/utils'
 import { computeUnitFactor, roundFactor, type UnitEquivalency } from '@/lib/item-unit-factor'
 import { useMeasures, useUnitEquivalencies } from '@/hooks/useUnitData'
 import type { ItemClass, ItemDetail, WeightMethod } from '@/types/api.types'
+import { AlertDialog } from '@/components/ui/alert-dialog'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { FormDialogFooterContext } from '@/components/ui/form-dialog-context'
 import { FormField, FormSection, ErrorBanner } from '@/components/ui/form-field'
 import { inputBase } from '@/components/ui/form-tokens'
 
@@ -154,6 +157,7 @@ export function ArticleFormDialog(props: ArticleFormDialogProps) {
 
 function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClose }: ArticleFormDialogProps) {
   const qc = useQueryClient()
+  const footerSlot = useContext(FormDialogFooterContext)
   const isEdit = !!item
   // Fields are seeded from the edited article or, when duplicating, from the source article.
   const src = item ?? template
@@ -468,51 +472,45 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
 
       {save.isError && <ErrorBanner message={translateApiError(save.error, 'fallback.save')} />}
 
-      <div className="sticky -bottom-8 -mx-10 -mb-8 mt-2 flex items-center gap-5 border-t border-[#F2F4F7] bg-white px-10 pb-8 pt-5">
-        <button type="button" onClick={onClose}
-          className="shrink-0 text-[14px] font-medium text-[#667085] transition hover:text-[#344054]">
-          Cancelar
-        </button>
-        <div className="flex flex-1 flex-col gap-1.5">
-          <button type="button" disabled={!canSubmit || save.isPending} onClick={() => setConfirmOpen(true)}
-            className="flex h-12 items-center justify-center rounded-lg bg-[#2C6B2F] text-[15px] font-semibold text-white shadow-sm transition hover:bg-[#245A27] disabled:cursor-not-allowed disabled:bg-[#A9C2AA]">
-            {isEdit ? 'Guardar cambios' : 'Crear artículo'}
-          </button>
-          {!canSubmit && (
-            <span className="text-center text-[12px] text-[#667085]">
-              Completá nombre, {isEdit ? '' : 'abreviatura, '}ambas unidades y una equivalencia mayor que cero para habilitar el botón.
-            </span>
-          )}
-        </div>
-      </div>
-
-      <FormDialog open={confirmOpen} title="Confirmar dato crítico" width="w-[600px]" onClose={() => setConfirmOpen(false)}>
-        <div className="flex flex-col gap-4">
-          <p className="text-[14px] leading-relaxed text-[#344054]">
-            Confirme con la mayor certeza decimal posible si efectivamente para este material se cumple que:
-          </p>
-          <p className="font-mono text-[18px] font-bold text-[#101828]">
-            1 [{prov}] = {fmt(factorNum || 0, 8)} [{cons}]
-          </p>
-          <p className="text-[14px] leading-relaxed text-[#344054]">
-            La incorrecta estipulación de este dato puede acarrear errores graves en el cálculo de requerimiento de materiales.
-          </p>
-          <div className="flex justify-end gap-2.5 pt-2">
-            <button type="button" onClick={() => setConfirmOpen(false)}
-              className="h-10 rounded-lg border border-[#D0D5DD] bg-white px-4 text-[13px] font-medium text-[#344054] hover:bg-[#F9FAFB]">
+      {footerSlot && createPortal(
+        <>
+          <span className="text-[12.5px] text-[#667085]">
+            {!canSubmit && `Completá nombre, ${isEdit ? '' : 'abreviatura, '}ambas unidades y una equivalencia mayor que cero para habilitar el botón.`}
+          </span>
+          <div className="flex shrink-0 gap-2">
+            <button type="button" onClick={onClose}
+              className="rounded-lg border border-[#E4E7EC] bg-white px-4 py-2 text-[13px] font-semibold text-[#101828] transition hover:bg-[#F9FAFB]">
               Cancelar
             </button>
-            <button type="button" onClick={() => { setConfirmOpen(false); onClose() }}
-              className="h-10 rounded-lg border border-[#FDA29B] bg-white px-4 text-[13px] font-medium text-[#B42318] hover:bg-red-50">
-              Descartar
-            </button>
-            <button type="button" disabled={save.isPending} onClick={submit}
-              className="h-10 rounded-lg border border-[#2C6B2F] bg-[#2C6B2F] px-4 text-[13px] font-medium text-white hover:bg-[#245A27] disabled:opacity-50">
-              {save.isPending ? 'Guardando...' : 'Guardar'}
+            <button type="button" disabled={!canSubmit || save.isPending} onClick={() => setConfirmOpen(true)}
+              className="rounded-lg bg-[#2C6B2F] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#245A27] disabled:cursor-not-allowed disabled:opacity-50">
+              {isEdit ? 'Guardar' : 'Crear artículo'}
             </button>
           </div>
-        </div>
-      </FormDialog>
+        </>,
+        footerSlot,
+      )}
+
+      <AlertDialog
+        open={confirmOpen}
+        variant="warning"
+        title="Confirmar dato crítico"
+        description={(
+          <span className="flex flex-col gap-3">
+            <span>Confirme con la mayor certeza decimal posible si efectivamente para este material se cumple que:</span>
+            <span className="font-mono text-[15px] font-bold text-[#101828]">
+              1 [{prov}] = {fmt(factorNum || 0, 8)} [{cons}]
+            </span>
+            <span>La incorrecta estipulación de este dato puede acarrear errores graves en el cálculo de requerimiento de materiales.</span>
+          </span>
+        )}
+        confirmLabel="Guardar"
+        pendingLabel="Guardando..."
+        isPending={save.isPending}
+        onConfirm={submit}
+        onCancel={() => setConfirmOpen(false)}
+        extraAction={{ label: 'Descartar', destructive: true, onClick: () => { setConfirmOpen(false); onClose() } }}
+      />
     </div>
   )
 }

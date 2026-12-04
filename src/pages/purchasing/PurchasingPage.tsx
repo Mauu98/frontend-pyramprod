@@ -2,7 +2,9 @@ import { useState, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ShoppingCart, Search, Plus, X, FileText, Truck, Receipt } from 'lucide-react'
 import { apiClient } from '@/lib/api-client'
+import { translateApiError } from '@/lib/api-error'
 import { cn } from '@/lib/utils'
+import { AlertDialog } from '@/components/ui/alert-dialog'
 import type {
   Supplier,
   SupplierQuote,
@@ -1547,22 +1549,26 @@ function InvoicesTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Confirm post dialog */}
-      {confirmPostId != null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="w-[360px] rounded-2xl border border-gray-200 bg-white shadow-xl p-6">
-            <p className="text-[15px] font-semibold text-[#111827]">¿Confirmar contabilización?</p>
-            <p className="mt-2 text-[13px] text-slate-500">Esta acción es irreversible. ¿Confirmás?</p>
-            <div className="mt-5 flex justify-end gap-2">
-              <button onClick={() => setConfirmPostId(null)} className="rounded-xl border border-gray-200 px-4 py-2 text-[13px] text-slate-500">Cancelar</button>
-              <button onClick={() => postMutation.mutate(confirmPostId!)} disabled={postMutation.isPending}
-                className="rounded-xl bg-emerald-600 px-4 py-2 text-[13px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
-                Contabilizar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AlertDialog
+        open={confirmPostId != null}
+        variant="warning"
+        title="¿Confirmar contabilización?"
+        description={(
+          <>
+            Esta acción es irreversible. ¿Confirmás?
+            {postMutation.isError && (
+              <span role="alert" className="mt-3 block rounded-lg bg-red-50 px-3 py-2 text-[13px] leading-snug text-red-600">
+                {translateApiError(postMutation.error)}
+              </span>
+            )}
+          </>
+        )}
+        confirmLabel="Contabilizar"
+        pendingLabel="Contabilizando..."
+        isPending={postMutation.isPending}
+        onConfirm={() => postMutation.mutate(confirmPostId!)}
+        onCancel={() => { postMutation.reset(); setConfirmPostId(null) }}
+      />
 
       <div className="flex items-center justify-end">
         <button onClick={() => setShowNewDialog(true)}

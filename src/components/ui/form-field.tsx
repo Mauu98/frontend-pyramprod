@@ -1,5 +1,7 @@
 import { cn } from '@/lib/utils'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { FormDialogFooterContext } from './form-dialog-context'
 import { AlertCircle, ArrowRight } from 'lucide-react'
 
 export { inputBase, textareaBase, inputError } from './form-tokens'
@@ -25,8 +27,8 @@ export function FormField({
   children:   ReactNode
 }) {
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
-      <label className="flex items-center text-[14px] font-medium text-[#344054]">
+    <div className={cn('flex flex-col gap-1', className)}>
+      <label className="flex items-center text-[12.5px] font-medium text-[#667085]">
         {label}
         {required && <span className="ml-1 text-red-500">*</span>}
         {optional && (
@@ -60,60 +62,102 @@ export function FormSection({
   first?:   boolean
 }) {
   return (
-    <div className={cn(!first && 'border-t border-[#F2F4F7] pt-7')}>
+    <div className={cn(!first && 'pt-1')}>
       {title && (
-        <p className="mb-6 text-[11px] font-bold uppercase tracking-[0.14em] text-[#98A2B3]">
+        <p className="mb-2.5 text-[12px] font-semibold text-[#667085]">
           {title}
         </p>
       )}
-      <div className="flex flex-col gap-7">{children}</div>
+      <div className="flex flex-col gap-3.5">{children}</div>
     </div>
   )
 }
 
-/** Full-width primary button + subtle cancel link — matches the reference style */
+/**
+ * Primary action buttons. Inside a FormDialog they portal into the dialog's fixed footer (linked to the
+ * enclosing <form> through the `form` attribute); outside a dialog they render as a sticky bar.
+ */
 export function FormActions({
   pending,
   isEdit,
   label,
   onClose,
+  inline = false,
 }: {
   pending: boolean
   isEdit:  boolean
   label:   string
   onClose: () => void
+  /** Render the buttons in place (right-aligned row) instead of in the dialog footer. */
+  inline?: boolean
 }) {
-  // FormDialog's scroll body has 2rem bottom padding, and sticky offsets are measured from it.
-  // -bottom-8/-mb-8 push the bar over that padding so it sits flush with the dialog edge with
-  // nothing scrolling underneath it; pb-8 restores the breathing room inside the bar itself.
-  return (
-    <div className="sticky -bottom-8 -mx-10 -mb-8 mt-8 flex items-center gap-5 border-t border-[#F2F4F7] bg-white px-10 pb-8 pt-5">
+  const footerSlot = useContext(FormDialogFooterContext)
+  const marker = useRef<HTMLSpanElement>(null)
+  const generatedId = useId()
+  const [formId, setFormId] = useState<string | null>(null)
+
+  // Layout effect: the form id is resolved before first paint, so the portal never shows a gap frame.
+  useLayoutEffect(() => {
+    const form = marker.current?.closest('form')
+    if (!form) return
+    if (!form.id) form.id = generatedId
+    setFormId(form.id)
+  }, [generatedId])
+
+  const buttons = (
+    <>
       <button
         type="button"
         onClick={onClose}
-        className="shrink-0 text-[14px] font-medium text-[#667085] transition hover:text-[#344054]"
+        className="shrink-0 rounded-lg border border-[#E4E7EC] bg-white px-4 py-2 text-[13px] font-semibold text-[#101828] transition hover:bg-[#F9FAFB]"
       >
         Cancelar
       </button>
-
       <button
         type="submit"
+        form={formId ?? undefined}
         disabled={pending}
-        className="flex h-12 flex-1 items-center justify-center gap-2.5 rounded-lg bg-[#2C6B2F] text-[15px] font-semibold text-white shadow-sm transition hover:bg-[#245A27] active:bg-[#1E4B21] disabled:opacity-50"
+        className="flex items-center justify-center gap-2 rounded-lg bg-[#2C6B2F] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#245A27] active:bg-[#1E4B21] disabled:opacity-50"
       >
         {pending ? (
           <>
-            <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+            <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
             Guardando...
           </>
         ) : (
           <>
-            <ArrowRight size={16} strokeWidth={2.5} />
+            <ArrowRight size={14} strokeWidth={2.5} />
             {isEdit ? 'Guardar cambios' : label}
           </>
         )}
       </button>
-    </div>
+    </>
+  )
+
+  if (inline) {
+    return <div className="mt-1 flex justify-end gap-2">{buttons}</div>
+  }
+
+  if (footerSlot && formId) {
+    return (
+      <>
+        <span ref={marker} hidden />
+        {createPortal(<div className="ml-auto flex gap-2">{buttons}</div>, footerSlot)}
+      </>
+    )
+  }
+
+  // Fallback outside a FormDialog (`footerSlot === undefined`): sticky bar inside the form.
+  // -bottom-5/-mb-5 push the bar over the FormDialog body padding so it sits flush with the dialog edge.
+  return (
+    <>
+      <span ref={marker} hidden />
+      {footerSlot === undefined && (
+        <div className="sticky -bottom-5 -mx-6 -mb-5 mt-5 flex items-center justify-end gap-2 border-t border-[#E4E7EC] bg-white px-6 pb-4 pt-3">
+          {buttons}
+        </div>
+      )}
+    </>
   )
 }
 

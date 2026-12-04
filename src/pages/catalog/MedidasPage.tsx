@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import { Trash2, Ruler, AlertTriangle, ArrowRightLeft } from 'lucide-react'
+import { Trash2, Ruler, ArrowRightLeft } from 'lucide-react'
 import { apiClient } from '@/lib/api-client'
 import { translateApiError } from '@/lib/api-error'
 import { cn } from '@/lib/utils'
+import { AlertDialog } from '@/components/ui/alert-dialog'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { FormField, FormActions, ErrorBanner } from '@/components/ui/form-field'
 import { inputBase, inputError } from '@/components/ui/form-tokens'
@@ -34,42 +35,48 @@ function InverseEquivalencyRow({ unit, eq }: { unit: string; eq: MeasureEquivale
   )
 }
 
-function EquivalencyRow({ unit, eq, onDelete, deleting }: {
+function EquivalencyRow({ unit, eq, onDelete, deleting, deleteError, onResetError }: {
   unit: string; eq: Equivalency; onDelete: () => void; deleting: boolean
+  deleteError: string | null; onResetError: () => void
 }) {
   const [confirming, setConfirming] = useState(false)
-  if (confirming) {
-    return (
-      <div className="flex items-center gap-3 rounded-lg border border-red-100 bg-red-50/60 px-4 py-2.5">
-        <AlertTriangle size={13} className="shrink-0 text-red-500" />
-        <span className="text-[13px] text-red-700">¿Eliminar equivalencia con <strong>{eq.equivalentMeasureName}</strong>?</span>
-        <div className="ml-auto flex gap-2">
-          <button onClick={() => setConfirming(false)} className="text-[13px] text-[#667085] hover:text-[#344054]">
-            Cancelar
-          </button>
-          <button
-            onClick={onDelete}
-            disabled={deleting}
-            className="rounded-lg bg-red-600 px-3 py-1 text-[13px] font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-          >
-            {deleting ? '...' : 'Eliminar'}
-          </button>
-        </div>
-      </div>
-    )
-  }
+  const openConfirm = () => { onResetError(); setConfirming(true) }
+  const closeConfirm = () => { setConfirming(false); onResetError() }
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5">
-      <span className="text-[14px] font-medium text-[#101828]">
-        1 <span className="text-[#667085]">{unit}</span> = <span className="text-[#2C6B2F] font-semibold">{formatFactor(Number(eq.factor))}</span> {eq.equivalentMeasureName}
-      </span>
-      <button
-        onClick={() => setConfirming(true)}
-        className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg text-[#98A2B3] hover:bg-red-50 hover:text-red-500"
-      >
-        <Trash2 size={13} strokeWidth={2} />
-      </button>
-    </div>
+    <>
+      <AlertDialog
+        open={confirming}
+        variant="warning"
+        destructive
+        title="¿Eliminar equivalencia?"
+        description={(
+          <>
+            Se elimina la equivalencia con <strong>{eq.equivalentMeasureName}</strong>
+            {deleteError && (
+              <span role="alert" className="mt-3 block rounded-lg bg-red-50 px-3 py-2 text-[13px] leading-snug text-red-600">
+                {deleteError}
+              </span>
+            )}
+          </>
+        )}
+        confirmLabel="Eliminar"
+        pendingLabel="Eliminando..."
+        isPending={deleting}
+        onConfirm={onDelete}
+        onCancel={closeConfirm}
+      />
+      <div className="flex items-center gap-2 rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5">
+        <span className="text-[14px] font-medium text-[#101828]">
+          1 <span className="text-[#667085]">{unit}</span> = <span className="text-[#2C6B2F] font-semibold">{formatFactor(Number(eq.factor))}</span> {eq.equivalentMeasureName}
+        </span>
+        <button
+          onClick={openConfirm}
+          className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg text-[#98A2B3] hover:bg-red-50 hover:text-red-500"
+        >
+          <Trash2 size={13} strokeWidth={2} />
+        </button>
+      </div>
+    </>
   )
 }
 
@@ -132,6 +139,8 @@ function EquivalenciesDialog({ measure, onClose, allMeasures }: {
                   eq={eq}
                   onDelete={() => deleteMut.mutate(eq.id)}
                   deleting={deleteMut.isPending}
+                  deleteError={deleteMut.isError ? translateApiError(deleteMut.error) : null}
+                  onResetError={deleteMut.reset}
                 />
               ))}
               {inverse.map(eq => <InverseEquivalencyRow key={`inv-${eq.id}`} unit={measure.name} eq={eq} />)}
@@ -173,7 +182,7 @@ function EquivalenciesDialog({ measure, onClose, allMeasures }: {
                 </FormField>
               </div>
               {addMut.isError && <ErrorBanner message={translateApiError(addMut.error, 'fallback.addEquivalency')} />}
-              <FormActions pending={addMut.isPending} isEdit={false} label="Agregar" onClose={onClose} />
+              <FormActions pending={addMut.isPending} isEdit={false} label="Agregar" onClose={onClose} inline />
             </form>
           </>
         )}

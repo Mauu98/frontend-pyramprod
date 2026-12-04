@@ -5,8 +5,9 @@ import { apiClient } from '@/lib/api-client'
 import type { ItemDetail } from '@/types/api.types'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { translateApiError } from '@/lib/api-error'
-import { FormActions, ErrorBanner, FormField, FormSection } from '@/components/ui/form-field'
+import { ErrorBanner, FormField, FormSection } from '@/components/ui/form-field'
 import { inputBase, textareaBase } from '@/components/ui/form-tokens'
+import { useToast } from '@/components/ui/use-toast'
 import { isUnitSegment } from '@/lib/unit-segments'
 
 export function EditItemDialog({ open, item, onClose, onSaved }: {
@@ -19,7 +20,8 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
   const isUnitLabel = isUnitSegment(item.classSegmentCode)
   const [apiErr, setApiErr] = useState<string | null>(null)
 
-  const { register, handleSubmit, reset } = useForm({
+  const { toast } = useToast()
+  const { register, handleSubmit, reset, formState: { isDirty } } = useForm({
     defaultValues: {
       fullName:            item.fullName,
       abbreviation:        item.abbreviation ?? '',
@@ -60,6 +62,7 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
     mutationFn: (d: Record<string, unknown>) => apiClient.put(`/items/${item.id}`, d),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['item-detail', item.id] })
+      toast('Cambios guardados')
       onSaved()
       onClose()
     },
@@ -120,8 +123,29 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
   }
 
   return (
-    <FormDialog open={open} title="Editar ítem" width="w-[640px]" onClose={onClose}>
-      <form onSubmit={handleSubmit(onSubmit as never)} className="flex flex-col gap-6">
+    <FormDialog
+      open={open}
+      title="Editar ítem"
+      subtitle={item.fullCode}
+      width="w-[640px]"
+      onClose={onClose}
+      footer={(
+        <>
+          <span className="text-[12.5px] text-[#667085]">{isDirty ? 'Hay cambios sin guardar' : ''}</span>
+          <div className="flex gap-2">
+            <button type="button" onClick={onClose}
+              className="rounded-lg border border-[#E4E7EC] bg-white px-4 py-2 text-[13px] font-semibold text-[#101828] transition hover:bg-[#F9FAFB]">
+              Cancelar
+            </button>
+            <button type="submit" form="edit-item-form" disabled={m.isPending}
+              className="rounded-lg bg-[#2C6B2F] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#245A27] disabled:opacity-60">
+              {m.isPending ? 'Guardando...' : 'Guardar'}
+            </button>
+          </div>
+        </>
+      )}
+    >
+      <form id="edit-item-form" onSubmit={handleSubmit(onSubmit as never)} className="flex flex-col gap-5">
 
         <FormSection title="Identificación" first>
           <FormField label="Nombre completo" required>
@@ -177,7 +201,6 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
         </FormSection>
 
         {apiErr && <ErrorBanner message={apiErr} />}
-        <FormActions pending={m.isPending} isEdit label="Guardar" onClose={onClose} />
       </form>
     </FormDialog>
   )

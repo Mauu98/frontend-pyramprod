@@ -10,6 +10,7 @@ import type { TFunction } from 'i18next'
 import { apiClient } from '@/lib/api-client'
 import { translateApiError } from '@/lib/api-error'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { AlertDialog } from '@/components/ui/alert-dialog'
 import {
   FormField, FormSection, FormActions, ParentBadge, ErrorBanner,
   inputBase, textareaBase, inputError,
@@ -21,7 +22,7 @@ import { ArticleFormDialog } from '@/components/catalog/ArticleFormDialog'
 import { MaterialReferenceGallery } from '@/components/catalog/MaterialReferenceGallery'
 import {
   Plus, Search, Pencil, Trash2, ChevronRight, Layers, Copy, CopyPlus,
-  AlertTriangle, AlertCircle, User, LayoutGrid, FolderOpen, Package, Tag, ListPlus, Replace,
+  AlertCircle, User, LayoutGrid, FolderOpen, Package, Tag, ListPlus, Replace,
   FileSpreadsheet, ArrowDownUp, HelpCircle, Hash, Type, Ruler, Check,
   type LucideIcon,
 } from 'lucide-react'
@@ -257,49 +258,27 @@ function ConfirmDialog({
   onConfirm: () => void; onClose: () => void
 }) {
   return (
-    <Dialog.Root open={open} onOpenChange={v => !v && !isPending && onClose()}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-8 shadow-2xl focus:outline-none">
-          <div className="flex items-start gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-50">
-              <AlertTriangle size={18} className="text-red-500" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <Dialog.Title className="text-[17px] font-bold text-[#111827]">{title}</Dialog.Title>
-              <Dialog.Description className="mt-1.5 text-[14px] leading-relaxed text-[#6B7280]">{description}</Dialog.Description>
-            </div>
-          </div>
+    <AlertDialog
+      open={open}
+      variant="warning"
+      destructive
+      title={title}
+      description={(
+        <>
+          {description}
           {apiErr && (
-            <p className="mt-5 rounded-xl border border-red-100 bg-red-50 px-4 py-3.5 text-[14px] leading-snug text-red-600">
+            <span role="alert" className="mt-3 block rounded-lg bg-red-50 px-3 py-2 text-[13px] leading-snug text-red-600">
               {apiErr}
-            </p>
+            </span>
           )}
-          <div className="mt-7 flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isPending}
-              className="h-11 rounded-xl px-6 text-[14px] font-medium text-[#6B7280] transition hover:bg-[#F3F4F6] hover:text-[#374151] disabled:opacity-50"
-            >
-              Cancelar
-            </button>
-            <button
-              type="button"
-              onClick={onConfirm}
-              disabled={isPending}
-              className="flex h-11 items-center gap-2 rounded-xl bg-red-600 px-6 text-[14px] font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
-            >
-              {isPending ? (
-                <><div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" /> Eliminando...</>
-              ) : (
-                <><Trash2 size={14} /> Confirmar</>
-              )}
-            </button>
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+        </>
+      )}
+      confirmLabel="Eliminar"
+      pendingLabel="Eliminando..."
+      isPending={isPending}
+      onConfirm={onConfirm}
+      onCancel={onClose}
+    />
   )
 }
 
