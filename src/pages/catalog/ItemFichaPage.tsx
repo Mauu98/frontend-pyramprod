@@ -4,7 +4,6 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import {
   ArrowLeft, Package2, AlertTriangle, Pencil, Trash2, Plus, Check, X, Search,
   Image as ImageIcon, Download, Share2, Copy, ChevronDown, ChevronRight, Layers,
-  BarChart2,
 } from 'lucide-react'
 import { apiClient } from '@/lib/api-client'
 import { translateApiError } from '@/lib/api-error'
@@ -12,7 +11,7 @@ import type { ItemDetail } from '@/types/api.types'
 import { cn } from '@/lib/utils'
 import { AlertDialog } from '@/components/ui/alert-dialog'
 import { FormDialog } from '@/components/ui/form-dialog'
-import { FormActions, ErrorBanner, FormField } from '@/components/ui/form-field'
+import { FormActions, ErrorBanner } from '@/components/ui/form-field'
 import { inputBase } from '@/components/ui/form-tokens'
 import { EditItemDialog } from '@/components/catalog/EditItemDialog'
 import { ItemCommercialCard } from '@/components/catalog/ItemCommercialCard'
@@ -589,66 +588,6 @@ function AddFormulaDialog({ open, onClose, productId, onSaved }: {
   )
 }
 
-// ─── Stock adjust dialog ──────────────────────────────────────────────────────
-
-function StockAdjustDialog({ open, itemId, onClose, onSaved }: {
-  open: boolean; itemId: number; onClose: () => void; onSaved: () => void
-}) {
-  const [available, setAvailable] = useState('')
-  const [future, setFuture]       = useState('')
-  const [apiErr, setApiErr]       = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!open) { setAvailable(''); setFuture(''); setApiErr(null) }
-  }, [open])
-
-  const m = useMutation({
-    mutationFn: () => apiClient.patch(`/items/${itemId}/stock`, {
-      availableDelta: available !== '' ? Number(available) : undefined,
-      futureDelta:    future    !== '' ? Number(future)    : undefined,
-    }),
-    onSuccess: () => { onSaved(); onClose() },
-    onError: (err: unknown) => setApiErr(translateApiError(err, 'fallback.adjustStock')),
-  })
-
-  const hasValue = available !== '' || future !== ''
-
-  return (
-    <FormDialog open={open} title="Ajustar stock" onClose={onClose} width="w-[420px]">
-      <form
-        onSubmit={e => { e.preventDefault(); setApiErr(null); if (hasValue) m.mutate() }}
-        className="flex flex-col gap-7"
-      >
-        <p className="text-[13px] text-[#667085]">
-          Ingresá el delta (positivo para entrada, negativo para salida). Dejá vacío lo que no cambia.
-        </p>
-        <div className="grid grid-cols-2 gap-5">
-          <FormField label="Δ Disponible" optional>
-            <input
-              type="number" step="0.001"
-              value={available}
-              onChange={e => setAvailable(e.target.value)}
-              className={inputBase}
-              placeholder="0.000"
-            />
-          </FormField>
-          <FormField label="Δ Futuro" optional>
-            <input
-              type="number" step="0.001"
-              value={future}
-              onChange={e => setFuture(e.target.value)}
-              className={inputBase}
-              placeholder="0.000"
-            />
-          </FormField>
-        </div>
-        {apiErr && <ErrorBanner message={apiErr} />}
-        <FormActions pending={m.isPending} isEdit={false} label="Aplicar ajuste" onClose={onClose} />
-      </form>
-    </FormDialog>
-  )
-}
-
 // ─── Image section ────────────────────────────────────────────────────────────
 
 function ImageSection({ itemId }: { itemId: number }) {
@@ -1045,7 +984,6 @@ function FormulaSection({ itemId }: { itemId: number }) {
 export function ItemFichaPage({ itemId }: { itemId: number }) {
   const navigate = useNavigate()
   const [editOpen, setEditOpen]   = useState(false)
-  const [stockOpen, setStockOpen] = useState(false)
   const qc = useQueryClient()
 
   const { data: item, isLoading } = useQuery<ItemDetail>({
@@ -1092,13 +1030,6 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
           <span className="shrink-0 text-[14px] text-[#667085]">({item.abbreviation})</span>
         )}
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <button
-            onClick={() => setStockOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg border border-[#E4E7EC] px-3 py-1.5 text-[13px] font-medium text-[#344054] transition hover:bg-[#F9FAFB]"
-          >
-            <BarChart2 size={14} strokeWidth={2} />
-            Stock
-          </button>
           <button
             onClick={() => setEditOpen(true)}
             className="flex items-center gap-1.5 rounded-lg border border-[#E4E7EC] px-3 py-1.5 text-[13px] font-medium text-[#344054] transition hover:bg-[#F9FAFB]"
@@ -1193,13 +1124,6 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
         open={editOpen}
         item={item}
         onClose={() => setEditOpen(false)}
-        onSaved={() => qc.invalidateQueries({ queryKey: ['item-detail', itemId] })}
-      />
-
-      <StockAdjustDialog
-        open={stockOpen}
-        itemId={itemId}
-        onClose={() => setStockOpen(false)}
         onSaved={() => qc.invalidateQueries({ queryKey: ['item-detail', itemId] })}
       />
     </div>

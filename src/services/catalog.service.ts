@@ -95,9 +95,6 @@ export const catalogService = {
   batchImportItems: (typeId: number, text: string) =>
     apiClient.post<ItemDetail[]>(`/item-classes/${typeId}/items/batch-text`, { text }).then(r => r.data),
 
-  adjustStock: (id: number, availableDelta?: number, futureDelta?: number) =>
-    apiClient.patch<ItemDetail>(`/items/${id}/stock`, { availableDelta, futureDelta }).then(r => r.data),
-
   updateItemLocations: (id: number, locations: ItemLocationsPayload) =>
     apiClient.patch<ItemDetail>(`/items/${id}/locations`, locations).then(r => r.data),
 
