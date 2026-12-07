@@ -32,6 +32,8 @@ const VARIABLE_LABELS: Record<string, string> = {
   MIN:                   'Mínimo',
   MANAGE_SHORTAGE_SALES: 'Gestiona Falt. Ventas',
   MANAGE_SHORTAGE_STOCK: 'Gestiona Falt. Stock',
+  PENDING_SHORTAGE_SALES: 'Faltante ventas a gestionar',
+  PENDING_SHORTAGE_STOCK: 'Faltante stock a gestionar',
 }
 
 const MOVEMENT_TYPE_LABELS: Record<string, string> = {
@@ -56,6 +58,8 @@ const MOVEMENT_TYPE_LABELS: Record<string, string> = {
   EXIT_LOANED_STOCK:              'Stock en Préstamo',
   EXIT_CONSIGNMENT_STOCK:         'Stock en Consignación',
   EXIT_SAFETY_ADJUSTMENT:         'Ajuste Stock Seguridad',
+  ENTRY_SHORTAGE_LAUNCH:          'Lanzamiento de faltante',
+  EXIT_SHORTAGE_SETTLEMENT:       'Faltante gestionado',
 }
 
 const BALANCE_VARIABLES: StockVariable[] = [
@@ -109,6 +113,8 @@ const REPORT_VARS: ReportVar[] = [
   { key: 'shortageStock',       label: 'Faltante Para Stock' },
   { key: 'min',                 label: 'Mínimo' },
   { key: 'max',                 label: 'Máximo' },
+  { key: 'pendingShortageSales', label: 'Faltante ventas a gestionar' },
+  { key: 'pendingShortageStock', label: 'Faltante stock a gestionar' },
   { key: 'manageShortageSales', label: 'Gestión De Faltantes Para Ventas', boolean: true },
   { key: 'manageShortageStock', label: 'Gestión De Faltantes Para Stock',  boolean: true },
 ]
@@ -367,6 +373,16 @@ function NivelesTab({ level }: { level: StockLevel }) {
             label="Faltante Stock"
             value={level.shortageStock}
             color={level.shortageStock > 0 ? 'text-amber-500' : 'text-slate-400'}
+          />
+          <LevelTile
+            label="Faltante ventas a gestionar"
+            value={level.pendingShortageSales}
+            color={level.pendingShortageSales > 0 ? 'text-amber-500' : 'text-slate-400'}
+          />
+          <LevelTile
+            label="Faltante stock a gestionar"
+            value={level.pendingShortageStock}
+            color={level.pendingShortageStock > 0 ? 'text-amber-500' : 'text-slate-400'}
           />
         </div>
       </div>
