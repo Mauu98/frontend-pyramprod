@@ -1,5 +1,6 @@
 import { apiClient } from '@/lib/api-client'
-import type { Segment, Family, ItemClass, ItemDetail, ItemSummary, ItemDocument, ItemDocumentType, ItemChange, ItemChangePage } from '@/types/api.types'
+import { fileNameFromDisposition, unwrapBlobError } from '@/lib/file-download'
+import type { Segment, Family, ItemClass, ItemDetail, ItemSummary, ItemDocument, ItemDocumentType, ItemChange, ItemChangePage, ItemTitleBlock } from '@/types/api.types'
 
 export interface ItemsFilter {
   search?: string
@@ -125,28 +126,12 @@ export const catalogService = {
 
   deleteItemDocument: (id: number, type: ItemDocumentType) =>
     apiClient.delete(`/items/${id}/documents/${type}`),
-}
 
-/** Reads the file name from a Content-Disposition header (RFC 5987 `filename*` first), or null. */
-function fileNameFromDisposition(header: unknown): string | null {
-  if (typeof header !== 'string') return null
-  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(header)
-  if (encoded) {
-    try { return decodeURIComponent(encoded[1]) } catch { return null }
-  }
-  const plain = /filename="?([^";]+)"?/i.exec(header)
-  return plain ? plain[1] : null
-}
+  getItemTitleBlock: (id: number) =>
+    apiClient.get<ItemTitleBlock>(`/items/${id}/title-block`).then(r => r.data),
 
-/** Blob responses carry error bodies as a Blob: parse it back to JSON so the error translator can read it. */
-async function unwrapBlobError(err: unknown): Promise<never> {
-  const data = (err as { response?: { data?: unknown } } | null)?.response?.data
-  if (data instanceof Blob) {
-    try {
-      ;(err as { response: { data: unknown } }).response.data = JSON.parse(await data.text())
-    } catch { /* keep the original error */ }
-  }
-  throw err
+  saveItemTitleBlock: (id: number, body: ItemTitleBlock) =>
+    apiClient.put<ItemTitleBlock>(`/items/${id}/title-block`, body).then(r => r.data),
 }
 
 export const warehouseLayoutService = {

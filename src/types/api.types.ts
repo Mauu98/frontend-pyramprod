@@ -801,3 +801,68 @@ export interface ItemChangePage {
   totalElements: number
   hasMore: boolean
 }
+
+/** Persisted title block ("rótulo") values of an item; every value is null when none were saved. */
+export interface ItemTitleBlock {
+  issueDate: string | null
+  drafter: string | null
+  supervisor: string | null
+  standard: string | null
+  surfaceTreatment: string | null
+  quantity: string | null
+  replaces: string | null
+  replacedBy: string | null
+  changeLetterA: string | null
+  changeLetterB: string | null
+  changeLetterC: string | null
+  legendLine1: string | null
+  legendLine2: string | null
+  legendX: number | null
+  legendY: number | null
+  changeDateA: string | null
+  changeDateB: string | null
+  changeDateC: string | null
+  changeAuthorA: string | null
+  changeAuthorB: string | null
+  changeAuthorC: string | null
+}
+
+export type DesktopJobKind = 'WRITE_TITLE_BLOCK' | 'CONNECTION_TEST'
+export type DesktopJobStatus = 'PENDING' | 'CLAIMED' | 'DONE' | 'EXPIRED'
+export type DesktopResultCode =
+  | 'OK'
+  | 'AUTOCAD_NOT_INSTALLED'
+  | 'DRAWING_FILE_NOT_FOUND'
+  | 'DRAWING_NOT_OPEN'
+  | 'DRAWING_MUST_BE_CLOSED'
+  | 'CLOSE_AUTOCAD_FIRST'
+  | 'DRAWINGS_FOLDER_NOT_SET'
+  | 'FAILED'
+
+export interface DesktopJobRequest {
+  kind: DesktopJobKind
+  itemId?: number
+}
+
+export interface DesktopJobCreated {
+  jobId: number
+  link: string
+  expiresAt: string
+}
+
+export interface DesktopJob {
+  jobId: number
+  kind: DesktopJobKind
+  status: DesktopJobStatus
+  resultCode: DesktopResultCode | null
+  message: string | null
+  detectedProducts: string[]
+  agentVersion: string | null
+  finishedAt: string | null
+}
+
+export interface DesktopInfo {
+  latestVersion: string
+  downloadUrl: string | null
+  supportedVersions: string[]
+}

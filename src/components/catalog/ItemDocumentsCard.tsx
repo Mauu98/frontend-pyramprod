@@ -4,6 +4,7 @@ import { useToast } from '@/components/ui/use-toast'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { cn } from '@/lib/utils'
 import { translateApiError, MAX_UPLOAD_MB } from '@/lib/api-error'
+import { saveBlob } from '@/lib/file-download'
 import { catalogService } from '@/services/catalog.service'
 import type { ItemDocument, ItemDocumentType } from '@/types/api.types'
 
@@ -27,7 +28,6 @@ const CAD_TYPES: TypeInfo[] = [
 ]
 
 const TOTAL_TYPES = OFFICE_TYPES.length + CAD_TYPES.length
-const BLOB_URL_TTL_MS = 60_000
 const BYTES_PER_KB = 1024
 const BYTES_PER_MB = 1024 * 1024
 
@@ -44,18 +44,6 @@ function formatSize(bytes: number): string {
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })
-}
-
-/** Saves a blob through a temporary anchor so the browser downloads it under the given name. */
-function saveBlob(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = fileName
-  document.body.appendChild(anchor)
-  anchor.click()
-  anchor.remove()
-  setTimeout(() => URL.revokeObjectURL(url), BLOB_URL_TTL_MS)
 }
 
 const MAX_SHOWN_NAME = 48

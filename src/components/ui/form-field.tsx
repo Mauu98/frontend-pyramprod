@@ -83,6 +83,7 @@ export function FormActions({
   label,
   onClose,
   inline = false,
+  leading,
 }: {
   pending: boolean
   isEdit:  boolean
@@ -90,6 +91,8 @@ export function FormActions({
   onClose: () => void
   /** Render the buttons in place (right-aligned row) instead of in the dialog footer. */
   inline?: boolean
+  /** Extra secondary action rendered before Cancelar (same footer slot). */
+  leading?: ReactNode
 }) {
   const footerSlot = useContext(FormDialogFooterContext)
   const marker = useRef<HTMLSpanElement>(null)
@@ -106,6 +109,7 @@ export function FormActions({
 
   const buttons = (
     <>
+      {leading}
       <button
         type="button"
         onClick={onClose}

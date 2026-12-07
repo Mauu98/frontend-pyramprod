@@ -17,6 +17,7 @@ import { EditItemDialog } from '@/components/catalog/EditItemDialog'
 import { ItemCommercialCard } from '@/components/catalog/ItemCommercialCard'
 import { ItemLayoutCard } from '@/components/catalog/ItemLayoutCard'
 import { ItemChangesCard } from '@/components/catalog/ItemChangesCard'
+import { ItemTitleBlockDialog } from '@/components/catalog/ItemTitleBlockDialog'
 import { ItemDocumentsCard } from '@/components/catalog/ItemDocumentsCard'
 import { unitRelationLabel, weightLabel } from '@/lib/item-units'
 
@@ -590,7 +591,8 @@ function AddFormulaDialog({ open, onClose, productId, onSaved }: {
 
 // ─── Image section ────────────────────────────────────────────────────────────
 
-function ImageSection({ itemId }: { itemId: number }) {
+function ImageSection({ itemId, fullCode }: { itemId: number; fullCode: string }) {
+  const [titleBlockOpen, setTitleBlockOpen] = useState(false)
   const [objectUrl, setObjectUrl] = useState<string | null>(null)
   const [hasImage, setHasImage] = useState<boolean | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
@@ -645,7 +647,14 @@ function ImageSection({ itemId }: { itemId: number }) {
         >
           {uploadMut.isPending ? 'Subiendo...' : hasImage ? 'Cambiar imagen' : 'Subir imagen'}
         </button>
+        <button
+          onClick={() => setTitleBlockOpen(true)}
+          className="w-full rounded-lg border border-[#E4E7EC] py-2 text-[13px] font-medium text-[#344054] transition hover:bg-[#F9FAFB]"
+        >
+          Rótulo
+        </button>
       </div>
+      <ItemTitleBlockDialog open={titleBlockOpen} itemId={itemId} fullCode={fullCode} onClose={() => setTitleBlockOpen(false)} />
     </SectionCard>
   )
 }
@@ -1076,7 +1085,7 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
 
           {/* Paired rows: image beside commercial data, technical data beside locations. Each pair shares its height. */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(280px,1fr)_minmax(0,2fr)]">
-              <ImageSection itemId={itemId} />
+              <ImageSection itemId={itemId} fullCode={item.fullCode} />
               <ItemCommercialCard key={`commercial-${item.id}`} item={item} />
 
               <SectionCard title="Datos Técnicos" meta="Calculados por Artículos">
