@@ -591,11 +591,12 @@ function AddFormulaDialog({ open, onClose, productId, onSaved }: {
 
 // ─── Image section ────────────────────────────────────────────────────────────
 
-function ImageSection({ itemId, fullCode }: { itemId: number; fullCode: string }) {
+function ImageSection({ itemId, fullCode, name }: { itemId: number; fullCode: string; name: string }) {
   const [titleBlockOpen, setTitleBlockOpen] = useState(false)
   const [objectUrl, setObjectUrl] = useState<string | null>(null)
   const [hasImage, setHasImage] = useState<boolean | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [uploadError, setUploadError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -618,6 +619,7 @@ function ImageSection({ itemId, fullCode }: { itemId: number; fullCode: string }
       return apiClient.post(`/items/${itemId}/image`, fd)
     },
     onSuccess: () => setReloadKey(k => k + 1),
+    onError: (err: unknown) => setUploadError(translateApiError(err)),
   })
 
   return (
@@ -638,7 +640,7 @@ function ImageSection({ itemId, fullCode }: { itemId: number; fullCode: string }
           type="file"
           accept="image/*"
           className="hidden"
-          onChange={e => { const f = e.target.files?.[0]; if (f) uploadMut.mutate(f); e.target.value = '' }}
+          onChange={e => { const f = e.target.files?.[0]; if (f) { setUploadError(null); uploadMut.mutate(f) } e.target.value = '' }}
         />
         <button
           onClick={() => fileRef.current?.click()}
@@ -647,6 +649,7 @@ function ImageSection({ itemId, fullCode }: { itemId: number; fullCode: string }
         >
           {uploadMut.isPending ? 'Subiendo...' : hasImage ? 'Cambiar imagen' : 'Subir imagen'}
         </button>
+        {uploadError && <p role="alert" className="text-[12.5px] text-red-700">{uploadError}</p>}
         <button
           onClick={() => setTitleBlockOpen(true)}
           className="w-full rounded-lg border border-[#E4E7EC] py-2 text-[13px] font-medium text-[#344054] transition hover:bg-[#F9FAFB]"
@@ -654,7 +657,7 @@ function ImageSection({ itemId, fullCode }: { itemId: number; fullCode: string }
           Rótulo
         </button>
       </div>
-      <ItemTitleBlockDialog open={titleBlockOpen} itemId={itemId} fullCode={fullCode} onClose={() => setTitleBlockOpen(false)} />
+      <ItemTitleBlockDialog open={titleBlockOpen} itemId={itemId} fullCode={fullCode} name={name} onClose={() => setTitleBlockOpen(false)} />
     </SectionCard>
   )
 }
@@ -1074,18 +1077,25 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
             />
           </div>
 
-          {item.stockShortage > 0 && (
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <StatCard label="Faltante ventas" value={fmt(item.shortageSales)} />
+            <StatCard label="Faltante stock" value={fmt(item.shortageStock)} />
+            <StatCard label="Faltante ventas a gestionar" value={fmt(item.shortageSalesPending)} />
+            <StatCard label="Faltante stock a gestionar" value={fmt(item.shortageStockPending)} />
+          </div>
+
+          {item.shortageSales > 0 && (
             <div className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4">
               <AlertTriangle size={16} className="shrink-0 text-amber-600" />
               <p className="text-[14px] text-amber-800">
-                Faltante de <strong>{fmt(item.stockShortage)}</strong> unidades para cubrir la demanda futura.
+                Faltante de <strong>{fmt(item.shortageSales)}</strong> unidades para cubrir la demanda futura.
               </p>
             </div>
           )}
 
           {/* Paired rows: image beside commercial data, technical data beside locations. Each pair shares its height. */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(280px,1fr)_minmax(0,2fr)]">
-              <ImageSection itemId={itemId} fullCode={item.fullCode} />
+              <ImageSection itemId={itemId} fullCode={item.fullCode} name={item.fullName} />
               <ItemCommercialCard key={`commercial-${item.id}`} item={item} />
 
               <SectionCard title="Datos Técnicos" meta="Calculados por Artículos">

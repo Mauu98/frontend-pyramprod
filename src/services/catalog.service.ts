@@ -1,6 +1,6 @@
 import { apiClient } from '@/lib/api-client'
 import { fileNameFromDisposition, unwrapBlobError } from '@/lib/file-download'
-import type { Segment, Family, ItemClass, ItemDetail, ItemSummary, ItemDocument, ItemDocumentType, ItemChange, ItemChangePage, ItemTitleBlock } from '@/types/api.types'
+import type { Segment, Family, ItemClass, ItemDetail, ItemSummary, ItemDocument, ItemDocumentType, ItemChange, ItemChangePage, ItemTitleBlock, ItemPdfLayout, ItemPdfRequest } from '@/types/api.types'
 
 export interface ItemsFilter {
   search?: string
@@ -132,6 +132,20 @@ export const catalogService = {
 
   saveItemTitleBlock: (id: number, body: ItemTitleBlock) =>
     apiClient.put<ItemTitleBlock>(`/items/${id}/title-block`, body).then(r => r.data),
+
+  getItemPdfLayouts: (id: number) =>
+    apiClient.get<ItemPdfLayout[]>(`/items/${id}/pdf-layouts`).then(r => r.data),
+
+  /** Generates the drawing PDF; a download saves the layout, a preview (inline) saves nothing. */
+  createItemPdf: (id: number, body: ItemPdfRequest, options: { preview?: boolean; signal?: AbortSignal } = {}) =>
+    apiClient
+      .post<Blob>(`/items/${id}/pdf`, body, {
+        responseType: 'blob',
+        params: options.preview ? { preview: true } : undefined,
+        signal: options.signal,
+      })
+      .then(r => ({ blob: r.data, fileName: fileNameFromDisposition(r.headers['content-disposition']) }))
+      .catch(unwrapBlobError),
 }
 
 export const warehouseLayoutService = {

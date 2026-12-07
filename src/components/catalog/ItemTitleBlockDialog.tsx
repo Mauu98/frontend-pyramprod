@@ -10,6 +10,7 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { ErrorBanner, FormActions } from '@/components/ui/form-field'
 import { inputBase } from '@/components/ui/form-tokens'
 import { Checkbox } from '@/components/ui/checkbox'
+import { CreateItemPdfDialog } from '@/components/catalog/CreateItemPdfDialog'
 import { useToast } from '@/components/ui/use-toast'
 import {
   LEGEND_POSITION_MAX, LEGEND_POSITION_MIN, TITLE_BLOCK_FIELDS, allFlags, toForm, unsavedEdits, valuesToPersist,
@@ -24,11 +25,13 @@ interface DialogProps {
   open: boolean
   itemId: number
   fullCode: string
+  /** Item full name, shown next to the code in the PDF dialog. */
+  name: string
   onClose: () => void
 }
 
 /** "Rótulo" dialog: loads the persisted title block and edits it with a per-field "Grabar" flag. */
-export function ItemTitleBlockDialog({ open, itemId, fullCode, onClose }: DialogProps) {
+export function ItemTitleBlockDialog({ open, itemId, fullCode, name, onClose }: DialogProps) {
   const { data, isFetchedAfterMount, isLoading, isError, error } = useQuery({
     queryKey: ['item-title-block', itemId],
     queryFn: () => catalogService.getItemTitleBlock(itemId),
@@ -42,18 +45,25 @@ export function ItemTitleBlockDialog({ open, itemId, fullCode, onClose }: Dialog
     <FormDialog open={open} title="Rótulo" subtitle={fullCode} onClose={onClose} width="w-[760px]">
       {isLoading && <div className="h-40 animate-pulse rounded-lg bg-[#F2F4F7]" />}
       {isError && <ErrorBanner message={translateApiError(error)} />}
-      {data && isFetchedAfterMount && <TitleBlockForm key={itemId} itemId={itemId} persisted={data} onClose={onClose} />}
+      {data && isFetchedAfterMount && <TitleBlockForm key={itemId} itemId={itemId} fullCode={fullCode} name={name} persisted={data} onClose={onClose} />}
     </FormDialog>
   )
 }
 
-function TitleBlockForm({ itemId, persisted, onClose }: { itemId: number; persisted: ItemTitleBlock; onClose: () => void }) {
+function TitleBlockForm({ itemId, fullCode, name, persisted, onClose }: {
+  itemId: number
+  fullCode: string
+  name: string
+  persisted: ItemTitleBlock
+  onClose: () => void
+}) {
   const qc = useQueryClient()
   const { toast } = useToast()
   // Edited values live here so a later "Crear PDF" can print unsaved edits through effectiveValues().
   const [values, setValues] = useState<TitleBlockForm>(() => toForm(persisted))
   const [save, setSave] = useState<TitleBlockSaveFlags>(() => allFlags(false))
   const [showChanges, setShowChanges] = useState(false)
+  const [pdfOpen, setPdfOpen] = useState(false)
   const [notice, setNotice] = useState<string[]>([])
   const [apiErr, setApiErr] = useState<string | null>(null)
   const writeJob = useDesktopJob()
@@ -74,9 +84,12 @@ function TitleBlockForm({ itemId, persisted, onClose }: { itemId: number; persis
   const mutation = useMutation({
     mutationFn: (body: ItemTitleBlock) => catalogService.saveItemTitleBlock(itemId, body),
     onSuccess: saved => {
+      // Stays open, as the original screen did, so the user can go straight to "Crear PDF" or "Actualizar DWG".
       qc.setQueryData(['item-title-block', itemId], saved)
+      setValues(toForm(saved))
+      setNotice([])
+      setApiErr(null)
       toast('Rótulo guardado')
-      onClose()
     },
     onError: (err: unknown) => setApiErr(translateApiError(err)),
   })
@@ -118,6 +131,7 @@ function TitleBlockForm({ itemId, persisted, onClose }: { itemId: number; persis
   const mainFields = TITLE_BLOCK_FIELDS.filter(f => !f.change)
 
   return (
+    <>
     <form id={FORM_ID} onSubmit={submit} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="flex items-center gap-2 text-[13px] text-[#344054]">
@@ -160,17 +174,38 @@ function TitleBlockForm({ itemId, persisted, onClose }: { itemId: number; persis
         label="Grabar"
         onClose={onClose}
         leading={
-          <button
-            type="button"
-            disabled={desktopBusy}
-            onClick={() => writeJob.start({ kind: 'WRITE_TITLE_BLOCK', itemId })}
-            className="shrink-0 rounded-lg border border-[#2C6B2F] bg-white px-4 py-2 text-[13px] font-semibold text-[#2C6B2F] transition hover:bg-[#F3F9F3] disabled:opacity-50"
-          >
-            {writeJob.isWaiting ? 'Actualizando…' : 'Actualizar DWG'}
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => setPdfOpen(true)}
+              className="shrink-0 rounded-lg border border-[#2C6B2F] bg-white px-4 py-2 text-[13px] font-semibold text-[#2C6B2F] transition hover:bg-[#F3F9F3]"
+            >
+              Crear PDF
+            </button>
+            <button
+              type="button"
+              disabled={desktopBusy}
+              onClick={() => writeJob.start({ kind: 'WRITE_TITLE_BLOCK', itemId })}
+              className="shrink-0 rounded-lg border border-[#2C6B2F] bg-white px-4 py-2 text-[13px] font-semibold text-[#2C6B2F] transition hover:bg-[#F3F9F3] disabled:opacity-50"
+            >
+              {writeJob.isWaiting ? 'Actualizando…' : 'Actualizar DWG'}
+            </button>
+          </>
         }
       />
     </form>
+    {/* Outside the form: a submit inside the PDF dialog would otherwise bubble through the portal to it. */}
+    <CreateItemPdfDialog
+      open={pdfOpen}
+      itemId={itemId}
+      fullCode={fullCode}
+      name={name}
+      titleBlock={values}
+      initialShowChangeLetters={showChanges}
+      unsavedLabels={unsavedEdits(persisted, values, allFlags(false)).map(f => f.label)}
+      onClose={() => setPdfOpen(false)}
+    />
+    </>
   )
 }
 

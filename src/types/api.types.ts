@@ -86,12 +86,12 @@ export interface ItemDetail {
   stockReserved: number
   stockTotal: number
   stockFuture: number
-  /** @deprecated use shortageSales */
-  stockShortage: number
   shortageSales: number
-  /** @deprecated use shortageStock */
-  stockFutureTotal: number
   shortageStock: number
+  /** Shortage for sales launched but not yet covered by an order. */
+  shortageSalesPending: number
+  /** Shortage for stock launched but not yet covered by an order. */
+  shortageStockPending: number
   manageShortageSales: boolean
   manageShortageStock: boolean
   stockMin: number
@@ -140,6 +140,8 @@ export interface StockLevel {
   shortageStock: number
   max: number
   min: number
+  pendingShortageSales: number
+  pendingShortageStock: number
   manageShortageSales: boolean
   manageShortageStock: boolean
 }
@@ -155,6 +157,8 @@ export type StockVariable =
   | 'MIN'
   | 'MANAGE_SHORTAGE_SALES'
   | 'MANAGE_SHORTAGE_STOCK'
+  | 'PENDING_SHORTAGE_SALES'
+  | 'PENDING_SHORTAGE_STOCK'
 
 export type StockMovementType =
   | 'ENTRY_INVENTORY'
@@ -178,6 +182,8 @@ export type StockMovementType =
   | 'EXIT_LOANED_STOCK'
   | 'EXIT_CONSIGNMENT_STOCK'
   | 'EXIT_SAFETY_ADJUSTMENT'
+  | 'ENTRY_SHORTAGE_LAUNCH'
+  | 'EXIT_SHORTAGE_SETTLEMENT'
 
 export type StockExitDestination = 'SALES' | 'STOCK'
 
@@ -825,6 +831,27 @@ export interface ItemTitleBlock {
   changeAuthorA: string | null
   changeAuthorB: string | null
   changeAuthorC: string | null
+}
+
+export type PdfOrientation = 'PORTRAIT' | 'LANDSCAPE'
+
+/** Saved image placement of an item's PDF for one orientation (millimetres from the page's top-left). */
+export interface ItemPdfLayout {
+  orientation: PdfOrientation
+  centerX: number
+  centerY: number
+  scalePercent: number
+}
+
+export interface ItemPdfRequest {
+  orientation: PdfOrientation
+  withTitleBlock: boolean
+  showChangeLetters: boolean
+  centerX: number
+  centerY: number
+  scalePercent: number
+  /** Dialog values, saved or not; never persisted by the PDF call. */
+  titleBlock: ItemTitleBlock
 }
 
 export type DesktopJobKind = 'WRITE_TITLE_BLOCK' | 'CONNECTION_TEST'
