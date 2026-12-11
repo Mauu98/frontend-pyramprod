@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { desktopService } from '@/services/desktop.service'
-import { IDLE_STATE, runDesktopJob, type DesktopJobState } from '@/lib/desktop-job'
+import { IDLE_STATE, runDesktopJob, type DesktopJobRunnerDeps, type DesktopJobState } from '@/lib/desktop-job'
 import type { DesktopJobRequest } from '@/types/api.types'
 
 /** Runs a desktop helper job (create, open link, poll) and exposes its state; timers are cleaned on unmount. */
@@ -13,7 +13,7 @@ export function useDesktopJob() {
     cancelRef.current = null
   }, [])
 
-  const start = useCallback((body: DesktopJobRequest) => {
+  const start = useCallback((body: DesktopJobRequest, options?: Pick<DesktopJobRunnerDeps, 'unclaimedTimeoutMs' | 'slowHintMs' | 'timeoutMs'>) => {
     cancel()
     cancelRef.current = runDesktopJob(body, {
       create: desktopService.createDesktopJob,
@@ -25,6 +25,9 @@ export function useDesktopJob() {
         window.location.href = link
       },
       onState: setState,
+      unclaimedTimeoutMs: options?.unclaimedTimeoutMs,
+      slowHintMs: options?.slowHintMs,
+      timeoutMs: options?.timeoutMs,
     })
   }, [cancel])
 

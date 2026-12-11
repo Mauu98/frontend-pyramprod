@@ -768,6 +768,8 @@ export interface ItemDocument {
   present: boolean
   size: number | null
   uploadedAt: string | null
+  /** Name the file was uploaded with; null for files uploaded before names were recorded. */
+  originalName: string | null
 }
 
 /** Item fields tracked by the change history. */
@@ -854,7 +856,7 @@ export interface ItemPdfRequest {
   titleBlock: ItemTitleBlock
 }
 
-export type DesktopJobKind = 'WRITE_TITLE_BLOCK' | 'CONNECTION_TEST'
+export type DesktopJobKind = 'WRITE_TITLE_BLOCK' | 'CONNECTION_TEST' | 'OPEN_DOCUMENT'
 export type DesktopJobStatus = 'PENDING' | 'CLAIMED' | 'DONE' | 'EXPIRED'
 export type DesktopResultCode =
   | 'OK'
@@ -864,11 +866,15 @@ export type DesktopResultCode =
   | 'DRAWING_MUST_BE_CLOSED'
   | 'CLOSE_AUTOCAD_FIRST'
   | 'DRAWINGS_FOLDER_NOT_SET'
+  | 'DOCUMENT_NOT_FOUND'
+  | 'NO_PROGRAM_FOR_FILE'
   | 'FAILED'
 
 export interface DesktopJobRequest {
   kind: DesktopJobKind
   itemId?: number
+  /** Required for OPEN_DOCUMENT; PDFs are opened by the browser, never by the helper. */
+  documentType?: ItemDocumentType
 }
 
 export interface DesktopJobCreated {

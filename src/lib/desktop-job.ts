@@ -7,7 +7,8 @@ const MAX_CONSECUTIVE_POLL_ERRORS = 3
 export type DesktopJobState =
   | { phase: 'idle' }
   /** `link` is set once the job exists, so the UI can offer a manual retry with a fresh user click. */
-  | { phase: 'waiting'; claimed: boolean; link?: string }
+  /** `slow` means the helper has not claimed the job after `slowHintMs`: the UI may suggest a fallback while still waiting. */
+  | { phase: 'waiting'; claimed: boolean; link?: string; slow?: boolean }
   | { phase: 'done'; resultCode: DesktopResultCode | null; message: string | null; detectedProducts: string[] }
   | { phase: 'notOpened' }
   | { phase: 'error'; error: unknown }
@@ -28,7 +29,12 @@ export interface DesktopJobRunnerDeps {
   open: (link: string) => void
   onState: (state: DesktopJobState) => void
   intervalMs?: number
+  /** Maximum wait for the helper's result once it claimed the job. */
   timeoutMs?: number
+  /** Maximum wait for the helper to claim the job before reporting `notOpened`; defaults to `timeoutMs`. */
+  unclaimedTimeoutMs?: number
+  /** After this long without a claim, emits `waiting` with `slow: true` and keeps polling. */
+  slowHintMs?: number
 }
 
 /**
@@ -37,9 +43,12 @@ export interface DesktopJobRunnerDeps {
  */
 export function runDesktopJob(body: DesktopJobRequest, deps: DesktopJobRunnerDeps): () => void {
   const { create, get, open, onState, intervalMs = POLL_INTERVAL_MS, timeoutMs = POLL_TIMEOUT_MS } = deps
+  const unclaimedTimeoutMs = deps.unclaimedTimeoutMs ?? timeoutMs
   let cancelled = false
   let timer: ReturnType<typeof setTimeout> | undefined
   let claimed = false
+  let claimedAt = 0
+  let slow = false
   let failures = 0
   let link: string | undefined
 
@@ -60,6 +69,8 @@ export function runDesktopJob(body: DesktopJobRequest, deps: DesktopJobRunnerDep
       failures = 0
       if (job.status === 'CLAIMED' && !claimed) {
         claimed = true
+        // The result timeout runs from the claim: a slow start must not eat into the helper's working time.
+        claimedAt = Date.now()
         emit({ phase: 'waiting', claimed: true, link })
       }
       if (job.status === 'DONE') {
@@ -78,8 +89,17 @@ export function runDesktopJob(body: DesktopJobRequest, deps: DesktopJobRunnerDep
         return
       }
     }
-    if (Date.now() - startedAt >= timeoutMs) {
-      finish(claimed ? { phase: 'error', error: new DesktopJobTimeoutError() } : { phase: 'notOpened' })
+    const elapsed = Date.now() - startedAt
+    if (!claimed && elapsed >= unclaimedTimeoutMs) {
+      finish({ phase: 'notOpened' })
+      return
+    }
+    if (!claimed && !slow && deps.slowHintMs !== undefined && elapsed >= deps.slowHintMs) {
+      slow = true
+      emit({ phase: 'waiting', claimed: false, link, slow: true })
+    }
+    if (claimed && Date.now() - claimedAt >= timeoutMs) {
+      finish({ phase: 'error', error: new DesktopJobTimeoutError() })
       return
     }
     timer = setTimeout(() => void poll(jobId, startedAt), intervalMs)
@@ -129,5 +149,31 @@ export function resultFallbackMessage(code: DesktopResultCode | null, supportedV
       return 'No se configuró la carpeta de dibujos.'
     default:
       return 'No se pudo actualizar el dibujo.'
+  }
+}
+
+/** How long an OPEN_DOCUMENT job may stay unclaimed before the UI suggests installing the program (it keeps waiting). */
+export const OPEN_DOCUMENT_SLOW_HINT_MS = 15_000
+/** The server expires an unclaimed job after 2 minutes; past that the helper can no longer pick it up. */
+export const OPEN_DOCUMENT_UNCLAIMED_MS = 120_000
+/** Time the helper gets after claiming to download a large file and open it. */
+export const OPEN_DOCUMENT_CLAIMED_MS = 300_000
+
+/** Spanish message for the outcome of an OPEN_DOCUMENT job; `ext` has no dot, `program` is e.g. "Word". */
+export function documentResultMessage(
+  code: DesktopResultCode | null,
+  ext: string,
+  program: string,
+  helperMessage?: string | null,
+): string {
+  switch (code) {
+    case 'OK':
+      return `Se abrió en ${program}. Si lo modificás, guardalo y subilo con Reemplazar.`
+    case 'NO_PROGRAM_FOR_FILE':
+      return `No hay un programa instalado para abrir archivos .${ext}.`
+    case 'DOCUMENT_NOT_FOUND':
+      return 'El archivo ya no está cargado en este artículo. Actualizá la página y volvé a intentar.'
+    default:
+      return helperMessage?.trim() || 'No se pudo abrir el archivo.'
   }
 }
