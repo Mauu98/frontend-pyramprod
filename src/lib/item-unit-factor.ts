@@ -27,6 +27,13 @@ export interface ItemFactorContext {
   weight?: number | null
   /** Item volume in Mm3. (1 Und = volume Mm3.): dimension product x the class fixed dimension. */
   volume?: number | null
+  /**
+   * Kg. per 1 dimUnit (specific weight x class fixed dimension). Used only while the dimension
+   * product is still empty, so weight <-> dimension conversions resolve before the boxes are filled.
+   */
+  weightPerDimUnit?: number | null
+  /** Mm3. per 1 dimUnit (the class fixed dimension). Same rule as weightPerDimUnit. */
+  volumePerDimUnit?: number | null
 }
 
 export const FACTOR_DECIMALS = 8
@@ -66,6 +73,13 @@ function buildGraph(ctx: ItemFactorContext): Map<string, Edge[]> {
   linkItem(ITEM_UNIT, WEIGHT_UNIT, ctx.weight)
   // A Mm3. class already links Und<->Mm3. through its dimension product, which equals its volume.
   if (ctx.dimUnit !== VOLUME_UNIT) linkItem(ITEM_UNIT, VOLUME_UNIT, ctx.volume)
+  // Weight and volume are linear in the dimension product, so Kg./Mm3. per dimUnit does not depend on
+  // the boxes. Linked only while they are empty: once filled, the Und path keeps its legacy rounding.
+  const productFilled = ctx.dimProduct != null && ctx.dimProduct > 0
+  if (ctx.dimUnit && !productFilled) {
+    linkItem(ctx.dimUnit, WEIGHT_UNIT, ctx.weightPerDimUnit)
+    if (ctx.dimUnit !== VOLUME_UNIT) linkItem(ctx.dimUnit, VOLUME_UNIT, ctx.volumePerDimUnit)
+  }
 
   const graph = new Map<string, Edge[]>()
   const units = new Set([...itemEdges.keys(), ...forward.keys(), ...inverted.keys()])

@@ -125,3 +125,29 @@ describe('computeUnitFactor', () => {
     })
   })
 })
+
+describe('computeUnitFactor before the dimension boxes are filled', () => {
+  // Planchuela 1"x1/8": section 80.645 Mm2., specific weight 7850 Kg/M3 -> Kg. per Mm.
+  const section = 25.4 * 3.175
+  const empty: ItemFactorContext = {
+    equivalencies: [kgGr],
+    dimUnit: 'Mm.',
+    dimProduct: 0,
+    weight: 0,
+    weightPerDimUnit: (7850 * section) / 1e9,
+    volumePerDimUnit: section,
+  }
+
+  it('resolves Kg. -> Mm. from the per-dimension-unit weight', () => {
+    expect(computeUnitFactor('Kg.', 'Mm.', empty)).toBe(1579.62099364)
+  })
+
+  it('still has no path for Und while the boxes are empty', () => {
+    expect(computeUnitFactor('Und', 'Mm.', empty)).toBeNull()
+  })
+
+  it('ignores the per-dimension-unit edges once the boxes are filled', () => {
+    const filled = { ...empty, dimProduct: 6000, weight: 3.79852, weightPerDimUnit: 999 }
+    expect(computeUnitFactor('Kg.', 'Mm.', filled)).toBeCloseTo(6000 / 3.79852, 6)
+  })
+})

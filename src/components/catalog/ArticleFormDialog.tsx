@@ -201,6 +201,9 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
   }
 
   const dimProduct = boxes > 0 ? dimProductOf(dimUnit, dimNums) : null
+  // Kg. and Mm3. per 1 dimUnit: lets Kg. <-> Mm. resolve before the boxes are filled.
+  const weightPerDimUnit = dimUnit && method ? calcWeight(itemClass, method, [1]) : null
+  const volumePerDimUnit = volumeOf(itemClass, dimUnit, 1)
 
   // Edit/duplicate: the stored factor is a manual override only if the engine would not have produced it
   // for the stored units/dims/weight; otherwise the factor keeps recomputing live when dims change.
@@ -214,6 +217,8 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
       dimProduct: storedProduct,
       weight: src.weight != null ? round6(src.weight) : null,
       volume: volumeOf(itemClass, dimUnit, storedProduct),
+      weightPerDimUnit,
+      volumePerDimUnit,
     })
     const isOverride = storedComputed == null || roundFactor(src.unitConversionFactor) !== roundFactor(storedComputed)
     return isOverride
@@ -229,6 +234,8 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
       dimProduct,
       weight,
       volume: volumeOf(itemClass, dimUnit, dimProduct),
+      weightPerDimUnit,
+      volumePerDimUnit,
     })
     : null
 
@@ -445,6 +452,9 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
             disabled={unitsMissing || factorLocked}
             aria-label="Equivalencia entre unidades"
             onChange={e => setManual({ pair, value: e.target.value })}
+            // A box left empty is not an override: on leaving it, fall back to the calculated factor, otherwise
+            // the empty value sticks for the pair and hides the factor once the dimensions arrive.
+            onBlur={e => { if (isManual && e.target.value.trim() === '') setManual(null) }}
             className={cn(inputBase, 'w-[200px] disabled:bg-[#f7f8fa] disabled:text-[#475467]')} />
           <strong className="text-[15px] text-[#344054]">{cons || '[Consumo]'}</strong>
           <span className={cn('rounded-full px-2.5 py-1 text-[12px] font-semibold', badge.cls)}>{badge.text}</span>
