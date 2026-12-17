@@ -2,14 +2,13 @@ import { useState, useEffect, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
-  ArrowLeft, Package2, AlertTriangle, Pencil, Trash2, Plus, Check, X, Search,
-  Image as ImageIcon, Download, Share2, Copy, ChevronDown, ChevronRight, Layers,
+  ArrowLeft, Package2, AlertTriangle, Pencil, Search,
+  Image as ImageIcon, Download, Share2, Copy,
 } from 'lucide-react'
 import { apiClient } from '@/lib/api-client'
 import { translateApiError } from '@/lib/api-error'
 import type { ItemDetail } from '@/types/api.types'
 import { cn } from '@/lib/utils'
-import { AlertDialog } from '@/components/ui/alert-dialog'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { FormActions, ErrorBanner } from '@/components/ui/form-field'
 import { inputBase } from '@/components/ui/form-tokens'
@@ -19,6 +18,8 @@ import { ItemLayoutCard } from '@/components/catalog/ItemLayoutCard'
 import { ItemChangesCard } from '@/components/catalog/ItemChangesCard'
 import { ItemTitleBlockDialog } from '@/components/catalog/ItemTitleBlockDialog'
 import { ItemDocumentsCard } from '@/components/catalog/ItemDocumentsCard'
+import { ReadOnlyFormulaCard } from '@/components/formulas/ReadOnlyFormulaCard'
+import { canHaveRecipe } from '@/lib/formulas'
 import { unitRelationLabel, weightLabel } from '@/lib/item-units'
 
 // ─── Local types ──────────────────────────────────────────────────────────────
@@ -42,22 +43,6 @@ interface ItemSearchResult {
   fullCode: string
   fullName: string
   abbreviation: string | null
-}
-
-interface ExplosionLine {
-  depth: number
-  componentId: number
-  componentCode: string
-  componentName: string
-  accumulatedQuantity: number
-  unit: string | null
-}
-
-interface ExplosionResult {
-  productId: number
-  productCode: string
-  productName: string
-  lines: ExplosionLine[]
 }
 
 // ─── Formatters ───────────────────────────────────────────────────────────────
@@ -116,138 +101,6 @@ function SectionCard({ title, meta, className, children }: {
       </div>
       <div className="flex-1 px-6 py-5">{children}</div>
     </div>
-  )
-}
-
-// ─── BOM row (view / edit / delete states) ────────────────────────────────────
-
-function FormulaRow({
-  line, isEditing, isDeleting,
-  onEdit, onCancelEdit, onSaveEdit,
-  onDelete, onConfirmDelete, onCancelDelete,
-  savePending, deletePending, deleteError,
-}: {
-  line: FormulaLine
-  isEditing: boolean
-  isDeleting: boolean
-  onEdit: () => void
-  onCancelEdit: () => void
-  onSaveEdit: (qty: number, memo: string) => void
-  onDelete: () => void
-  onConfirmDelete: () => void
-  onCancelDelete: () => void
-  savePending: boolean
-  deletePending: boolean
-  deleteError: string | null
-}) {
-  const [qty, setQty] = useState(String(line.quantity))
-  const [memo, setMemo] = useState(line.memo ?? '')
-
-  useEffect(() => {
-    if (isEditing) {
-      setQty(String(line.quantity))
-      setMemo(line.memo ?? '')
-    }
-  }, [isEditing, line.quantity, line.memo])
-
-  const deleteDialog = (
-    <AlertDialog
-      open={isDeleting}
-      variant="warning"
-      destructive
-      title="¿Eliminar componente?"
-      description={(
-        <>
-          Se elimina <strong>{line.componentCode}</strong> de la formulación.
-          {deleteError && (
-            <span role="alert" className="mt-3 block rounded-lg bg-red-50 px-3 py-2 text-[13px] leading-snug text-red-600">
-              {deleteError}
-            </span>
-          )}
-        </>
-      )}
-      confirmLabel="Eliminar"
-      pendingLabel="Eliminando..."
-      isPending={deletePending}
-      onConfirm={onConfirmDelete}
-      onCancel={onCancelDelete}
-    />
-  )
-
-  if (isEditing) {
-    return (
-      <tr className="border-b border-[#E4E7EC] bg-[#F9FAFB]">
-        <td className="px-6 py-2 text-[13px] text-[#98A2B3]">{line.sortOrder}</td>
-        <td className="px-3 py-2 font-mono text-[13px] text-[#344054]">{line.componentCode}</td>
-        <td className="px-3 py-2 text-[13px] text-[#667085]">{line.componentName}</td>
-        <td className="px-3 py-2 text-[13px] text-[#98A2B3]">{line.componentUnit ?? '—'}</td>
-        <td className="px-3 py-2">
-          <input
-            type="number"
-            step="0.001"
-            min="0.001"
-            value={qty}
-            onChange={e => setQty(e.target.value)}
-            className="w-28 rounded-lg border border-[#2C6B2F] px-2 py-1.5 text-right text-[14px] focus:outline-none focus:ring-2 focus:ring-[#2C6B2F]/20"
-          />
-        </td>
-        <td className="px-3 py-2">
-          <input
-            value={memo}
-            onChange={e => setMemo(e.target.value)}
-            className="w-full rounded-lg border border-[#D0D5DD] px-2 py-1.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#2C6B2F]/20"
-            placeholder="memo"
-          />
-        </td>
-        <td className="px-3 py-2">
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => onSaveEdit(Number(qty), memo)}
-              disabled={savePending || !qty || Number(qty) <= 0}
-              className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2C6B2F] text-white hover:bg-[#245A27] disabled:opacity-40"
-            >
-              <Check size={13} strokeWidth={2.5} />
-            </button>
-            <button
-              onClick={onCancelEdit}
-              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#98A2B3] hover:text-[#344054]"
-            >
-              <X size={13} strokeWidth={2} />
-            </button>
-          </div>
-        </td>
-      </tr>
-    )
-  }
-
-  return (
-    <>
-      {deleteDialog}
-      <tr className="border-b border-[#F2F4F7] hover:bg-[#F9FAFB]">
-        <td className="px-6 py-3 text-[13px] text-[#98A2B3]">{line.sortOrder}</td>
-        <td className="px-3 py-3 font-mono text-[13px] text-[#344054]">{line.componentCode}</td>
-        <td className="px-3 py-3 text-[14px] text-[#101828]">{line.componentName}</td>
-        <td className="px-3 py-3 text-[13px] text-[#667085]">{line.componentUnit ?? '—'}</td>
-        <td className="px-3 py-3 text-right text-[14px] font-semibold text-[#101828]">{fmt(line.quantity, 3)}</td>
-        <td className="px-3 py-3 text-[13px] text-[#667085]">{line.memo ?? '—'}</td>
-        <td className="px-3 py-3">
-          <div className="flex items-center gap-1">
-            <button
-              onClick={onEdit}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-[#98A2B3] hover:bg-[#F2F4F7] hover:text-[#344054]"
-            >
-              <Pencil size={13} strokeWidth={2} />
-            </button>
-            <button
-              onClick={onDelete}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-[#98A2B3] hover:bg-red-50 hover:text-red-500"
-            >
-              <Trash2 size={13} strokeWidth={2} />
-            </button>
-          </div>
-        </td>
-      </tr>
-    </>
   )
 }
 
@@ -375,7 +228,12 @@ function DestinosSection({ itemId, itemCode }: { itemId: number; itemCode: strin
     queryFn: () => apiClient.get<FormulaLine[]>(`/formulas/by-component?componentId=${itemId}`).then(r => r.data),
   })
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: ['destinos', itemId] })
+  // Adding this item to a recipe changes that recipe and every explosion through it, not only Destinos.
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ['destinos'] })
+    qc.invalidateQueries({ queryKey: ['formulas'] })
+    qc.invalidateQueries({ queryKey: ['explosion'] })
+  }
 
   const downloadIndirect = async () => {
     const res = await apiClient.get<Blob>(`/items/${itemId}/ancestors/export`, { responseType: 'blob' })
@@ -464,131 +322,6 @@ function DestinosSection({ itemId, itemCode }: { itemId: number; itemCode: strin
   )
 }
 
-// ─── Add formula dialog ────────────────────────────────────────────────────────
-
-function AddFormulaDialog({ open, onClose, productId, onSaved }: {
-  open: boolean
-  onClose: () => void
-  productId: number
-  onSaved: () => void
-}) {
-  const [searchText, setSearchText] = useState('')
-  const [results, setResults] = useState<ItemSearchResult[]>([])
-  const [selected, setSelected] = useState<ItemSearchResult | null>(null)
-  const [showDrop, setShowDrop] = useState(false)
-  const [quantity, setQuantity] = useState('')
-  const [memo, setMemo] = useState('')
-  const [apiError, setApiError] = useState<string | null>(null)
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-
-  useEffect(() => {
-    if (!open) {
-      setSearchText(''); setResults([]); setSelected(null)
-      setShowDrop(false); setQuantity(''); setMemo(''); setApiError(null)
-    }
-  }, [open])
-
-  const handleSearch = (text: string) => {
-    setSearchText(text)
-    setSelected(null)
-    clearTimeout(debounceRef.current)
-    if (text.length < 2) { setResults([]); setShowDrop(false); return }
-    debounceRef.current = setTimeout(async () => {
-      const res = await apiClient.get(`/items/search?q=${encodeURIComponent(text)}`)
-      setResults(res.data)
-      setShowDrop(true)
-    }, 300)
-  }
-
-  const mut = useMutation({
-    mutationFn: (_: undefined) => apiClient.post('/formulas', {
-      productId,
-      componentId: selected!.id,
-      quantity: Number(quantity),
-      memo: memo || null,
-    }),
-    onSuccess: () => { onSaved(); onClose() },
-    onError: (err: unknown) => setApiError(translateApiError(err, 'fallback.addFormulaLine')),
-  })
-
-  const canSubmit = selected && quantity && Number(quantity) > 0
-
-  return (
-    <FormDialog open={open} title="Agregar línea a fórmula" onClose={onClose} width="w-[500px]">
-      <form
-        onSubmit={e => { e.preventDefault(); if (canSubmit) mut.mutate(undefined) }}
-        className="flex flex-col gap-7"
-      >
-        {/* Component search */}
-        <div className="flex flex-col gap-2">
-          <label className="text-[14px] font-medium text-[#344054]">
-            Componente <span className="ml-1 text-red-500">*</span>
-          </label>
-          <div className="relative">
-            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#98A2B3]" />
-            <input
-              value={selected ? `${selected.fullCode} — ${selected.fullName}` : searchText}
-              onChange={e => handleSearch(e.target.value)}
-              onFocus={() => {
-                if (selected) { setSelected(null); setSearchText('') }
-                if (results.length) setShowDrop(true)
-              }}
-              className={cn(inputBase, 'pl-9')}
-              placeholder="Buscar por código o nombre..."
-            />
-            {showDrop && results.length > 0 && (
-              <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-xl border border-[#E4E7EC] bg-white shadow-xl">
-                {results.slice(0, 8).map(r => (
-                  <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => { setSelected(r); setShowDrop(false) }}
-                    className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-[#F9FAFB]"
-                  >
-                    <span className="shrink-0 font-mono text-[12px] text-[#667085]">{r.fullCode}</span>
-                    <span className="text-[14px] text-[#101828]">{r.fullName}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-5">
-          <div className="flex flex-col gap-2">
-            <label className="text-[14px] font-medium text-[#344054]">
-              Cantidad <span className="ml-1 text-red-500">*</span>
-            </label>
-            <input
-              type="number"
-              step="0.001"
-              min="0.001"
-              value={quantity}
-              onChange={e => setQuantity(e.target.value)}
-              className={cn(inputBase, 'text-right')}
-              placeholder="1.000"
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <label className="text-[14px] font-medium text-[#344054]">
-              Memo <span className="ml-2 text-[13px] font-normal text-[#98A2B3]">opcional</span>
-            </label>
-            <input
-              value={memo}
-              onChange={e => setMemo(e.target.value)}
-              className={inputBase}
-              placeholder="Nota..."
-            />
-          </div>
-        </div>
-
-        {apiError && <ErrorBanner message={apiError} />}
-        <FormActions pending={mut.isPending} isEdit={false} label="Agregar línea" onClose={onClose} />
-      </form>
-    </FormDialog>
-  )
-}
-
 // ─── Image section ────────────────────────────────────────────────────────────
 
 function ImageSection({ itemId, fullCode, name }: { itemId: number; fullCode: string; name: string }) {
@@ -662,335 +395,6 @@ function ImageSection({ itemId, fullCode, name }: { itemId: number; fullCode: st
   )
 }
 
-// ─── Copy formula dialog ──────────────────────────────────────────────────────
-
-function CopyFormulaDialog({ open, onClose, targetProductId, onSaved }: {
-  open: boolean
-  onClose: () => void
-  targetProductId: number
-  onSaved: () => void
-}) {
-  const [searchText, setSearchText] = useState('')
-  const [results, setResults] = useState<ItemSearchResult[]>([])
-  const [selected, setSelected] = useState<ItemSearchResult | null>(null)
-  const [showDrop, setShowDrop] = useState(false)
-  const [onDuplicate, setOnDuplicate] = useState<'SKIP' | 'ADD_QUANTITY'>('SKIP')
-  const [apiError, setApiError] = useState<string | null>(null)
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-
-  useEffect(() => {
-    if (!open) {
-      setSearchText(''); setResults([]); setSelected(null)
-      setShowDrop(false); setOnDuplicate('SKIP'); setApiError(null)
-    }
-  }, [open])
-
-  const handleSearch = (text: string) => {
-    setSearchText(text)
-    setSelected(null)
-    clearTimeout(debounceRef.current)
-    if (text.length < 2) { setResults([]); setShowDrop(false); return }
-    debounceRef.current = setTimeout(async () => {
-      const res = await apiClient.get(`/items/search?q=${encodeURIComponent(text)}`)
-      setResults(res.data)
-      setShowDrop(true)
-    }, 300)
-  }
-
-  const mut = useMutation({
-    mutationFn: (_: undefined) => apiClient.post('/formulas/copy', {
-      sourceProductId: selected!.id,
-      targetProductId,
-      onDuplicate,
-    }),
-    onSuccess: () => { onSaved(); onClose() },
-    onError: (err: unknown) => setApiError(translateApiError(err, 'fallback.copyFormula')),
-  })
-
-  return (
-    <FormDialog open={open} title="Copiar fórmula de otro producto" onClose={onClose} width="w-[520px]">
-      <form
-        onSubmit={e => { e.preventDefault(); if (selected) mut.mutate(undefined) }}
-        className="flex flex-col gap-7"
-      >
-        <div className="flex flex-col gap-2">
-          <label className="text-[14px] font-medium text-[#344054]">
-            Producto origen <span className="ml-1 text-red-500">*</span>
-          </label>
-          <p className="text-[13px] text-[#98A2B3]">
-            Las líneas de su fórmula se copiarán a este producto.
-          </p>
-          <div className="relative">
-            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#98A2B3]" />
-            <input
-              value={selected ? `${selected.fullCode} — ${selected.fullName}` : searchText}
-              onChange={e => handleSearch(e.target.value)}
-              onFocus={() => {
-                if (selected) { setSelected(null); setSearchText('') }
-                if (results.length) setShowDrop(true)
-              }}
-              className={cn(inputBase, 'pl-9')}
-              placeholder="Buscar producto origen..."
-            />
-            {showDrop && results.length > 0 && (
-              <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-xl border border-[#E4E7EC] bg-white shadow-xl">
-                {results.slice(0, 8).map(r => (
-                  <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => { setSelected(r); setShowDrop(false) }}
-                    className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-[#F9FAFB]"
-                  >
-                    <span className="shrink-0 font-mono text-[12px] text-[#667085]">{r.fullCode}</span>
-                    <span className="text-[14px] text-[#101828]">{r.fullName}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <label className="text-[14px] font-medium text-[#344054]">Si un componente ya existe en la fórmula</label>
-          <div className="flex flex-col gap-2">
-            {([
-              ['SKIP', 'Ignorar (mantener cantidad original)'],
-              ['ADD_QUANTITY', 'Sumar la cantidad copiada'],
-            ] as const).map(([val, label]) => (
-              <label key={val} className="flex cursor-pointer items-center gap-3">
-                <input
-                  type="radio"
-                  name="onDuplicate"
-                  value={val}
-                  checked={onDuplicate === val}
-                  onChange={() => setOnDuplicate(val)}
-                  className="accent-[#2C6B2F]"
-                />
-                <span className="text-[14px] text-[#344054]">{label}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {apiError && <ErrorBanner message={apiError} />}
-        <FormActions pending={mut.isPending} isEdit={false} label="Copiar fórmula" onClose={onClose} />
-      </form>
-    </FormDialog>
-  )
-}
-
-// ─── BOM explosion section ────────────────────────────────────────────────────
-
-function ExplosionSection({ itemId, itemCode }: { itemId: number; itemCode: string }) {
-  const [expanded, setExpanded] = useState(false)
-
-  const { data, isLoading } = useQuery<ExplosionResult>({
-    queryKey: ['explosion', itemId],
-    queryFn: () => apiClient.get<ExplosionResult>(`/items/${itemId}/explosion`).then(r => r.data),
-    enabled: expanded,
-  })
-
-  const downloadExplosion = async () => {
-    const res = await apiClient.get<Blob>(`/items/${itemId}/explosion/export`, { responseType: 'blob' })
-    const url = URL.createObjectURL(res.data)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `${itemCode}_explosion.xlsx`
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-
-  const lines = data?.lines ?? []
-
-  return (
-    <div className="rounded-xl border border-[#E4E7EC] bg-white">
-      <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-4">
-        <button
-          onClick={() => setExpanded(v => !v)}
-          className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.1em] text-[#667085]"
-        >
-          {expanded ? <ChevronDown size={14} strokeWidth={2.5} /> : <ChevronRight size={14} strokeWidth={2.5} />}
-          <Layers size={14} strokeWidth={2} />
-          Explosión BOM
-          {expanded && lines.length > 0 && (
-            <span className="ml-1 rounded-full bg-[#F2F4F7] px-2 py-0.5 text-[11px] font-semibold text-[#344054]">
-              {lines.length}
-            </span>
-          )}
-        </button>
-        {expanded && (
-          <button
-            onClick={downloadExplosion}
-            className="flex items-center gap-1.5 rounded-lg border border-[#E4E7EC] px-3 py-1.5 text-[13px] font-medium text-[#344054] transition hover:bg-[#F9FAFB]"
-          >
-            <Download size={13} strokeWidth={2} />
-            Exportar XLS
-          </button>
-        )}
-      </div>
-
-      {expanded && (
-        isLoading ? (
-          <div className="px-6 py-8 text-center text-[13px] text-[#98A2B3]">Calculando explosión...</div>
-        ) : lines.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-10 text-[#98A2B3]">
-            <Layers size={28} strokeWidth={1.5} />
-            <p className="text-[14px]">Este producto no tiene componentes</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-[14px]">
-              <thead>
-                <tr className="border-b border-[#F2F4F7] text-left">
-                  <th className="w-12 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">Niv.</th>
-                  <th className="px-3 py-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">Código</th>
-                  <th className="px-3 py-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">Nombre</th>
-                  <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">Cant. Acum.</th>
-                  <th className="px-3 py-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">Unidad</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lines.map((line, i) => {
-                  const indent = '    '.repeat(line.depth)
-                  const depthColors = ['text-[#101828]', 'text-[#344054]', 'text-[#667085]', 'text-[#98A2B3]']
-                  const color = depthColors[Math.min(line.depth, depthColors.length - 1)]
-                  return (
-                    <tr key={`${line.componentId}-${i}`} className="border-b border-[#F2F4F7] hover:bg-[#F9FAFB]">
-                      <td className="px-6 py-2.5 text-[12px] text-[#98A2B3]">{line.depth + 1}</td>
-                      <td className="px-3 py-2.5">
-                        <span className="font-mono text-[13px] text-[#667085]">{indent}</span>
-                        <span className={cn('font-mono text-[13px]', color)}>{line.componentCode}</span>
-                      </td>
-                      <td className={cn('px-3 py-2.5 text-[14px]', color)}>
-                        {indent}{line.componentName}
-                      </td>
-                      <td className="px-3 py-2.5 text-right font-semibold text-[#101828]">
-                        {line.accumulatedQuantity.toLocaleString('es-AR', { minimumFractionDigits: 3, maximumFractionDigits: 6 })}
-                      </td>
-                      <td className="px-3 py-2.5 text-[13px] text-[#667085]">{line.unit ?? '—'}</td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        )
-      )}
-    </div>
-  )
-}
-
-// ─── BOM section ──────────────────────────────────────────────────────────────
-
-function FormulaSection({ itemId }: { itemId: number }) {
-  const qc = useQueryClient()
-  const [editingId, setEditingId] = useState<number | null>(null)
-  const [deletingId, setDeletingId] = useState<number | null>(null)
-  const [addOpen, setAddOpen] = useState(false)
-  const [copyOpen, setCopyOpen] = useState(false)
-
-  const { data: lines = [] } = useQuery<FormulaLine[]>({
-    queryKey: ['formulas', itemId],
-    queryFn: () => apiClient.get<FormulaLine[]>(`/formulas?productId=${itemId}`).then(r => r.data),
-  })
-
-  const invalidate = () => qc.invalidateQueries({ queryKey: ['formulas', itemId] })
-
-  const deleteMut = useMutation({
-    mutationFn: (id: number) => apiClient.delete(`/formulas/${id}`),
-    onSuccess: () => { setDeletingId(null); invalidate() },
-  })
-
-  const updateMut = useMutation({
-    mutationFn: ({ id, quantity, memo }: { id: number; quantity: number; memo: string }) =>
-      apiClient.put(`/formulas/${id}`, { quantity, memo: memo || null }),
-    onSuccess: () => { setEditingId(null); invalidate() },
-  })
-
-  return (
-    <div className="rounded-xl border border-[#E4E7EC] bg-white">
-      <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-4">
-        <h3 className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#667085]">
-          Fórmula / BOM
-        </h3>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setCopyOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg border border-[#E4E7EC] px-3 py-1.5 text-[13px] font-medium text-[#344054] transition hover:bg-[#F9FAFB]"
-            title="Copiar fórmula de otro producto"
-          >
-            <Copy size={13} strokeWidth={2} />
-            Copiar BOM
-          </button>
-          <button
-            onClick={() => setAddOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-[#2C6B2F] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[#245A27] transition-colors"
-          >
-            <Plus size={14} strokeWidth={2.5} />
-            Agregar
-          </button>
-        </div>
-      </div>
-
-      {lines.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-10 text-[#98A2B3]">
-          <Package2 size={28} strokeWidth={1.5} />
-          <p className="text-[14px]">Sin líneas de fórmula</p>
-        </div>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-[14px]">
-            <thead>
-              <tr className="border-b border-[#F2F4F7] text-left">
-                <th className="w-12 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">#</th>
-                <th className="px-3 py-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">Código</th>
-                <th className="px-3 py-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">Nombre</th>
-                <th className="px-3 py-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">Unid.</th>
-                <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">Cantidad</th>
-                <th className="px-3 py-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">Memo</th>
-                <th className="w-20 px-3 py-3"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {lines.map(line => (
-                <FormulaRow
-                  key={line.id}
-                  line={line}
-                  isEditing={editingId === line.id}
-                  isDeleting={deletingId === line.id}
-                  onEdit={() => setEditingId(line.id)}
-                  onCancelEdit={() => setEditingId(null)}
-                  onSaveEdit={(qty, memo) => updateMut.mutate({ id: line.id, quantity: qty, memo })}
-                  onDelete={() => { deleteMut.reset(); setDeletingId(line.id) }}
-                  onConfirmDelete={() => deleteMut.mutate(line.id)}
-                  onCancelDelete={() => { deleteMut.reset(); setDeletingId(null) }}
-                  savePending={updateMut.isPending}
-                  deletePending={deleteMut.isPending}
-                  deleteError={deleteMut.isError ? translateApiError(deleteMut.error) : null}
-                />
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <AddFormulaDialog
-        open={addOpen}
-        onClose={() => setAddOpen(false)}
-        productId={itemId}
-        onSaved={invalidate}
-      />
-
-      <CopyFormulaDialog
-        open={copyOpen}
-        onClose={() => setCopyOpen(false)}
-        targetProductId={itemId}
-        onSaved={invalidate}
-      />
-    </div>
-  )
-}
-
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export function ItemFichaPage({ itemId }: { itemId: number }) {
@@ -1020,6 +424,8 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
     item.stockAvailable <= 0 ? 'danger'
     : item.stockAvailable < item.stockMin ? 'warning'
     : 'success'
+  const stockUnit = item.unitPurchase ? `en ${item.unitPurchase}` : undefined
+  const physicalTotal = item.stockAvailable + item.stockReserved + item.stockTotal
 
   const hasNotes = item.productionMemo || item.observations || item.operationComplement
 
@@ -1066,29 +472,33 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6">
 
           {/* Stock row */}
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            <StatCard label="Disponible" value={item.stockAvailable} variant={stockVariant} />
-            <StatCard label="Reservado" value={item.stockReserved} />
-            <StatCard label="Total" value={item.stockTotal} />
-            <StatCard label="Futuro" value={item.stockFuture} />
+          {/* Stock is kept in the supplier unit, as the original sheet showed it ("Stock en <U.M. prov.>"). */}
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            <StatCard label="Disponible" value={item.stockAvailable} sub={stockUnit} variant={stockVariant} />
+            <StatCard label="Reservado para ventas" value={item.stockReserved} sub={stockUnit} />
+            {/* stockTotal holds the stock reserved for stock (RESERVED_STOCK), not a total. */}
+            <StatCard label="Reservado para stock" value={item.stockTotal} sub={stockUnit} />
+            <StatCard label="Total físico" value={physicalTotal} sub={stockUnit} />
+            <StatCard label="Futuro" value={item.stockFuture} sub={stockUnit} />
             <StatCard
               label="Mínimo / Máximo"
               value={`${fmt(item.stockMin)} / ${fmt(item.stockMax)}`}
+              sub={stockUnit}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <StatCard label="Faltante ventas" value={fmt(item.shortageSales)} />
-            <StatCard label="Faltante stock" value={fmt(item.shortageStock)} />
-            <StatCard label="Faltante ventas a gestionar" value={fmt(item.shortageSalesPending)} />
-            <StatCard label="Faltante stock a gestionar" value={fmt(item.shortageStockPending)} />
+            <StatCard label="Faltante ventas" value={fmt(item.shortageSales)} sub={stockUnit} />
+            <StatCard label="Faltante stock" value={fmt(item.shortageStock)} sub={stockUnit} />
+            <StatCard label="Faltante ventas a gestionar" value={fmt(item.shortageSalesPending)} sub={stockUnit} />
+            <StatCard label="Faltante stock a gestionar" value={fmt(item.shortageStockPending)} sub={stockUnit} />
           </div>
 
           {item.shortageSales > 0 && (
             <div className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4">
               <AlertTriangle size={16} className="shrink-0 text-amber-600" />
               <p className="text-[14px] text-amber-800">
-                Faltante de <strong>{fmt(item.shortageSales)}</strong> unidades para cubrir la demanda futura.
+                Faltante de <strong>{fmt(item.shortageSales)}</strong> {item.unitPurchase ?? 'unidades'} para cubrir la demanda futura.
               </p>
             </div>
           )}
@@ -1127,11 +537,8 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
               )}
           </div>
 
-          {/* BOM */}
-          <FormulaSection itemId={itemId} />
-
-          {/* BOM explosion (lazy, toggleable) */}
-          <ExplosionSection itemId={itemId} itemCode={item.fullCode} />
+          {/* Read-only recipe; editing lives in the Fórmulas page (segments 4, 5 and 8 only) */}
+          {canHaveRecipe(item.fullCode) && <ReadOnlyFormulaCard itemId={itemId} />}
 
           {/* Destinos (where-used) */}
           <DestinosSection itemId={itemId} itemCode={item.fullCode} />

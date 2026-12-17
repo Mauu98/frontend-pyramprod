@@ -3,7 +3,7 @@ import { Outlet, Link, useRouterState, useNavigate } from '@tanstack/react-route
 import { useAuthStore } from '@/stores/auth.store'
 import {
   LogOut, ChevronLeft, ChevronRight,
-  Layers, ShoppingCart, TrendingUp, Cog, Package, Receipt, BarChart3, Ruler, LayoutGrid,
+  Layers, ShoppingCart, TrendingUp, Cog, Package, Receipt, BarChart3, Ruler, LayoutGrid, FlaskConical,
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -16,6 +16,7 @@ const navGroups: NavGroup[] = [
     { icon: Layers, label: 'Codificacion', path: '/app/catalog',  color: '#60a5fa' },
     { icon: Ruler,  label: 'Medidas',      path: '/app/measures', color: '#34d399' },
     { icon: LayoutGrid, label: 'Ubicaciones', path: '/app/layout',   color: '#f472b6' },
+    { icon: FlaskConical, label: 'Fórmulas', path: '/app/formulas', color: '#fb923c' },
   ]},
   { label: 'Operaciones', items: [
     { icon: ShoppingCart, label: 'Compras',      path: '/app/purchasing',  color: '#a78bfa' },
