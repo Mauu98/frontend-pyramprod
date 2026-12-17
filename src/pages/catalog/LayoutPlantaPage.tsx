@@ -158,7 +158,7 @@ function LevelCard({ info, values }: { info: LayoutLevelInfo; values: WarehouseL
       </div>
       <div className="flex flex-col gap-2 px-5 py-4">
         {values.length === 0 ? (
-          <p className="py-3 text-center text-[13px] text-[#98A2B3]">Sin valores cargados</p>
+          <p className="py-3 text-center text-[13px] text-[#98A2B3]">Sin nombres cargados: del {info.prefix}1 al {info.prefix}100 se usan sin cargar nada</p>
         ) : (
           values.map(v => <ValueRow key={v.id} value={v} onError={setError} />)
         )}
