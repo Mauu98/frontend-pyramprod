@@ -9,17 +9,14 @@ import { useWarehouseLayout } from '@/hooks/useWarehouseLayout'
 import { LAYOUT_LEVELS, levelOptions, parsePosition } from '@/lib/warehouse-layout'
 import type { ItemDetail } from '@/types/api.types'
 
-type Slots = [string | null, string | null, string | null]
-
-const SLOT_LABELS = ['Ubicación 1', 'Ubicación 2', 'Ubicación 3']
 const SAVED_TOAST_MS = 3000
+/** Levels up to this maximum get a combo; larger ones (1000 options) get a number input. */
+const SELECT_MAX = 100
+const FIELD_CLASS = 'w-full rounded-lg border border-[#E4E7EC] bg-white px-2 py-1.5 text-[14px] tabular-nums text-[#344054] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F]'
+const EMPTY_LIST: string[] = []
 
-function savedSlots(item: ItemDetail): Slots {
-  return [item.warehouseZone, item.warehouseRack, item.warehouseSlot]
-}
-
-function sameSlots(a: Slots, b: Slots) {
-  return a.every((value, i) => value === b[i])
+function sameList(a: string[], b: string[]) {
+  return a.length === b.length && a.every((value, i) => value === b[i])
 }
 
 function CardShell({ children, footer, className }: { children: React.ReactNode; footer?: React.ReactNode; className?: string }) {
@@ -36,51 +33,37 @@ function CardShell({ children, footer, className }: { children: React.ReactNode;
 
 const SLOT_BUTTON = 'rounded-lg border border-[#E4E7EC] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#344054] hover:bg-[#F2F4F7] disabled:cursor-not-allowed disabled:opacity-45'
 
-function SlotRow({ label, value, original, canChange, onChange, onClear }: {
-  label: string
-  value: string | null
-  original: string | null
-  canChange: boolean
-  onChange?: () => void
-  onClear: () => void
+function LocationRow({ index, value, isNew, onRemove }: {
+  index: number
+  value: string
+  isNew: boolean
+  onRemove: () => void
 }) {
-  const changed = value !== original
   return (
-    <div className="grid grid-cols-[88px_1fr_auto] items-center gap-3 border-b border-[#F2F4F7] py-2.5 last:border-0">
-      <span className="text-[13px] text-[#98A2B3]">{label}</span>
-      <span className={cn(
-        'min-w-0 break-words text-[14px]',
-        value ? 'font-mono font-semibold' : changed ? 'text-amber-700' : 'text-[#98A2B3]',
-        value && (changed ? 'text-amber-700' : 'text-[#344054]'),
-      )}>
-        {value ?? (changed ? 'Se quitará al guardar' : 'Sin asignar')}
+    <li className="grid grid-cols-[28px_1fr_auto] items-center gap-3 border-b border-[#F2F4F7] py-2.5 last:border-0">
+      <span className="text-[13px] tabular-nums text-[#98A2B3]">{index + 1}</span>
+      <span className={cn('min-w-0 break-words font-mono text-[14px] font-semibold', isNew ? 'text-amber-700' : 'text-[#344054]')}>
+        {value}
       </span>
-      <div className="flex gap-2">
-        {onChange && (
-          <button type="button" onClick={onChange} disabled={!canChange} className={SLOT_BUTTON}>
-            Cambiar
-          </button>
-        )}
-        <button type="button" onClick={onClear} disabled={value === null} className={SLOT_BUTTON}>
-          Quitar
-        </button>
-      </div>
-    </div>
+      <button type="button" onClick={onRemove} className={SLOT_BUTTON} aria-label={`Quitar ${value}`}>
+        Quitar
+      </button>
+    </li>
   )
 }
 
-/** Locations card of the item sheet: pick a position, assign it to one of the 3 slots and save. */
+/** Locations card of the item sheet: pick or type a position, add it to the item's list and save. */
 export function ItemLayoutCard({ item, className }: { item: ItemDetail; className?: string }) {
   const qc = useQueryClient()
   const { data: values = [], isLoading } = useWarehouseLayout()
-  const saved = savedSlots(item)
+  const saved = item.locations ?? EMPTY_LIST
 
   const [picked, setPicked] = useState<Partial<Record<WarehouseLevel, string>>>({})
   // Typed position: when valid it moves the combos; the combos write their position back into it.
   const [typed, setTyped] = useState('')
   const [typedError, setTypedError] = useState<string | null>(null)
   // null means "no local edits": the draft is then the server copy, so it never goes stale.
-  const [edited, setEdited] = useState<Slots | null>(null)
+  const [edited, setEdited] = useState<string[] | null>(null)
   const draft = edited ?? saved
   const [justSaved, setJustSaved] = useState(false)
 
@@ -91,9 +74,7 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
   }, [justSaved])
 
   const save = useMutation({
-    mutationFn: () => catalogService.updateItemLocations(item.id, {
-      location1: draft[0], location2: draft[1], location3: draft[2],
-    }),
+    mutationFn: () => catalogService.updateItemLocations(item.id, { positions: draft }),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ['item-detail', item.id] })
       void qc.invalidateQueries({ queryKey: ['item-changes', item.id] })
@@ -107,19 +88,24 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
   }
 
   const options = (level: WarehouseLevel) => levelOptions(level, values)
-  const current = (level: WarehouseLevel) => picked[level] ?? options(level)[0].code
-  const dirty = !sameSlots(draft, saved)
-  // Live position built from the selects; "Cambiar" assigns it straight to the clicked slot.
+  const current = (level: WarehouseLevel) => picked[level] ?? `${LAYOUT_LEVELS.find(l => l.level === level)!.prefix}1`
+  const dirty = !sameList(draft, saved)
+  // Live position built from the combos and number inputs; "Agregar" appends it to the list.
   const position = LAYOUT_LEVELS.map(l => current(l.level)).join('-')
+  const check = parsePosition(position, values)
+  const alreadyAssigned = draft.includes(position)
 
-  const setSlot = (index: number, value: string | null) => {
-    setEdited(draft.map((v, i) => (i === index ? value : v)) as Slots)
+  const updateList = (next: string[]) => {
+    setEdited(next)
     setJustSaved(false)
   }
 
-  // A typed text that doesn't parse would leave the combos on an older position: block "Cambiar" until it does.
+  // A typed text that doesn't parse would leave the combos on an older position: block "Agregar" until it does.
   const typedPending = typed.trim() !== '' && !parsePosition(typed, values).ok
-  const assign = (index: number) => setSlot(index, position)
+  const canAdd = !typedPending && check.ok && !alreadyAssigned
+  const add = () => {
+    if (canAdd) updateList([...draft, position])
+  }
 
   const pickLevel = (level: WarehouseLevel, code: string) => {
     setPicked(prev => ({ ...prev, [level]: code }))
@@ -201,21 +187,39 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
           className={cn('text-[12px]', typedError ? 'text-red-600' : 'text-[#98A2B3]')}
         >
           {typedError ?? (typedPending
-            ? 'Completá la posición escrita para poder usarla.'
-            : 'Escribila (por ejemplo s1 z2 e5 f3 c7) o elegila con los combos.')}
+            ? (typed === position && !check.ok ? check.error : 'Completá la posición escrita para poder usarla.')
+            : 'Escribila (por ejemplo s1 z2 e5 f3 c7) o completala con los selectores.')}
         </span>
         </div>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {LAYOUT_LEVELS.map(l => (
             <label key={l.level} className="flex flex-col gap-1 text-[12px] text-[#667085]">
               {l.label}
-              <select
-                value={current(l.level)}
-                onChange={e => pickLevel(l.level, e.target.value)}
-                className="w-full rounded-lg border border-[#E4E7EC] bg-white px-2 py-1.5 text-[14px] tabular-nums text-[#344054] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F]"
-              >
-                {options(l.level).map(o => <option key={o.code} value={o.code}>{o.label}</option>)}
-              </select>
+              {l.max <= SELECT_MAX ? (
+                <select
+                  value={current(l.level)}
+                  onChange={e => pickLevel(l.level, e.target.value)}
+                  className={FIELD_CLASS}
+                >
+                  {options(l.level).map(o => <option key={o.code} value={o.code}>{o.label}</option>)}
+                </select>
+              ) : (
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={l.max}
+                  step={1}
+                  value={current(l.level).slice(l.prefix.length)}
+                  onChange={e => {
+                    const parsed = Number.parseInt(e.target.value, 10)
+                    if (Number.isNaN(parsed)) return
+                    pickLevel(l.level, `${l.prefix}${Math.min(Math.max(parsed, 1), l.max)}`)
+                  }}
+                  aria-label={`${l.label} (1 a ${l.max})`}
+                  className={FIELD_CLASS}
+                />
+              )}
             </label>
           ))}
         </div>
@@ -224,27 +228,36 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
           <span aria-live="polite" className="rounded-md bg-[#EEF6EE] px-2.5 py-1 font-mono text-[13px] font-semibold text-[#2C6B2F]">
             {position}
           </span>
-          <Link to="/app/layout" className="ml-auto text-[12px] font-semibold text-[#2C6B2F] hover:underline">
+          <button type="button" onClick={add} disabled={!canAdd} className={cn(SLOT_BUTTON, 'ml-auto')}>
+            Agregar
+          </button>
+          <Link to="/app/layout" className="text-[12px] font-semibold text-[#2C6B2F] hover:underline">
             Poner nombre a las posiciones
           </Link>
         </div>
       </div>
 
       <div>
-        <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#98A2B3]">Asignadas al artículo (hasta 3)</p>
-        {draft.map((value, i) => (
-          <SlotRow
-            key={SLOT_LABELS[i]}
-            label={SLOT_LABELS[i]}
-            value={value}
-            original={saved[i]}
-            canChange={!typedPending && position !== value}
-            onChange={() => assign(i)}
-            onClear={() => setSlot(i, null)}
-          />
-        ))}
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#98A2B3]">Asignadas al artículo</p>
+        {draft.length === 0 ? (
+          <p className="py-2.5 text-[14px] text-[#98A2B3]">Sin ubicaciones asignadas</p>
+        ) : (
+          <ul>
+            {draft.map((value, i) => (
+              <LocationRow
+                key={value}
+                index={i}
+                value={value}
+                isNew={!saved.includes(value)}
+                onRemove={() => updateList(draft.filter((_, j) => j !== i))}
+              />
+            ))}
+          </ul>
+        )}
         <p className="mt-2 text-[12px] text-[#667085]">
-          Escribí o elegí la posición y tocá "Cambiar" en la ubicación que querés reemplazar.
+          {alreadyAssigned
+            ? 'Esa posición ya está asignada al artículo.'
+            : 'Escribí o elegí la posición y tocá "Agregar" para sumarla a la lista.'}
         </p>
       </div>
 

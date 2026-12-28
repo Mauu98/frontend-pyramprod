@@ -51,9 +51,7 @@ const COLUMNS: Column[] = [
   { field: 'stockMin', header: 'Stock mín.', label: 'Stock mínimo', kind: 'quantity', properties: true },
   { field: 'stockMax', header: 'Stock máx.', label: 'Stock máximo', kind: 'quantity', properties: true },
   { field: 'daysLeadTime', header: 'Días aprov.', label: 'Días de aprovisionamiento', kind: 'integer', properties: true },
-  { field: 'warehouseZone', header: 'Ubic. 1', label: 'Ubicación 1', kind: 'text', properties: true },
-  { field: 'warehouseRack', header: 'Ubic. 2', label: 'Ubicación 2', kind: 'text', properties: true },
-  { field: 'warehouseSlot', header: 'Ubic. 3', label: 'Ubicación 3', kind: 'text', properties: true },
+  { field: 'locations', header: 'Ubicaciones', label: 'Ubicaciones', kind: 'text', properties: true },
 ]
 
 const COLUMN_BY_FIELD = Object.fromEntries(COLUMNS.map(c => [c.field, c])) as Record<ItemChangeField, Column>

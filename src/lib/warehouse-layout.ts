@@ -4,19 +4,31 @@ export interface LayoutLevelInfo {
   level: WarehouseLevel
   label: string
   prefix: string
+  /** Highest number the level accepts without loading a named value. */
+  max: number
 }
 
 /** The five independent levels, in the order they appear in a location string (S-Z-E-F-C). */
 export const LAYOUT_LEVELS: LayoutLevelInfo[] = [
-  { level: 'SECTION', label: 'Sección', prefix: 'S' },
-  { level: 'SECTOR', label: 'Sector', prefix: 'Z' },
-  { level: 'SHELF', label: 'Estantería', prefix: 'E' },
-  { level: 'ROW', label: 'Fila', prefix: 'F' },
-  { level: 'COLUMN', label: 'Columna', prefix: 'C' },
+  { level: 'SECTION', label: 'Sección', prefix: 'S', max: 100 },
+  { level: 'SECTOR', label: 'Sector', prefix: 'Z', max: 100 },
+  { level: 'SHELF', label: 'Estantería', prefix: 'E', max: 1000 },
+  { level: 'ROW', label: 'Fila', prefix: 'F', max: 1000 },
+  { level: 'COLUMN', label: 'Columna', prefix: 'C', max: 1000 },
 ]
 
-/** Numbers every level offers without loading anything (1..100), as the original combos did. */
-export const GENERATED_MAX = 100
+/** Highest number each level accepts without loading anything: Sección and Sector 100, the rest 1000. */
+export const GENERATED_MAX: Record<WarehouseLevel, number> = Object.fromEntries(
+  LAYOUT_LEVELS.map(l => [l.level, l.max]),
+) as Record<WarehouseLevel, number>
+
+/** True when the code is the level prefix plus a plain number from 1 to the level maximum (no leading zero). */
+export function isGeneratedCode(level: WarehouseLevel, code: string): boolean {
+  const info = LAYOUT_LEVELS.find(l => l.level === level)
+  if (!info || !code.startsWith(info.prefix)) return false
+  const digits = code.slice(info.prefix.length)
+  return /^[1-9]\d*$/.test(digits) && Number(digits) <= info.max
+}
 
 export interface LevelOption {
   code: string
@@ -24,7 +36,7 @@ export interface LevelOption {
 }
 
 /**
- * Options of one level: the generated codes 1..100 plus any named code above 100.
+ * Options of one level: the generated codes 1..max plus any named code above the maximum.
  * A loaded name only decorates its code ("S1 · Pintura"); it is never required.
  */
 export function levelOptions(level: WarehouseLevel, values: WarehouseLayoutValue[]): LevelOption[] {
@@ -36,7 +48,7 @@ export function levelOptions(level: WarehouseLevel, values: WarehouseLayoutValue
     const name = names.get(code)
     return name ? `${code} · ${name}` : code
   }
-  const generated = Array.from({ length: GENERATED_MAX }, (_, i) => `${info.prefix}${i + 1}`)
+  const generated = Array.from({ length: info.max }, (_, i) => `${info.prefix}${i + 1}`)
   const generatedSet = new Set(generated)
   const extra = loaded
     .filter(v => !generatedSet.has(v.code))
@@ -55,7 +67,7 @@ const SEPARATORS = /^[\s\-.,/]*$/
 
 /**
  * Reads a typed position such as "s1 z2 e5 f3 c7", "S1-Z2-E5-F3-C7" or "S1Z2E5F3C7" (any order) and
- * returns it in the stored form S#-Z#-E#-F#-C#. Every code must be one the combos offer.
+ * returns it in the stored form S#-Z#-E#-F#-C#. Every number must be within the level range (or a named code loaded for it).
  */
 export function parsePosition(text: string, values: WarehouseLayoutValue[]): ParsedPosition {
   if (text.trim() === '') return { ok: false, error: 'Escribí una posición, por ejemplo S1-Z2-E5-F3-C7.' }
@@ -75,8 +87,9 @@ export function parsePosition(text: string, values: WarehouseLayoutValue[]): Par
   const codes = {} as Record<WarehouseLevel, string>
   for (const info of LAYOUT_LEVELS) {
     const code = found.get(info.prefix)!
-    if (!levelOptions(info.level, values).some(o => o.code === code)) {
-      return { ok: false, error: `${code} no existe: ${info.label} va de ${info.prefix}1 a ${info.prefix}${GENERATED_MAX}.` }
+    const named = values.some(v => v.level === info.level && v.code === code)
+    if (!named && !isGeneratedCode(info.level, code)) {
+      return { ok: false, error: `${code} no existe: ${info.label} va de ${info.prefix}1 a ${info.prefix}${info.max}.` }
     }
     codes[info.level] = code
   }

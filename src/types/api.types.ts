@@ -97,9 +97,8 @@ export interface ItemDetail {
   stockMin: number
   stockMax: number
   // warehouse
-  warehouseZone: string | null
-  warehouseRack: string | null
-  warehouseSlot: string | null
+  /** Assigned warehouse positions in display order (S-Z-E-F-C). */
+  locations: string[]
   // pricing
   salePrice: number
   costPrice: number
@@ -778,7 +777,7 @@ export type ItemChangeField =
   | 'unitPurchase' | 'unitConsumption' | 'currency' | 'exchangeRate' | 'salePrice' | 'saleDate'
   | 'purchasePrice' | 'costDate' | 'observations' | 'productionMemo'
   | 'weight' | 'unitConversionFactor' | 'stockMin' | 'stockMax' | 'daysLeadTime'
-  | 'warehouseZone' | 'warehouseRack' | 'warehouseSlot'
+  | 'locations'
 
 export type ItemChangeValue = string | number | null
 

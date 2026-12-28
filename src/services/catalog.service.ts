@@ -48,9 +48,8 @@ export interface ItemCommercialPayload {
 }
 
 export interface ItemLocationsPayload {
-  location1: string | null
-  location2: string | null
-  location3: string | null
+  /** The full ordered list; replaces whatever the item had before. */
+  positions: string[]
 }
 
 export const catalogService = {
