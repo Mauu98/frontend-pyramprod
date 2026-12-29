@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { cn } from '@/lib/utils'
 import { translateApiError } from '@/lib/api-error'
@@ -7,6 +7,7 @@ import { catalogService } from '@/services/catalog.service'
 import { useCurrentExchangeRates } from '@/hooks/useCurrentExchangeRates'
 import { LEGACY_CURRENCIES, toIsoCurrency } from '@/lib/exchange-currency'
 import { formatNumber } from '@/lib/item-units'
+import { RefreshRatesButton, formatRateStamp } from '@/components/exchange/RefreshRatesButton'
 import type { ItemDetail } from '@/types/api.types'
 
 interface Draft {
@@ -196,24 +197,39 @@ export function ItemCommercialCard({ item, className }: { item: ItemDetail; clas
   }
 
   const iso = toIsoCurrency(draft.currency)
-  const rawRate = draft.currency === LOCAL_CURRENCY
-    ? 1
-    : iso ? rates?.find(r => r.currencyCode === iso)?.rate : undefined
+  const rateRow = iso ? rates?.find(r => r.currencyCode === iso) : undefined
+  const rawRate = draft.currency === LOCAL_CURRENCY ? 1 : rateRow?.rate
   // exchange_rates keeps 6 decimals but the item column keeps 4, so round before offering it.
   const dayRate = rawRate != null ? Math.round(Number(rawRate) * 10_000) / 10_000 : undefined
   const currencies = LEGACY_CURRENCIES.some(c => c === draft.currency)
     ? [...LEGACY_CURRENCIES] as string[]
     : [...LEGACY_CURRENCIES, draft.currency]
 
-  let rateHint: string | null = null
+  let rateHint: ReactNode = null
   if (draft.currency === LOCAL_CURRENCY) rateHint = 'Moneda local: la cotización es 1.'
-  else if (dayRate != null) rateHint = `Cotización del día: ${formatNumber(dayRate, 2, 4)} ARS por ${draft.currency}.`
-  else if (!ratesLoading) rateHint = `No hay cotización cargada hoy para ${draft.currency}.`
+  else if (rateRow) rateHint = <>Cotización vigente: <span className="whitespace-nowrap">{formatRateStamp(rateRow)}</span>.</>
+  else if (!ratesLoading) rateHint = `No hay cotización cargada para ${draft.currency}.`
   const rateAlreadyUsed = dayRate != null && sameNumber(draft.exchangeRate, String(dayRate))
+
+  // Reference conversion to pesos: the rate typed on the item wins, else today's rate.
+  const typedRate = Number(normalizeNumber(draft.exchangeRate))
+  const hasTypedRate = draft.exchangeRate.trim() !== '' && Number.isFinite(typedRate) && typedRate > 0
+  const referenceRate = hasTypedRate ? typedRate : dayRate
+  const referenceSource = hasTypedRate ? 'tipo de cambio del artículo' : 'cotización vigente'
+  const pesoReference = (key: PriceKey) => {
+    if (draft.currency === LOCAL_CURRENCY || referenceRate == null || errors[key]) return null
+    const price = Number(normalizeNumber(draft[key]))
+    if (!Number.isFinite(price) || price <= 0) return null
+    return (
+      <p className="text-[12px] tabular-nums text-[#4B5550]">
+        <span className="whitespace-nowrap">≈ {formatNumber(price * referenceRate, 2, 2)} ARS</span>, como referencia ({referenceSource})
+      </p>
+    )
+  }
 
   const priceRow = (key: PriceKey, label: string) => (
     <Row label={label} htmlFor={key} changed={!sameNumber(draft[key], saved[key])}
-      below={<FieldError message={errors[key]} />}>
+      below={errors[key] ? <FieldError message={errors[key]} /> : pesoReference(key)}>
       <div className="flex items-center gap-1.5">
         <input id={key} inputMode="decimal" value={draft[key]}
           aria-invalid={errors[key] ? true : undefined}
@@ -300,9 +316,10 @@ export function ItemCommercialCard({ item, className }: { item: ItemDetail; clas
               {rateHint}{' '}
               {dayRate != null && !rateAlreadyUsed && (
                 <button type="button" onClick={() => update({ exchangeRate: String(dayRate) })} className={LINK_BUTTON}>
-                  Usar cotización del día
+                  Usar esta cotización
                 </button>
               )}
+              {draft.currency !== LOCAL_CURRENCY && <RefreshRatesButton />}
             </p>
           )}>
         <div className="flex items-center gap-1.5">

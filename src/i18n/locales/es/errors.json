@@ -152,6 +152,15 @@
       "AssertTrue": "Elegí al menos un alcance: nombres o abreviaturas."
     }
   },
+  "RATE_REFRESH_TOO_SOON": "La cotización se actualizó hace instantes. Probá de nuevo en {{retryAfterSeconds}} segundos.",
+  "RATE_SOURCE_UNAVAILABLE": "No se pudo consultar el Banco Central. Se mantiene la última cotización guardada.",
+  "RATE_SYNC_IN_PROGRESS": "Ya se está actualizando la cotización. Esperá unos segundos.",
+  "RATE_SYNC_DISABLED": "La actualización automática de cotizaciones está desactivada.",
+  "SEARCH_TOO_MANY_CONDITIONS": "La búsqueda tiene demasiados filtros acumulados (máximo {{max}}). Borrá el texto y empezá de nuevo.",
+  "SEARCH_CONDITION_TOO_LONG": "El texto buscado es demasiado largo (máximo {{max}} caracteres).",
+  "SEARCH_INVALID_CURSOR": "La lista cambió mientras se cargaba. Volvé a buscar.",
+  "SEARCH_TOO_MANY_CODES": "La búsqueda tiene demasiados resultados para migrar archivos (máximo {{max}}). Filtrá más la lista.",
+  "SEARCH_TOO_MANY_ROWS": "La búsqueda tiene demasiados resultados para exportar (máximo {{max}}). Filtrá más la lista.",
   "VALIDATION_ERROR": "Hay datos inválidos. Revisá los campos e intentá de nuevo.",
   "NOT_FOUND": "No se encontró el registro solicitado ({{entity}}).",
   "INVALID_REQUEST_BODY": "Hay un valor inválido en los datos enviados. Revisá los campos e intentá de nuevo.",
