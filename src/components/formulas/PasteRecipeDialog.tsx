@@ -62,27 +62,27 @@ export function PasteRecipeDialog({ open, source, target, targetLines, onClose, 
         className="flex flex-col gap-6"
       >
         {isLoading || !source ? (
-          <p className="text-[14px] text-[#98A2B3]">Cargando receta...</p>
+          <p className="text-[14px] text-[#646D67]">Cargando receta...</p>
         ) : (
           <>
-            <p className="text-[14px] text-[#344054]">
+            <p className="text-[14px] text-[#2F3833]">
               Pegar los <strong>{total}</strong> componentes de <strong className="font-mono">{source.code}</strong> en{' '}
               <strong className="font-mono">{target.code}</strong>.
             </p>
 
             {duplicates.length > 0 && (
               <div className="flex flex-col gap-4">
-                <p className="text-[13px] text-[#667085]">Estos componentes ya están en la receta de destino:</p>
+                <p className="text-[13px] text-[#4B5550]">Estos componentes ya están en la receta de destino:</p>
                 {duplicates.map(dup => {
                   const unit = dup.unit ?? 'Un.'
                   const name = `dup-${dup.componentId}`
                   return (
-                    <fieldset key={dup.componentId} className="rounded-lg border border-[#E4E7EC] px-4 py-3">
-                      <legend className="px-1 text-[13px] font-semibold text-[#101828]">
+                    <fieldset key={dup.componentId} className="rounded-lg border border-[#D3D8D0] px-4 py-3">
+                      <legend className="px-1 text-[13px] font-semibold text-[#141A15]">
                         <span className="font-mono">{dup.componentCode}</span> {dup.componentName}
                       </legend>
                       <div className="flex flex-col gap-2">
-                        <label className="flex cursor-pointer items-center gap-3 text-[14px] text-[#344054]">
+                        <label className="flex cursor-pointer items-center gap-3 text-[14px] text-[#2F3833]">
                           <input
                             type="radio"
                             name={name}
@@ -92,7 +92,7 @@ export function PasteRecipeDialog({ open, source, target, targetLines, onClose, 
                           />
                           Sumar la cantidad copiada (+{formatQuantity(dup.sourceQuantity)} → {formatQuantity(dup.targetQuantity + dup.sourceQuantity)} {unit})
                         </label>
-                        <label className="flex cursor-pointer items-center gap-3 text-[14px] text-[#344054]">
+                        <label className="flex cursor-pointer items-center gap-3 text-[14px] text-[#2F3833]">
                           <input
                             type="radio"
                             name={name}
@@ -110,7 +110,7 @@ export function PasteRecipeDialog({ open, source, target, targetLines, onClose, 
             )}
 
             {duplicates.length > 0 && others > 0 && (
-              <p className="text-[13px] text-[#667085]">
+              <p className="text-[13px] text-[#4B5550]">
                 Los otros {others} componentes se agregan con su cantidad.
               </p>
             )}

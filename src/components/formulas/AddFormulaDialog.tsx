@@ -46,7 +46,7 @@ export function AddFormulaDialog({ open, onClose, productId, onSaved }: {
         className="flex flex-col gap-7"
       >
         <div className="flex flex-col gap-2">
-          <span className="text-[14px] font-medium text-[#344054]">
+          <span className="text-[14px] font-medium text-[#2F3833]">
             Componente <span className="ml-1 text-red-500">*</span>
           </span>
           <ItemSearchInput
@@ -59,7 +59,7 @@ export function AddFormulaDialog({ open, onClose, productId, onSaved }: {
 
         <div className="grid grid-cols-2 gap-5">
           <div className="flex flex-col gap-2">
-            <label htmlFor="add-formula-quantity" className="text-[14px] font-medium text-[#344054]">
+            <label htmlFor="add-formula-quantity" className="text-[14px] font-medium text-[#2F3833]">
               Cantidad <span className="ml-1 text-red-500">*</span>
             </label>
             <input
@@ -74,8 +74,8 @@ export function AddFormulaDialog({ open, onClose, productId, onSaved }: {
             />
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="add-formula-memo" className="text-[14px] font-medium text-[#344054]">
-              Memo <span className="ml-2 text-[13px] font-normal text-[#98A2B3]">opcional</span>
+            <label htmlFor="add-formula-memo" className="text-[14px] font-medium text-[#2F3833]">
+              Memo <span className="ml-2 text-[13px] font-normal text-[#646D67]">opcional</span>
             </label>
             <input
               id="add-formula-memo"

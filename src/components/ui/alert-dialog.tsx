@@ -49,7 +49,7 @@ export function AlertDialog({
   return (
     <Dialog.Root open={open} onOpenChange={v => !v && !isPending && onCancel()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[60] bg-[#101828]/40 backdrop-blur-[2px]" />
+        <Dialog.Overlay className="fixed inset-0 z-[60] bg-[#141A15]/40 backdrop-blur-[2px]" />
         <Dialog.Content
           role="alertdialog"
           aria-describedby={description ? descriptionId : undefined}
@@ -58,13 +58,13 @@ export function AlertDialog({
             e.preventDefault()
             ;(onConfirm ? cancelRef.current : confirmRef.current)?.focus()
           }}
-          className="fixed left-1/2 top-1/2 z-[60] grid w-[420px] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 grid-cols-[auto_1fr] gap-x-3.5 gap-y-1 rounded-[14px] bg-white px-[22px] pb-[18px] pt-[22px] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.35)] focus:outline-none"
+          className="fixed left-1/2 top-1/2 z-[60] grid w-[420px] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 grid-cols-[auto_1fr] gap-x-3.5 gap-y-1 rounded-[3px] border border-[#D3D8D0] bg-white px-[22px] pb-[18px] pt-[22px] shadow-xl focus:outline-none"
         >
           <div className={`row-span-2 flex size-10 items-center justify-center rounded-full ${ICON_STYLES[variant]}`}>
             <Icon size={20} strokeWidth={2.2} aria-hidden="true" />
           </div>
-          <Dialog.Title className="mt-2 text-[16px] font-semibold text-[#101828]">{title}</Dialog.Title>
-          <div id={descriptionId} className="min-w-0 text-[14px] leading-relaxed text-[#667085]">
+          <Dialog.Title className="mt-2 text-[16px] font-semibold text-[#141A15]">{title}</Dialog.Title>
+          <div id={descriptionId} className="min-w-0 text-[14px] leading-relaxed text-[#4B5550]">
             {description}
           </div>
 
@@ -72,23 +72,23 @@ export function AlertDialog({
             {onConfirm ? (
               <>
                 <button ref={cancelRef} type="button" disabled={isPending} onClick={onCancel}
-                  className={`${BTN} border border-[#E4E7EC] bg-white text-[#101828] hover:bg-[#F9FAFB]`}>
+                  className={`${BTN} border border-[#D3D8D0] bg-white text-[#141A15] hover:bg-[#F6F7F4]`}>
                   {cancelLabel}
                 </button>
                 {extraAction && (
                   <button type="button" disabled={isPending} onClick={extraAction.onClick}
-                    className={`${BTN} border bg-white ${extraAction.destructive ? 'border-[#FDA29B] text-[#B42318] hover:bg-red-50' : 'border-[#E4E7EC] text-[#101828] hover:bg-[#F9FAFB]'}`}>
+                    className={`${BTN} border bg-white ${extraAction.destructive ? 'border-[#FDA29B] text-[#B42318] hover:bg-red-50' : 'border-[#D3D8D0] text-[#141A15] hover:bg-[#F6F7F4]'}`}>
                     {extraAction.label}
                   </button>
                 )}
                 <button ref={confirmRef} type="button" disabled={isPending} onClick={onConfirm}
-                  className={`${BTN} text-white ${destructive ? 'bg-[#D92D20] hover:bg-[#B42318]' : 'bg-[#2C6B2F] hover:bg-[#245A27]'}`}>
+                  className={`${BTN} text-white ${destructive ? 'bg-[#D92D20] hover:bg-[#B42318]' : 'bg-[#2C6B2F] hover:bg-[#24582A]'}`}>
                   {isPending ? pendingLabel : confirmLabel}
                 </button>
               </>
             ) : (
               <button ref={confirmRef} type="button" onClick={onCancel}
-                className={`${BTN} bg-[#2C6B2F] text-white hover:bg-[#245A27]`}>
+                className={`${BTN} bg-[#2C6B2F] text-white hover:bg-[#24582A]`}>
                 {acknowledgeLabel}
               </button>
             )}

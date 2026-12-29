@@ -20,7 +20,7 @@ export function ReadOnlyFormulaCard({ itemId }: { itemId: number }) {
         <Link
           to="/app/formulas"
           search={{ itemId }}
-          className="flex items-center gap-1.5 rounded-lg bg-[#2C6B2F] px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#245A27]"
+          className="flex items-center gap-1.5 rounded-lg bg-[#2C6B2F] px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#24582A]"
         >
           Abrir en Fórmulas
           <ExternalLink size={13} strokeWidth={2.5} aria-hidden="true" />
@@ -28,9 +28,9 @@ export function ReadOnlyFormulaCard({ itemId }: { itemId: number }) {
       }
     >
       {isLoading ? (
-        <div className="px-6 py-8 text-center text-[13px] text-[#98A2B3]">Cargando...</div>
+        <div className="px-6 py-8 text-center text-[13px] text-[#646D67]">Cargando...</div>
       ) : lines.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-10 text-[#98A2B3]">
+        <div className="flex flex-col items-center gap-2 py-10 text-[#646D67]">
           <Package2 size={28} strokeWidth={1.5} aria-hidden="true" />
           <p className="text-[14px]">Sin componentes</p>
         </div>
@@ -38,7 +38,7 @@ export function ReadOnlyFormulaCard({ itemId }: { itemId: number }) {
         <div className="overflow-x-auto">
           <table className="w-full text-[14px]">
             <thead>
-              <tr className="border-b border-[#F2F4F7] text-left">
+              <tr className="border-b border-[#E4E8E2] text-left">
                 <th scope="col" className={cn(TH, 'px-6')}>Código</th>
                 <th scope="col" className={TH}>Descripción</th>
                 <th scope="col" className={cn(TH, 'text-right')}>Cantidad</th>
@@ -47,11 +47,11 @@ export function ReadOnlyFormulaCard({ itemId }: { itemId: number }) {
             </thead>
             <tbody>
               {lines.map(line => (
-                <tr key={line.id} className="border-b border-[#F2F4F7]">
-                  <td className="px-6 py-3 font-mono text-[13px] text-[#344054]">{line.componentCode}</td>
-                  <td className="px-3 py-3 text-[14px] text-[#101828]">{line.componentName}</td>
-                  <td className="px-3 py-3 text-right font-semibold text-[#101828]">{formatQuantity(line.quantity)}</td>
-                  <td className="px-3 py-3 text-[13px] text-[#667085]">{line.componentUnit ?? '—'}</td>
+                <tr key={line.id} className="border-b border-[#E4E8E2]">
+                  <td className="px-6 py-3 font-mono text-[13px] text-[#2F3833]">{line.componentCode}</td>
+                  <td className="px-3 py-3 text-[14px] text-[#141A15]">{line.componentName}</td>
+                  <td className="px-3 py-3 text-right font-semibold text-[#141A15]">{formatQuantity(line.quantity)}</td>
+                  <td className="px-3 py-3 text-[13px] text-[#4B5550]">{line.componentUnit ?? '—'}</td>
                 </tr>
               ))}
             </tbody>

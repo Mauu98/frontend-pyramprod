@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { LayoutGrid, Pencil, Trash2, Check, X } from 'lucide-react'
+import { Pencil, Trash2, Check, X } from 'lucide-react'
 import { translateApiError } from '@/lib/api-error'
 import { cn } from '@/lib/utils'
 import { AlertDialog } from '@/components/ui/alert-dialog'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { ErrorBanner } from '@/components/ui/form-field'
 import { inputBase } from '@/components/ui/form-tokens'
 import { warehouseLayoutService, type WarehouseLayoutValue } from '@/services/catalog.service'
@@ -35,9 +36,9 @@ function ValueRow({ value, onError }: { value: WarehouseLayoutValue; onError: (m
     return (
       <form
         onSubmit={e => { e.preventDefault(); rename.mutate() }}
-        className="flex items-center gap-2 rounded-lg border border-[#E4E7EC] bg-white px-3 py-1.5"
+        className="flex items-center gap-2 rounded-lg border border-[#D3D8D0] bg-white px-3 py-1.5"
       >
-        <span className="w-12 shrink-0 font-mono text-[14px] font-semibold text-[#344054]">{value.code}</span>
+        <span className="w-12 shrink-0 font-mono text-[14px] font-semibold text-[#2F3833]">{value.code}</span>
         <input
           autoFocus
           value={name}
@@ -50,7 +51,7 @@ function ValueRow({ value, onError }: { value: WarehouseLayoutValue; onError: (m
         <button type="submit" disabled={rename.isPending} title="Guardar" className="flex h-7 w-7 items-center justify-center rounded-lg text-[#2C6B2F] hover:bg-[#EEF6EE] disabled:opacity-50">
           <Check size={14} strokeWidth={2.5} />
         </button>
-        <button type="button" onClick={() => { setEditing(false); setName(value.name ?? '') }} title="Cancelar" className="flex h-7 w-7 items-center justify-center rounded-lg text-[#98A2B3] hover:bg-[#F2F4F7]">
+        <button type="button" onClick={() => { setEditing(false); setName(value.name ?? '') }} title="Cancelar" className="flex h-7 w-7 items-center justify-center rounded-lg text-[#646D67] hover:bg-[#EEF0EB]">
           <X size={14} strokeWidth={2.5} />
         </button>
       </form>
@@ -58,15 +59,15 @@ function ValueRow({ value, onError }: { value: WarehouseLayoutValue; onError: (m
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-[#E4E7EC] bg-white px-3 py-2">
-      <span className="w-12 shrink-0 font-mono text-[14px] font-semibold text-[#344054]">{value.code}</span>
-      <span className={cn('min-w-0 flex-1 truncate text-[14px]', value.name ? 'text-[#101828]' : 'text-[#98A2B3]')}>
+    <div className="flex items-center gap-2 rounded-lg border border-[#D3D8D0] bg-white px-3 py-2">
+      <span className="w-12 shrink-0 font-mono text-[14px] font-semibold text-[#2F3833]">{value.code}</span>
+      <span className={cn('min-w-0 flex-1 truncate text-[14px]', value.name ? 'text-[#141A15]' : 'text-[#646D67]')}>
         {value.name ?? 'Sin nombre'}
       </span>
-      <button onClick={() => setEditing(true)} title="Editar nombre" className="flex h-7 w-7 items-center justify-center rounded-lg text-[#98A2B3] hover:bg-[#F2F4F7] hover:text-[#2C6B2F]">
+      <button onClick={() => setEditing(true)} title="Editar nombre" className="flex h-7 w-7 items-center justify-center rounded-lg text-[#646D67] hover:bg-[#EEF0EB] hover:text-[#2C6B2F]">
         <Pencil size={13} strokeWidth={2} />
       </button>
-      <button onClick={() => setConfirming(true)} title="Eliminar" className="flex h-7 w-7 items-center justify-center rounded-lg text-[#98A2B3] hover:bg-red-50 hover:text-red-500">
+      <button onClick={() => setConfirming(true)} title="Eliminar" className="flex h-7 w-7 items-center justify-center rounded-lg text-[#646D67] hover:bg-red-50 hover:text-red-500">
         <Trash2 size={13} strokeWidth={2} />
       </button>
       <AlertDialog
@@ -117,7 +118,7 @@ function AddValueForm({ info, onError }: { info: LayoutLevelInfo; onError: (mess
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2 border-t border-[#F2F4F7] pt-4">
+    <form onSubmit={submit} className="flex flex-col gap-2 border-t border-[#E4E8E2] pt-4">
       <div className="flex gap-2">
         <input
           value={code}
@@ -138,7 +139,7 @@ function AddValueForm({ info, onError }: { info: LayoutLevelInfo; onError: (mess
         <button
           type="submit"
           disabled={create.isPending || code.trim() === ''}
-          className="shrink-0 rounded-lg bg-[#2C6B2F] px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-[#245826] disabled:opacity-50"
+          className="shrink-0 rounded-lg bg-[#2C6B2F] px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-[#24582A] disabled:opacity-50"
         >
           Agregar
         </button>
@@ -151,14 +152,14 @@ function AddValueForm({ info, onError }: { info: LayoutLevelInfo; onError: (mess
 function LevelCard({ info, values }: { info: LayoutLevelInfo; values: WarehouseLayoutValue[] }) {
   const [error, setError] = useState<string | null>(null)
   return (
-    <section className="flex flex-col rounded-xl border border-[#E4E7EC] bg-white" aria-label={info.label}>
-      <div className="flex items-center justify-between border-b border-[#F2F4F7] px-5 py-3.5">
-        <h3 className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#667085]">{info.label}</h3>
-        <span className="text-[12px] text-[#98A2B3]">{values.length} {values.length === 1 ? 'valor' : 'valores'}</span>
+    <section className="flex flex-col rounded-xl border border-[#D3D8D0] bg-white" aria-label={info.label}>
+      <div className="flex items-center justify-between border-b border-[#E4E8E2] px-5 py-3.5">
+        <h3 className="text-[12px] font-semibold text-[#2F3833]">{info.label}</h3>
+        <span className="text-[12px] text-[#646D67]">{values.length} {values.length === 1 ? 'valor' : 'valores'}</span>
       </div>
       <div className="flex flex-col gap-2 px-5 py-4">
         {values.length === 0 ? (
-          <p className="py-3 text-center text-[13px] text-[#98A2B3]">Sin nombres cargados: del {info.prefix}1 al {info.prefix}100 se usan sin cargar nada</p>
+          <p className="py-3 text-center text-[13px] text-[#646D67]">Sin nombres cargados: del {info.prefix}1 al {info.prefix}100 se usan sin cargar nada</p>
         ) : (
           values.map(v => <ValueRow key={v.id} value={v} onError={setError} />)
         )}
@@ -173,22 +174,16 @@ export function LayoutPlantaPage() {
   const { data: values = [], isLoading, isError } = useWarehouseLayout()
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#f4f5f7]">
-      <div className="flex shrink-0 items-center gap-4 border-b border-[#E4E7EC] bg-white px-6 py-4">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#2C6B2F]/10">
-          <LayoutGrid size={18} className="text-[#2C6B2F]" />
-        </div>
-        <div>
-          <h1 className="text-[16px] font-bold text-[#101828]">Ubicaciones de planta</h1>
-          <p className="text-[13px] text-[#667085]">
-            Valores disponibles para ubicar artículos. Cada nivel es independiente: cualquier sección se combina con cualquier sector.
-          </p>
-        </div>
-      </div>
+    <div className="flex h-full flex-col overflow-hidden bg-[#F3F4F1]">
+      <PageHeader
+        kicker="Codificación"
+        title="Ubicaciones de planta"
+        help="Valores disponibles para ubicar artículos. Cada nivel es independiente: cualquier sección se combina con cualquier sector."
+      />
 
       <div className="flex-1 overflow-y-auto px-6 py-6">
         {isLoading ? (
-          <div className="flex items-center justify-center py-16 text-[14px] text-[#98A2B3]">Cargando...</div>
+          <div className="flex items-center justify-center py-16 text-[14px] text-[#646D67]">Cargando...</div>
         ) : isError ? (
           <ErrorBanner message="No se pudieron cargar las Ubicaciones de planta." />
         ) : (

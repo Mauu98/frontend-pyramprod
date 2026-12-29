@@ -133,14 +133,14 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
       onClose={onClose}
       footer={(
         <>
-          <span className="text-[12.5px] text-[#667085]">{isDirty ? 'Hay cambios sin guardar' : ''}</span>
+          <span className="text-[12.5px] text-[#4B5550]">{isDirty ? 'Hay cambios sin guardar' : ''}</span>
           <div className="flex gap-2">
             <button type="button" onClick={onClose}
-              className="rounded-lg border border-[#E4E7EC] bg-white px-4 py-2 text-[13px] font-semibold text-[#101828] transition hover:bg-[#F9FAFB]">
+              className="rounded-lg border border-[#D3D8D0] bg-white px-4 py-2 text-[13px] font-semibold text-[#141A15] transition hover:bg-[#F6F7F4]">
               Cancelar
             </button>
             <button type="submit" form="edit-item-form" disabled={m.isPending}
-              className="rounded-lg bg-[#2C6B2F] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#245A27] disabled:opacity-60">
+              className="rounded-lg bg-[#2C6B2F] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#24582A] disabled:opacity-60">
               {m.isPending ? 'Guardando...' : 'Guardar'}
             </button>
           </div>
@@ -171,7 +171,7 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
             <FormField label={isUnitLabel ? 'Desarrollo:' : 'Dimensión 2'} optional>
               <div className="flex items-center gap-2">
                 <input type="number" step="0.001" {...register('dim2')} className={inputBase} placeholder="0.000" />
-                {isKgPerUnit && <span className="shrink-0 text-[13px] text-[#555555]">[Kg./Item]</span>}
+                {isKgPerUnit && <span className="shrink-0 text-[13px] text-[#4B5550]">[Kg./Item]</span>}
               </div>
             </FormField>
             {!isKgPerUnit && (

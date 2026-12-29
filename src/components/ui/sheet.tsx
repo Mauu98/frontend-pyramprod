@@ -27,14 +27,14 @@ export function SheetContent({ children, title, subtitle, onClose, className }: 
         )}
       >
         {/* Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-gray-100 bg-[#f7f8fa] px-6 py-5">
+        <div className="flex shrink-0 items-center justify-between border-b border-[#E4E8E2] bg-[#F3F4F1] px-6 py-5">
           <div>
-            <Dialog.Title className="text-base font-bold text-slate-900">{title}</Dialog.Title>
-            {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
+            <Dialog.Title className="text-base font-bold text-[#141A15]">{title}</Dialog.Title>
+            {subtitle && <p className="mt-0.5 text-sm text-[#4B5550]">{subtitle}</p>}
           </div>
           <Dialog.Close
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-slate-400 transition hover:border-gray-300 hover:bg-gray-50 hover:text-slate-600"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#D3D8D0] bg-white text-[#646D67] transition hover:border-[#D3D8D0] hover:bg-[#F6F7F4] hover:text-[#4B5550]"
           >
             <X size={15} />
           </Dialog.Close>

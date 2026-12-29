@@ -9,6 +9,7 @@ import { apiClient } from '@/lib/api-client'
 import { translateApiError } from '@/lib/api-error'
 import type { ItemDetail } from '@/types/api.types'
 import { cn } from '@/lib/utils'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { FormActions, ErrorBanner } from '@/components/ui/form-field'
 import { inputBase } from '@/components/ui/form-tokens'
@@ -61,18 +62,18 @@ function StatCard({ label, value, sub, variant = 'default' }: {
   variant?: 'default' | 'success' | 'warning' | 'danger'
 }) {
   const colors: Record<string, string> = {
-    default: 'text-[#101828]',
+    default: 'text-[#141A15]',
     success: 'text-[#2C6B2F]',
     warning: 'text-amber-600',
     danger: 'text-red-600',
   }
   return (
-    <div className="rounded-xl border border-[#E4E7EC] bg-white px-5 py-4">
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#98A2B3]">{label}</p>
+    <div className="rounded-xl border border-[#D3D8D0] bg-white px-5 py-4">
+      <p className="text-[12px] font-semibold text-[#2F3833]">{label}</p>
       <p className={cn('mt-1.5 text-[24px] font-bold leading-none', colors[variant])}>
         {typeof value === 'number' ? fmt(value) : value}
       </p>
-      {sub && <p className="mt-1 text-[12px] text-[#667085]">{sub}</p>}
+      {sub && <p className="mt-1 text-[12px] text-[#4B5550]">{sub}</p>}
     </div>
   )
 }
@@ -80,9 +81,9 @@ function StatCard({ label, value, sub, variant = 'default' }: {
 function InfoRow({ label, value }: { label: string; value: string | null | undefined }) {
   if (value == null || value === '' || value === '—') return null
   return (
-    <div className="flex items-baseline gap-3 border-b border-[#F2F4F7] py-2.5 last:border-0">
-      <span className="w-[148px] shrink-0 text-[13px] text-[#98A2B3]">{label}</span>
-      <span className="text-[14px] font-medium text-[#344054]">{value}</span>
+    <div className="flex items-baseline gap-3 border-b border-[#E4E8E2] py-2.5 last:border-0">
+      <span className="w-[148px] shrink-0 text-[13px] text-[#646D67]">{label}</span>
+      <span className="text-[14px] font-medium text-[#2F3833]">{value}</span>
     </div>
   )
 }
@@ -94,10 +95,10 @@ function SectionCard({ title, meta, className, children }: {
   children: React.ReactNode
 }) {
   return (
-    <div className={cn('flex flex-col rounded-xl border border-[#E4E7EC] bg-white', className)}>
-      <div className="flex items-center justify-between gap-3 border-b border-[#F2F4F7] px-6 py-4">
-        <h3 className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#667085]">{title}</h3>
-        {meta && <span className="text-[11px] text-[#98A2B3]">{meta}</span>}
+    <div className={cn('flex flex-col rounded-xl border border-[#D3D8D0] bg-white', className)}>
+      <div className="flex items-center justify-between gap-3 border-b border-[#E4E8E2] px-6 py-4">
+        <h3 className="text-[12px] font-semibold text-[#2F3833]">{title}</h3>
+        {meta && <span className="text-[11px] text-[#646D67]">{meta}</span>}
       </div>
       <div className="flex-1 px-6 py-5">{children}</div>
     </div>
@@ -159,14 +160,14 @@ function AddToProductDialog({ open, onClose, componentId, componentCode, onSaved
         className="flex flex-col gap-7"
       >
         <div className="flex flex-col gap-2">
-          <label className="text-[14px] font-medium text-[#344054]">
+          <label className="text-[14px] font-medium text-[#2F3833]">
             Producto destino <span className="ml-1 text-red-500">*</span>
           </label>
-          <p className="text-[13px] text-[#98A2B3]">
+          <p className="text-[13px] text-[#646D67]">
             Seleccioná el producto cuya fórmula recibirá este ítem como componente.
           </p>
           <div className="relative">
-            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#98A2B3]" />
+            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#646D67]" />
             <input
               value={selected ? `${selected.fullCode} — ${selected.fullName}` : searchText}
               onChange={e => handleSearch(e.target.value)}
@@ -178,16 +179,16 @@ function AddToProductDialog({ open, onClose, componentId, componentCode, onSaved
               placeholder="Buscar producto por código o nombre..."
             />
             {showDrop && results.length > 0 && (
-              <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-xl border border-[#E4E7EC] bg-white shadow-xl">
+              <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-xl border border-[#D3D8D0] bg-white shadow-xl">
                 {results.slice(0, 8).map(r => (
                   <button
                     key={r.id}
                     type="button"
                     onClick={() => { setSelected(r); setShowDrop(false) }}
-                    className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-[#F9FAFB]"
+                    className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-[#F6F7F4]"
                   >
-                    <span className="shrink-0 font-mono text-[12px] text-[#667085]">{r.fullCode}</span>
-                    <span className="text-[14px] text-[#101828]">{r.fullName}</span>
+                    <span className="shrink-0 font-mono text-[12px] text-[#4B5550]">{r.fullCode}</span>
+                    <span className="text-[14px] text-[#141A15]">{r.fullName}</span>
                   </button>
                 ))}
               </div>
@@ -196,7 +197,7 @@ function AddToProductDialog({ open, onClose, componentId, componentCode, onSaved
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="text-[14px] font-medium text-[#344054]">
+          <label className="text-[14px] font-medium text-[#2F3833]">
             Cantidad <span className="ml-1 text-red-500">*</span>
           </label>
           <input
@@ -246,14 +247,14 @@ function DestinosSection({ itemId, itemCode }: { itemId: number; itemCode: strin
   }
 
   return (
-    <div className="rounded-xl border border-[#E4E7EC] bg-white">
-      <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-4">
+    <div className="rounded-xl border border-[#D3D8D0] bg-white">
+      <div className="flex items-center justify-between border-b border-[#E4E8E2] px-6 py-4">
         <div className="flex items-center gap-3">
-          <h3 className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#667085]">
+          <h3 className="text-[12px] font-semibold text-[#2F3833]">
             Destinos (donde se usa)
           </h3>
           {lines.length > 0 && (
-            <span className="rounded-full bg-[#F2F4F7] px-2 py-0.5 text-[12px] font-semibold text-[#344054]">
+            <span className="rounded-[2px] bg-[#EEF0EB] px-2 py-0.5 text-[12px] font-semibold text-[#2F3833]">
               {lines.length}
             </span>
           )}
@@ -261,7 +262,7 @@ function DestinosSection({ itemId, itemCode }: { itemId: number; itemCode: strin
         <div className="flex items-center gap-2">
           <button
             onClick={downloadIndirect}
-            className="flex items-center gap-1.5 rounded-lg border border-[#E4E7EC] px-3 py-1.5 text-[13px] font-medium text-[#344054] transition hover:bg-[#F9FAFB]"
+            className="flex items-center gap-1.5 rounded-lg border border-[#D3D8D0] px-3 py-1.5 text-[13px] font-medium text-[#2F3833] transition hover:bg-[#F6F7F4]"
             title="Exportar destinos directos e indirectos"
           >
             <Download size={13} strokeWidth={2} />
@@ -269,7 +270,7 @@ function DestinosSection({ itemId, itemCode }: { itemId: number; itemCode: strin
           </button>
           <button
             onClick={() => setAddOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-[#2C6B2F] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[#245A27] transition-colors"
+            className="flex items-center gap-1.5 rounded-lg bg-[#2C6B2F] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[#24582A] transition-colors"
           >
             <Share2 size={13} strokeWidth={2.5} />
             Agregar destino
@@ -278,9 +279,9 @@ function DestinosSection({ itemId, itemCode }: { itemId: number; itemCode: strin
       </div>
 
       {isLoading ? (
-        <div className="px-6 py-8 text-center text-[13px] text-[#98A2B3]">Cargando...</div>
+        <div className="px-6 py-8 text-center text-[13px] text-[#646D67]">Cargando...</div>
       ) : lines.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-10 text-[#98A2B3]">
+        <div className="flex flex-col items-center gap-2 py-10 text-[#646D67]">
           <Package2 size={28} strokeWidth={1.5} />
           <p className="text-[14px]">Este ítem no está incluido en ninguna fórmula</p>
         </div>
@@ -288,22 +289,22 @@ function DestinosSection({ itemId, itemCode }: { itemId: number; itemCode: strin
         <div className="overflow-x-auto">
           <table className="w-full text-[14px]">
             <thead>
-              <tr className="border-b border-[#F2F4F7] text-left">
-                <th className="px-6 py-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">Producto</th>
-                <th className="px-3 py-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">Nombre</th>
-                <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">Cantidad</th>
-                <th className="px-3 py-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">Memo</th>
+              <tr className="border-b border-[#E4E8E2] text-left">
+                <th className="px-6 py-3 text-[12px] font-semibold text-[#2F3833]">Producto</th>
+                <th className="px-3 py-3 text-[12px] font-semibold text-[#2F3833]">Nombre</th>
+                <th className="px-3 py-3 text-right text-[12px] font-semibold text-[#2F3833]">Cantidad</th>
+                <th className="px-3 py-3 text-[12px] font-semibold text-[#2F3833]">Memo</th>
               </tr>
             </thead>
             <tbody>
               {lines.map(line => (
-                <tr key={line.id} className="border-b border-[#F2F4F7] hover:bg-[#F9FAFB]">
-                  <td className="px-6 py-3 font-mono text-[13px] text-[#344054]">{line.productCode}</td>
-                  <td className="px-3 py-3 text-[14px] text-[#101828]">{line.productName}</td>
-                  <td className="px-3 py-3 text-right text-[14px] font-semibold text-[#101828]">
+                <tr key={line.id} className="border-b border-[#E4E8E2] hover:bg-[#F6F7F4]">
+                  <td className="px-6 py-3 font-mono text-[13px] text-[#2F3833]">{line.productCode}</td>
+                  <td className="px-3 py-3 text-[14px] text-[#141A15]">{line.productName}</td>
+                  <td className="px-3 py-3 text-right text-[14px] font-semibold text-[#141A15]">
                     {line.quantity.toLocaleString('es-AR', { minimumFractionDigits: 3 })}
                   </td>
-                  <td className="px-3 py-3 text-[13px] text-[#667085]">{line.memo ?? '—'}</td>
+                  <td className="px-3 py-3 text-[13px] text-[#4B5550]">{line.memo ?? '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -359,11 +360,11 @@ function ImageSection({ itemId, fullCode, name }: { itemId: number; fullCode: st
     <SectionCard title="Imagen">
       <div className="flex flex-col gap-4">
         {hasImage === null ? (
-          <div className="h-44 animate-pulse rounded-lg bg-[#F2F4F7]" />
+          <div className="h-44 animate-pulse rounded-lg bg-[#EEF0EB]" />
         ) : hasImage && objectUrl ? (
           <img src={objectUrl} alt="" className="h-44 w-full rounded-lg object-contain" />
         ) : (
-          <div className="flex h-44 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[#E4E7EC] text-[#98A2B3]">
+          <div className="flex h-44 flex-col items-center justify-center gap-2 blueprint-grid rounded-[3px] border border-[#D3D8D0] text-[#4B5550]">
             <ImageIcon size={26} strokeWidth={1.5} />
             <p className="text-[13px]">Sin imagen</p>
           </div>
@@ -378,14 +379,14 @@ function ImageSection({ itemId, fullCode, name }: { itemId: number; fullCode: st
         <button
           onClick={() => fileRef.current?.click()}
           disabled={uploadMut.isPending}
-          className="w-full rounded-lg border border-[#E4E7EC] py-2 text-[13px] font-medium text-[#344054] transition hover:bg-[#F9FAFB] disabled:opacity-50"
+          className="w-full rounded-lg border border-[#D3D8D0] py-2 text-[13px] font-medium text-[#2F3833] transition hover:bg-[#F6F7F4] disabled:opacity-50"
         >
           {uploadMut.isPending ? 'Subiendo...' : hasImage ? 'Cambiar imagen' : 'Subir imagen'}
         </button>
         {uploadError && <p role="alert" className="text-[12.5px] text-red-700">{uploadError}</p>}
         <button
           onClick={() => setTitleBlockOpen(true)}
-          className="w-full rounded-lg border border-[#E4E7EC] py-2 text-[13px] font-medium text-[#344054] transition hover:bg-[#F9FAFB]"
+          className="w-full rounded-lg border border-[#D3D8D0] py-2 text-[13px] font-medium text-[#2F3833] transition hover:bg-[#F6F7F4]"
         >
           Rótulo
         </button>
@@ -397,7 +398,19 @@ function ImageSection({ itemId, fullCode, name }: { itemId: number; fullCode: st
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export function ItemFichaPage({ itemId }: { itemId: number }) {
+export type ItemSheetOrigin = 'buscador' | 'formulas'
+
+const BACK_BUTTON = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] border border-[#D3D8D0] bg-white text-[#4B5550] transition hover:bg-[#F6F7F4] hover:text-[#2F3833]'
+
+/** Back arrow of the sheet: returns to the screen that opened it (Buscador, Fórmulas) or to Codificación. */
+function SheetBackLink({ itemId, from }: { itemId: number; from?: ItemSheetOrigin }) {
+  const icon = <ArrowLeft size={16} strokeWidth={2} />
+  if (from === 'buscador') return <Link to="/app/buscador" aria-label="Volver al Buscador" className={BACK_BUTTON}>{icon}</Link>
+  if (from === 'formulas') return <Link to="/app/formulas" search={{ itemId }} aria-label="Volver a Fórmulas" className={BACK_BUTTON}>{icon}</Link>
+  return <Link to="/app/catalog" aria-label="Volver a Codificación" className={BACK_BUTTON}>{icon}</Link>
+}
+
+export function ItemFichaPage({ itemId, from }: { itemId: number; from?: ItemSheetOrigin }) {
   const navigate = useNavigate()
   const [editOpen, setEditOpen]   = useState(false)
   const qc = useQueryClient()
@@ -409,15 +422,15 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
 
   const cloneMut = useMutation({
     mutationFn: () => apiClient.post<ItemDetail>(`/items/${itemId}/clone`),
-    onSuccess: (res) => navigate({ to: '/app/catalog/items/$itemId', params: { itemId: String(res.data.id) } }),
+    onSuccess: (res) => navigate({ to: '/app/catalog/items/$itemId', params: { itemId: String(res.data.id) }, search: { from } }),
   })
 
   if (isLoading) {
-    return <div className="flex h-full items-center justify-center text-[14px] text-[#98A2B3]">Cargando ficha...</div>
+    return <div className="flex h-full items-center justify-center text-[14px] text-[#646D67]">Cargando ficha...</div>
   }
 
   if (!item) {
-    return <div className="flex h-full items-center justify-center text-[14px] text-[#98A2B3]">Item no encontrado</div>
+    return <div className="flex h-full items-center justify-center text-[14px] text-[#646D67]">Item no encontrado</div>
   }
 
   const stockVariant =
@@ -430,42 +443,32 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
   const hasNotes = item.productionMemo || item.observations || item.operationComplement
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#f4f5f7]">
-      {/* Sticky header */}
-      <div className="flex shrink-0 items-center gap-4 border-b border-[#E4E7EC] bg-white px-6 py-4">
-        <Link
-          to="/app/catalog"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#667085] transition hover:bg-[#F9FAFB] hover:text-[#344054]"
-        >
-          <ArrowLeft size={16} strokeWidth={2} />
-        </Link>
-        <div className="h-5 w-px shrink-0 bg-[#E4E7EC]" />
-        <span className="shrink-0 rounded-lg bg-[#F2F4F7] px-3 py-1.5 font-mono text-[13px] font-bold text-[#344054]">
-          {item.fullCode}
-        </span>
-        <h1 className="truncate text-[16px] font-bold text-[#101828]">{item.fullName}</h1>
-        {item.abbreviation && (
-          <span className="shrink-0 text-[14px] text-[#667085]">({item.abbreviation})</span>
-        )}
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          <button
-            onClick={() => setEditOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg border border-[#E4E7EC] px-3 py-1.5 text-[13px] font-medium text-[#344054] transition hover:bg-[#F9FAFB]"
-          >
-            <Pencil size={14} strokeWidth={2} />
-            Editar
-          </button>
-          <button
-            onClick={() => cloneMut.mutate()}
-            disabled={cloneMut.isPending}
-            title="Clonar ítem"
-            className="flex items-center gap-1.5 rounded-lg border border-[#E4E7EC] px-3 py-1.5 text-[13px] font-medium text-[#344054] transition hover:bg-[#F9FAFB] disabled:opacity-50"
-          >
-            <Copy size={14} strokeWidth={2} />
-            {cloneMut.isPending ? 'Clonando...' : 'Clonar'}
-          </button>
-        </div>
-      </div>
+    <div className="flex h-full flex-col overflow-hidden bg-[#F3F4F1]">
+      <PageHeader
+        leading={<SheetBackLink itemId={itemId} from={from} />}
+        kicker={<>Ficha del artículo · <span className="font-mono">{item.fullCode}</span></>}
+        title={<>{item.fullName}{item.abbreviation && <span className="ml-2 text-[14px] font-normal text-[#4B5550]">({item.abbreviation})</span>}</>}
+        actions={
+          <>
+            <button
+              onClick={() => setEditOpen(true)}
+              className="flex h-9 items-center gap-1.5 rounded-[3px] border border-[#D3D8D0] bg-white px-3 text-[13px] font-semibold text-[#141A15] transition hover:bg-[#F6F7F4]"
+            >
+              <Pencil size={14} strokeWidth={2} />
+              Editar
+            </button>
+            <button
+              onClick={() => cloneMut.mutate()}
+              disabled={cloneMut.isPending}
+              title="Clonar ítem"
+              className="flex h-9 items-center gap-1.5 rounded-[3px] border border-[#D3D8D0] bg-white px-3 text-[13px] font-semibold text-[#141A15] transition hover:bg-[#F6F7F4] disabled:opacity-50"
+            >
+              <Copy size={14} strokeWidth={2} />
+              {cloneMut.isPending ? 'Clonando...' : 'Clonar'}
+            </button>
+          </>
+        }
+      />
 
       {/* Scrollable body */}
       <div className="flex-1 overflow-y-auto px-6 py-6">
@@ -516,7 +519,7 @@ export function ItemFichaPage({ itemId }: { itemId: number }) {
                 <InfoRow label="Desarrollo mat." value={item.materialDevelopment != null ? fmt(item.materialDevelopment, 4) : null} />
                 <InfoRow label="Unid. Emisión" value={item.unitIssueItem != null ? String(item.unitIssueItem) : null} />
                 <InfoRow label="Fracc. Piezas" value={item.piecesFraction != null ? fmt(item.piecesFraction, 3) : null} />
-                <p className="mb-1 mt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[#98A2B3]">Unidades</p>
+                <p className="mb-1 mt-4 text-[12px] font-semibold text-[#2F3833]">Unidades</p>
                 <InfoRow label="Peso" value={weightLabel(item)} />
                 <InfoRow label="U.M. prov." value={item.unitPurchase} />
                 <InfoRow label="U.M. cons." value={item.unitConsumption} />

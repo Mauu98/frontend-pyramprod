@@ -47,7 +47,7 @@ export function CreateItemPdfDialog({ open, itemId, fullCode, name, titleBlock, 
 
   return (
     <FormDialog open={open} title="Crear PDF" subtitle={`${fullCode} · ${name}`} onClose={onClose} width="w-[1080px]">
-      {isLoading && <div className="h-64 animate-pulse rounded-lg bg-[#F2F4F7]" />}
+      {isLoading && <div className="h-64 animate-pulse rounded-lg bg-[#EEF0EB]" />}
       {isError && <ErrorBanner message={translateApiError(error)} />}
       {layouts && isFetchedAfterMount && (
         <PdfForm
@@ -170,14 +170,14 @@ function PdfForm({ itemId, fullCode, layouts, titleBlock, initialShowChangeLette
           options={[{ value: 'with', label: 'Con rótulo' }, { value: 'without', label: 'Sin rótulo' }]}
           onChange={v => changeTitleBlock(v === 'with')}
         />
-        <label className="flex items-center gap-2 text-[13px] text-[#344054]">
+        <label className="flex items-center gap-2 text-[13px] text-[#2F3833]">
           <Checkbox checked={showChangeLetters} onCheckedChange={v => setShowChangeLetters(v === true)} />
           Mostrar letras de cambio
         </label>
 
-        <div className="flex flex-col gap-3 border-t border-[#F2F4F7] pt-4">
+        <div className="flex flex-col gap-3 border-t border-[#E4E8E2] pt-4">
           <div className="flex items-center justify-between">
-            <p className="text-[12.5px] font-semibold text-[#344054]">Posición imagen</p>
+            <p className="text-[12.5px] font-semibold text-[#2F3833]">Posición imagen</p>
             <button
               type="button"
               className="text-[12.5px] font-semibold text-[#2C6B2F] hover:underline"
@@ -189,7 +189,7 @@ function PdfForm({ itemId, fullCode, layouts, titleBlock, initialShowChangeLette
           <Slider label="Horizontal (X)" unit="mm" min={0} max={page.width} value={placement.centerX} onChange={v => patch({ centerX: v })} />
           <Slider label="Vertical (Y)" unit="mm" min={0} max={page.height} value={placement.centerY} onChange={v => patch({ centerY: v })} />
           <Slider label="Escala" unit="%" min={SCALE_MIN} max={SCALE_MAX} value={placement.scalePercent} onChange={v => patch({ scalePercent: v })} />
-          <p className="text-[12px] text-[#667085]">
+          <p className="text-[12px] text-[#4B5550]">
             X/Y es el centro de la imagen, medido desde la esquina superior izquierda de la hoja.
           </p>
           {overlaps && (
@@ -218,14 +218,14 @@ function PdfForm({ itemId, fullCode, layouts, titleBlock, initialShowChangeLette
         type="button"
         onClick={() => setEnlarged(true)}
         disabled={!preview.isCurrent || !preview.url}
-        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D0D5DD] bg-white px-3 text-[13px] font-medium text-[#344054] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D3D8D0] bg-white px-3 text-[13px] font-medium text-[#2F3833] transition hover:bg-[#F6F7F4] disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Maximize2 size={14} aria-hidden="true" />
         Ampliar
       </button>
       <FormDialog open={enlarged} title="Vista previa del PDF" subtitle={fullCode} onClose={() => setEnlarged(false)} width="w-[1200px]">
         {preview.url && (
-          <iframe title="Vista previa ampliada del PDF" src={`${preview.url}#view=Fit&navpanes=0`} className="h-[78vh] w-full rounded-lg border border-[#E4E7EC] bg-white" />
+          <iframe title="Vista previa ampliada del PDF" src={`${preview.url}#view=Fit&navpanes=0`} className="h-[78vh] w-full rounded-lg border border-[#D3D8D0] bg-white" />
         )}
       </FormDialog>
       </div>
@@ -242,7 +242,7 @@ function PdfForm({ itemId, fullCode, layouts, titleBlock, initialShowChangeLette
         label="Descargar PDF"
         onClose={onClose}
         leading={
-          <span className="max-w-[300px] self-center text-[12px] leading-tight text-[#667085]">
+          <span className="max-w-[300px] self-center text-[12px] leading-tight text-[#4B5550]">
             Los valores sin grabar del rótulo se imprimen solo en este PDF.
           </span>
         }
@@ -266,15 +266,15 @@ function Segmented<T extends string>({ label, value, options, onChange }: {
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-[12.5px] font-semibold text-[#344054]">{label}</p>
-      <div role="group" aria-label={label} className="inline-flex self-start overflow-hidden rounded-lg border border-[#E4E7EC]">
+      <p className="text-[12.5px] font-semibold text-[#2F3833]">{label}</p>
+      <div role="group" aria-label={label} className="inline-flex self-start overflow-hidden rounded-lg border border-[#D3D8D0]">
         {options.map(option => (
           <button
             key={option.value}
             type="button"
             aria-pressed={option.value === value}
             onClick={() => onChange(option.value)}
-            className={`${SEGMENT_BASE} ${option.value === value ? 'bg-[#2C6B2F] text-white' : 'bg-white text-[#344054] hover:bg-[#F9FAFB]'}`}
+            className={`${SEGMENT_BASE} ${option.value === value ? 'bg-[#2C6B2F] text-white' : 'bg-white text-[#2F3833] hover:bg-[#F6F7F4]'}`}
           >
             {option.label}
           </button>
@@ -296,8 +296,8 @@ function Slider({ label, unit, min, max, value, onChange }: {
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center justify-between text-[12.5px]">
-        <label htmlFor={id} className="font-medium text-[#667085]">{label}</label>
-        <span className="tabular-nums text-[#344054]">{Number(value.toFixed(1))} {unit}</span>
+        <label htmlFor={id} className="font-medium text-[#4B5550]">{label}</label>
+        <span className="tabular-nums text-[#2F3833]">{Number(value.toFixed(1))} {unit}</span>
       </div>
       <input
         id={id}
@@ -339,7 +339,7 @@ function Preview({ pdfUrl, updating, orientation, placement, picture, block, ima
     <div className="flex items-start justify-center">
       <div
         data-testid="pdf-preview"
-        className="relative overflow-hidden border border-[#D0D5DD] bg-white shadow-sm"
+        className="relative overflow-hidden border border-[#D3D8D0] bg-white shadow-sm"
         style={{ width: PREVIEW_WIDTH_PX[orientation], aspectRatio: `${page.width} / ${page.height}` }}
       >
         {imageUrl ? (
@@ -354,7 +354,7 @@ function Preview({ pdfUrl, updating, orientation, placement, picture, block, ima
         ) : (
           !imageLoading && (
             <div
-              className="absolute flex items-center justify-center border-2 border-dashed border-[#98A2B3] bg-[#F9FAFB] text-[11px] text-[#98A2B3]"
+              className="absolute flex items-center justify-center blueprint-grid border border-[#646D67] text-[11px] text-[#4B5550]"
               style={place(picture)}
             >
               Sin imagen
@@ -377,7 +377,7 @@ function Preview({ pdfUrl, updating, orientation, placement, picture, block, ima
           <iframe title="Vista previa del PDF" src={`${pdfUrl}#view=FitH&toolbar=0`} className="absolute inset-0 h-full w-full border-0 bg-white" />
         )}
         {updating && (
-          <span role="status" className="absolute right-1.5 top-1.5 rounded bg-white/90 px-1.5 py-0.5 text-[11px] font-medium text-[#2C6B2F] shadow-sm">
+          <span role="status" className="absolute right-1.5 top-1.5 rounded-[3px] bg-white/90 px-1.5 py-0.5 text-[11px] font-medium text-[#2C6B2F] shadow-sm">
             Actualizando…
           </span>
         )}

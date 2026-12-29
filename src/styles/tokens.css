@@ -6,25 +6,25 @@
 :root {
   /* Brand */
   --erp-brand:           #2C6B2F;
-  --erp-brand-hover:     #1E4B21;
+  --erp-brand-hover:     #24582A;
   --erp-brand-ring:      rgba(44, 107, 47, 0.15);
 
   /* Labels */
-  --erp-label-color:     #333333;
-  --erp-label-size:      14px;
+  --erp-label-color:     #2F3833;
+  --erp-label-size:      12px;
   --erp-label-weight:    600;
 
   /* Inputs */
   --erp-input-height:    40px;
   --erp-input-px:        12px;
   --erp-input-py:        8px;
-  --erp-input-border:    #D0D0D0;
-  --erp-input-radius:    4px;
-  --erp-input-color:     #1A1A1A;
+  --erp-input-border:    #D3D8D0;
+  --erp-input-radius:    3px;
+  --erp-input-color:     #141A15;
   --erp-input-bg:        #ffffff;
 
   /* Placeholder */
-  --erp-placeholder:     #999999;
+  --erp-placeholder:     #646D67;
 
   /* Focus */
   --erp-focus-border:    #2C6B2F;
@@ -36,19 +36,19 @@
   --erp-error-color:     #D32F2F;
 
   /* Helper / optional */
-  --erp-helper-color:    #666666;
+  --erp-helper-color:    #4B5550;
   --erp-helper-size:     12px;
-  --erp-optional-color:  #888888;
+  --erp-optional-color:  #4B5550;
   --erp-optional-size:   12px;
 
   /* Section titles */
-  --erp-section-color:   #2C3E50;
-  --erp-section-size:    16px;
-  --erp-section-weight:  700;
+  --erp-section-color:   #2F3833;
+  --erp-section-size:    14px;
+  --erp-section-weight:  600;
 
   /* Dividers */
-  --erp-divider:         #E8E8E8;
-  --erp-divider-width:   2px;
+  --erp-divider:         #D3D8D0;
+  --erp-divider-width:   1px;
 
   /* Spacing */
   --erp-form-padding:    24px;
@@ -57,22 +57,22 @@
   --erp-label-gap:       4px;
 
   /* Buttons */
-  --erp-btn-height:      44px;
+  --erp-btn-height:      40px;
   --erp-btn-px:          28px;
   --erp-btn-py:          10px;
-  --erp-btn-radius:      4px;
+  --erp-btn-radius:      3px;
   --erp-btn-gap:         12px;
 
   --erp-btn-primary-bg:      #2C6B2F;
-  --erp-btn-primary-hover:   #1E4B21;
+  --erp-btn-primary-hover:   #24582A;
   --erp-btn-primary-color:   #ffffff;
 
-  --erp-btn-secondary-bg:    transparent;
-  --erp-btn-secondary-hover: #F5F5F5;
-  --erp-btn-secondary-border:#999999;
-  --erp-btn-secondary-color: #555555;
+  --erp-btn-secondary-bg:    #ffffff;
+  --erp-btn-secondary-hover: #F6F7F4;
+  --erp-btn-secondary-border:#D3D8D0;
+  --erp-btn-secondary-color: #141A15;
 
   /* Surface */
-  --erp-surface-alt:     #f7f8fa;
-  --erp-surface-border:  #D0D0D0;
+  --erp-surface-alt:     #F6F7F4;
+  --erp-surface-border:  #D3D8D0;
 }

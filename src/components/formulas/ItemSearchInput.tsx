@@ -50,7 +50,7 @@ export function ItemSearchInput({ selected, onSelect, placeholder, ariaLabel, fi
 
   return (
     <div className="relative">
-      <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#98A2B3]" />
+      <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#646D67]" />
       <input
         aria-label={ariaLabel}
         value={selected ? `${selected.fullCode} — ${selected.fullName}` : text}
@@ -63,18 +63,18 @@ export function ItemSearchInput({ selected, onSelect, placeholder, ariaLabel, fi
         placeholder={placeholder}
       />
       {showDrop && (
-        <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-xl border border-[#E4E7EC] bg-white shadow-xl">
+        <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-xl border border-[#D3D8D0] bg-white shadow-xl">
           {results.length === 0 ? (
-            <p className="px-4 py-2.5 text-[13px] text-[#98A2B3]">{failed ? 'No se pudo buscar. Probá de nuevo.' : 'Sin resultados'}</p>
+            <p className="px-4 py-2.5 text-[13px] text-[#646D67]">{failed ? 'No se pudo buscar. Probá de nuevo.' : 'Sin resultados'}</p>
           ) : results.slice(0, MAX_VISIBLE_RESULTS).map(r => (
             <button
               key={r.id}
               type="button"
               onClick={() => { onSelect(r); setShowDrop(false) }}
-              className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-[#F9FAFB]"
+              className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-[#F6F7F4]"
             >
-              <span className="shrink-0 font-mono text-[12px] text-[#667085]">{r.fullCode}</span>
-              <span className="text-[14px] text-[#101828]">{r.fullName}</span>
+              <span className="shrink-0 font-mono text-[12px] text-[#4B5550]">{r.fullCode}</span>
+              <span className="text-[14px] text-[#141A15]">{r.fullName}</span>
             </button>
           ))}
         </div>

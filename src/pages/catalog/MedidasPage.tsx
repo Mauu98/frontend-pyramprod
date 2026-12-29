@@ -6,6 +6,7 @@ import { apiClient } from '@/lib/api-client'
 import { translateApiError } from '@/lib/api-error'
 import { cn } from '@/lib/utils'
 import { AlertDialog } from '@/components/ui/alert-dialog'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { FormField, FormActions, ErrorBanner } from '@/components/ui/form-field'
 import { inputBase, inputError } from '@/components/ui/form-tokens'
@@ -24,11 +25,11 @@ const formatFactor = (n: number) => n.toLocaleString('es-AR', { maximumSignifica
 /** Read-only row for an equivalency stored on the other unit, shown inverted (1 / factor). */
 function InverseEquivalencyRow({ unit, eq }: { unit: string; eq: MeasureEquivalency }) {
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-2.5">
-      <span className="text-[14px] font-medium text-[#101828]">
-        1 <span className="text-[#667085]">{unit}</span> = <span className="text-[#2C6B2F] font-semibold">{formatFactor(1 / Number(eq.factor))}</span> {eq.fromUnit}
+    <div className="flex items-center gap-2 rounded-lg border border-dashed border-[#D3D8D0] bg-[#F6F7F4] px-4 py-2.5">
+      <span className="text-[14px] font-medium text-[#141A15]">
+        1 <span className="text-[#4B5550]">{unit}</span> = <span className="text-[#2C6B2F] font-semibold">{formatFactor(1 / Number(eq.factor))}</span> {eq.fromUnit}
       </span>
-      <span className="ml-auto text-[12px] text-[#98A2B3]" title={`Calculada desde 1 ${eq.fromUnit} = ${formatFactor(Number(eq.factor))} ${unit}`}>
+      <span className="ml-auto text-[12px] text-[#646D67]" title={`Calculada desde 1 ${eq.fromUnit} = ${formatFactor(Number(eq.factor))} ${unit}`}>
         desde {eq.fromUnit}
       </span>
     </div>
@@ -65,13 +66,13 @@ function EquivalencyRow({ unit, eq, onDelete, deleting, deleteError, onResetErro
         onConfirm={onDelete}
         onCancel={closeConfirm}
       />
-      <div className="flex items-center gap-2 rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5">
-        <span className="text-[14px] font-medium text-[#101828]">
-          1 <span className="text-[#667085]">{unit}</span> = <span className="text-[#2C6B2F] font-semibold">{formatFactor(Number(eq.factor))}</span> {eq.equivalentMeasureName}
+      <div className="flex items-center gap-2 rounded-lg border border-[#D3D8D0] bg-white px-4 py-2.5">
+        <span className="text-[14px] font-medium text-[#141A15]">
+          1 <span className="text-[#4B5550]">{unit}</span> = <span className="text-[#2C6B2F] font-semibold">{formatFactor(Number(eq.factor))}</span> {eq.equivalentMeasureName}
         </span>
         <button
           onClick={openConfirm}
-          className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg text-[#98A2B3] hover:bg-red-50 hover:text-red-500"
+          className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg text-[#646D67] hover:bg-red-50 hover:text-red-500"
         >
           <Trash2 size={13} strokeWidth={2} />
         </button>
@@ -127,9 +128,9 @@ function EquivalenciesDialog({ measure, onClose, allMeasures }: {
         {/* List */}
         <div className="flex flex-col gap-2">
           {isLoading || loadingAll ? (
-            <p className="py-4 text-center text-[13px] text-[#98A2B3]">Cargando...</p>
+            <p className="py-4 text-center text-[13px] text-[#646D67]">Cargando...</p>
           ) : equivalencies.length === 0 && inverse.length === 0 ? (
-            <p className="py-4 text-center text-[13px] text-[#98A2B3]">Sin equivalencias registradas</p>
+            <p className="py-4 text-center text-[13px] text-[#646D67]">Sin equivalencias registradas</p>
           ) : (
             <>
               {equivalencies.map(eq => (
@@ -154,11 +155,11 @@ function EquivalenciesDialog({ measure, onClose, allMeasures }: {
         {/* Add form */}
         {!allFailed && available.length > 0 && (
           <>
-            <div className="border-t border-[#F2F4F7]" />
+            <div className="border-t border-[#E4E8E2]" />
             <form onSubmit={handleSubmit(d => addMut.mutate(d))} className="flex flex-col gap-4">
-              <p className="text-[13px] font-semibold text-[#344054]">Agregar equivalencia</p>
-              <p className="text-[12px] text-[#667085]">
-                1 <span className="font-medium text-[#101828]">{measure.name}</span> equivale a:
+              <p className="text-[13px] font-semibold text-[#2F3833]">Agregar equivalencia</p>
+              <p className="text-[12px] text-[#4B5550]">
+                1 <span className="font-medium text-[#141A15]">{measure.name}</span> equivale a:
               </p>
               <div className="flex gap-3">
                 <FormField label="Factor" required error={!!errors.factor && 'Requerido'} className="w-36">
@@ -202,52 +203,47 @@ export function MedidasPage() {
   })
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#f4f5f7]">
-      {/* Header */}
-      <div className="flex shrink-0 items-center gap-4 border-b border-[#E4E7EC] bg-white px-6 py-4">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#2C6B2F]/10">
-          <Ruler size={18} className="text-[#2C6B2F]" />
-        </div>
-        <div>
-          <h1 className="text-[16px] font-bold text-[#101828]">Unidades de Medida</h1>
-          <p className="text-[13px] text-[#667085]">{measures.length} unidades registradas</p>
-        </div>
-      </div>
+    <div className="flex h-full flex-col overflow-hidden bg-[#F3F4F1]">
+      <PageHeader
+        kicker="Codificación"
+        title="Unidades de medida"
+        help={`${measures.length} unidades registradas`}
+      />
 
       {/* Table */}
       <div className="flex-1 overflow-y-auto px-6 py-6">
         <div className="mx-auto max-w-[700px]">
-          <div className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white">
+          <div className="overflow-hidden rounded-xl border border-[#D3D8D0] bg-white">
             {isLoading ? (
-              <div className="flex items-center justify-center py-16 text-[14px] text-[#98A2B3]">
+              <div className="flex items-center justify-center py-16 text-[14px] text-[#646D67]">
                 Cargando...
               </div>
             ) : measures.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 py-16 text-[#98A2B3]">
+              <div className="flex flex-col items-center gap-2 py-16 text-[#646D67]">
                 <Ruler size={28} strokeWidth={1.5} />
                 <p className="text-[14px]">Sin unidades de medida</p>
               </div>
             ) : (
               <table className="w-full text-[14px]">
                 <thead>
-                  <tr className="border-b border-[#F2F4F7]">
-                    <th className="w-20 px-6 py-3 text-left text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">ID</th>
-                    <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-[0.1em] text-[#98A2B3]">Nombre</th>
+                  <tr className="border-b border-[#E4E8E2]">
+                    <th className="w-20 px-6 py-3 text-left text-[12px] font-semibold text-[#2F3833]">ID</th>
+                    <th className="px-4 py-3 text-left text-[12px] font-semibold text-[#2F3833]">Nombre</th>
                     <th className="w-28 px-4 py-3"></th>
                   </tr>
                 </thead>
                 <tbody>
                   {measures.map(m => {
                     return (
-                      <tr key={m.id} className="border-b border-[#F2F4F7] hover:bg-[#F9FAFB]">
-                        <td className="px-6 py-3.5 text-[13px] text-[#98A2B3]">{m.id}</td>
-                        <td className="px-4 py-3.5 font-medium text-[#101828]">{m.name}</td>
+                      <tr key={m.id} className="border-b border-[#E4E8E2] hover:bg-[#F6F7F4]">
+                        <td className="px-6 py-3.5 text-[13px] text-[#646D67]">{m.id}</td>
+                        <td className="px-4 py-3.5 font-medium text-[#141A15]">{m.name}</td>
                         <td className="px-4 py-3.5">
                           <div className="flex items-center gap-1 justify-end">
                             <button
                               onClick={() => setEquiMeasure(m)}
                               title="Equivalencias"
-                              className="flex h-7 w-7 items-center justify-center rounded-lg text-[#98A2B3] hover:bg-[#F2F4F7] hover:text-[#2C6B2F]"
+                              className="flex h-7 w-7 items-center justify-center rounded-lg text-[#646D67] hover:bg-[#EEF0EB] hover:text-[#2C6B2F]"
                             >
                               <ArrowRightLeft size={13} strokeWidth={2} />
                             </button>

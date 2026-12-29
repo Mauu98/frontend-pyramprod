@@ -88,8 +88,8 @@ function formatValue(kind: Kind, value: ItemChangeValue | undefined): string | n
   return value
 }
 
-const OLD_CHIP = 'rounded bg-[#FDECEA] px-[5px] tabular-nums text-[#B42318] line-through [overflow-wrap:anywhere]'
-const NEW_CHIP = 'rounded bg-[#E6F4EC] px-[5px] font-medium tabular-nums text-[#17794A] [overflow-wrap:anywhere]'
+const OLD_CHIP = 'rounded-[3px] bg-[#FDECEA] px-[5px] tabular-nums text-[#B42318] line-through [overflow-wrap:anywhere]'
+const NEW_CHIP = 'rounded-[3px] bg-[#E6F4EC] px-[5px] font-medium tabular-nums text-[#17794A] [overflow-wrap:anywhere]'
 
 function ValueChip({ kind, value, tone, unit }: { kind: Kind; value: ItemChangeValue; tone: 'old' | 'new'; unit?: string }) {
   const formatted = formatValue(kind, value)
@@ -103,20 +103,20 @@ function ValueChip({ kind, value, tone, unit }: { kind: Kind; value: ItemChangeV
 
 function ChangeEntry({ entry }: { entry: ItemChange }) {
   return (
-    <div className="grid grid-cols-1 gap-1.5 border-t border-[#F2F4F7] py-3 first:border-t-0 first:pt-1 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-4">
+    <div className="grid grid-cols-1 gap-1.5 border-t border-[#E4E8E2] py-3 first:border-t-0 first:pt-1 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-4">
       <div className="flex gap-2 sm:flex-col sm:gap-0.5">
-        <b className="text-[13px] font-medium tabular-nums text-[#101828]">{formatDateTime(entry.changedAt)}</b>
-        {entry.changedBy && <span className="text-[12.5px] text-[#667085]">{entry.changedBy}</span>}
+        <b className="text-[13px] font-medium tabular-nums text-[#141A15]">{formatDateTime(entry.changedAt)}</b>
+        {entry.changedBy && <span className="text-[12.5px] text-[#4B5550]">{entry.changedBy}</span>}
       </div>
       <div className="flex min-w-0 flex-col gap-1.5">
         {entry.changes.map(change => {
           const col = COLUMN_BY_FIELD[change.field]
           return (
             <div key={change.field} className="grid grid-cols-1 items-baseline gap-0.5 text-[13px] sm:grid-cols-[130px_minmax(0,1fr)] sm:gap-2.5">
-              <span className="text-[#667085]">{col?.label ?? change.field}</span>
+              <span className="text-[#4B5550]">{col?.label ?? change.field}</span>
               <span className="flex min-w-0 flex-wrap items-baseline gap-1.5">
                 <ValueChip kind={col?.kind ?? 'text'} value={change.before} tone="old" unit={col?.unit} />
-                <span className="text-[#667085]" aria-hidden="true">→</span>
+                <span className="text-[#4B5550]" aria-hidden="true">→</span>
                 <ValueChip kind={col?.kind ?? 'text'} value={change.after} tone="new" unit={col?.unit} />
               </span>
             </div>
@@ -141,12 +141,12 @@ function ChangesTable({ entries, loadMore }: {
 }) {
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="overflow-x-auto rounded-lg border border-[#E4E7EC]">
+      <div className="overflow-x-auto rounded-lg border border-[#D3D8D0]">
         <table className="w-full min-w-[2000px] border-collapse text-[12.5px]">
           <thead>
             <tr>
               {['Fecha', 'Usuario', ...COLUMNS.map(c => c.header)].map(h => (
-                <th key={h} scope="col" className="whitespace-nowrap border-b border-[#E4E7EC] bg-[#F2F4F7] px-2.5 py-[7px] text-left text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#667085]">
+                <th key={h} scope="col" className="whitespace-nowrap border-b border-[#D3D8D0] bg-[#EEF0EB] px-2.5 py-[7px] text-left text-[11.5px] font-semibold text-[#4B5550]">
                   {h}
                 </th>
               ))}
@@ -158,8 +158,8 @@ function ChangesTable({ entries, loadMore }: {
               const changedOn = formatDateTime(entry.changedAt).split(' ')[0]
               return (
                 <tr key={entry.id} className="[&:last-child>td]:border-b-0">
-                  <td className="whitespace-nowrap border-b border-[#E4E7EC] px-2.5 py-[7px] text-right tabular-nums text-[#101828]">{formatDateTime(entry.changedAt)}</td>
-                  <td className="whitespace-nowrap border-b border-[#E4E7EC] px-2.5 py-[7px] text-[#101828]">{entry.changedBy ?? ''}</td>
+                  <td className="whitespace-nowrap border-b border-[#D3D8D0] px-2.5 py-[7px] text-right tabular-nums text-[#141A15]">{formatDateTime(entry.changedAt)}</td>
+                  <td className="whitespace-nowrap border-b border-[#D3D8D0] px-2.5 py-[7px] text-[#141A15]">{entry.changedBy ?? ''}</td>
                   {COLUMNS.map(col => {
                     const isChanged = changed.has(col.field)
                     const after = isChanged ? formatValue(col.kind, changed.get(col.field)) ?? 'vacío' : null
@@ -168,7 +168,7 @@ function ChangesTable({ entries, loadMore }: {
                         key={col.field}
                         title={isChanged ? `Cambió a ${after} el ${changedOn}` : undefined}
                         className={cn(
-                          'whitespace-nowrap border-b border-[#E4E7EC] px-2.5 py-[7px] text-[#101828]',
+                          'whitespace-nowrap border-b border-[#D3D8D0] px-2.5 py-[7px] text-[#141A15]',
                           NUMERIC_KINDS.includes(col.kind) && 'text-right tabular-nums',
                           isChanged && 'cursor-help bg-[#FEF3C7] font-medium',
                         )}
@@ -183,7 +183,7 @@ function ChangesTable({ entries, loadMore }: {
           </tbody>
         </table>
       </div>
-      <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[12px] text-[#667085]">
+      <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[12px] text-[#4B5550]">
         <span>
           <i className="mr-[5px] inline-block size-2.5 rounded-[2px] border border-[#D97706] bg-[#FEF3C7] align-[-1px]" aria-hidden="true" />
           Valor que se cambió en esa fecha (pasá el mouse para ver el nuevo)
@@ -217,7 +217,7 @@ function exportChanges(entries: ItemChange[], fullCode: string) {
 
 type View = 'diff' | 'table'
 
-const BTN = 'rounded-lg border border-[#E4E7EC] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#101828] hover:bg-[#F9FAFB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F]'
+const BTN = 'rounded-lg border border-[#D3D8D0] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#141A15] hover:bg-[#F6F7F4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F]'
 
 /** Item change history: what changed per save ("Por cambio") or the full table, with Excel export. */
 export function ItemChangesCard({ itemId, fullCode, className }: {
@@ -283,16 +283,16 @@ export function ItemChangesCard({ itemId, fullCode, className }: {
       id="historial"
       ref={sectionRef}
       aria-labelledby="item-changes-title"
-      className={cn('flex flex-col rounded-xl border border-[#E4E7EC] bg-white', className)}
+      className={cn('flex flex-col rounded-xl border border-[#D3D8D0] bg-white', className)}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F2F4F7] px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E8E2] px-6 py-4">
         <div className="flex flex-col gap-0.5">
-          <h3 id="item-changes-title" className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#667085]">Historial de cambios</h3>
-          {summary && <span className="text-[12.5px] text-[#667085]">{summary}</span>}
+          <h3 id="item-changes-title" className="text-[12px] font-semibold text-[#2F3833]">Historial de cambios</h3>
+          {summary && <span className="text-[12.5px] text-[#4B5550]">{summary}</span>}
         </div>
         {changes.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <div role="group" aria-label="Vista" className="inline-flex rounded-lg bg-[#F2F4F7] p-[3px]">
+            <div role="group" aria-label="Vista" className="inline-flex rounded-lg bg-[#EEF0EB] p-[3px]">
               {([['diff', 'Por cambio'], ['table', 'Tabla completa']] as const).map(([key, label]) => (
                 <button
                   key={key}
@@ -301,7 +301,7 @@ export function ItemChangesCard({ itemId, fullCode, className }: {
                   onClick={() => setView(key)}
                   className={cn(
                     'rounded-md px-3 py-[5px] text-[12.5px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F]',
-                    view === key ? 'bg-white text-[#101828] shadow-sm' : 'bg-transparent text-[#667085]',
+                    view === key ? 'bg-white text-[#141A15] shadow-sm' : 'bg-transparent text-[#4B5550]',
                   )}
                 >
                   {label}
@@ -319,11 +319,11 @@ export function ItemChangesCard({ itemId, fullCode, className }: {
           <p role="alert" className="text-[13px] text-[#B42318]">No se pudo exportar el historial de cambios.</p>
         )}
         {isLoading ? (
-          <p className="text-[13px] text-[#98A2B3]">Cargando...</p>
+          <p className="text-[13px] text-[#646D67]">Cargando...</p>
         ) : isError ? (
           <p role="alert" className="text-[13px] text-[#B42318]">No se pudo cargar el historial de cambios.</p>
         ) : changes.length === 0 ? (
-          <p className="text-[13px] text-[#667085]">Todavía no hay cambios registrados.</p>
+          <p className="text-[13px] text-[#4B5550]">Todavía no hay cambios registrados.</p>
         ) : view === 'diff' ? (
           <>
             <div className="flex flex-col">
@@ -355,7 +355,7 @@ export function ItemChangesCard({ itemId, fullCode, className }: {
             )}
           />
         )}
-        <p className="border-t border-[#F2F4F7] pt-3 text-[12.5px] text-[#667085]">
+        <p className="border-t border-[#E4E8E2] pt-3 text-[12.5px] text-[#4B5550]">
           Registra cambios de identificación (código, nombre, abreviatura, detalle), dimensiones, unidades, peso, relación de unidades, stock mínimo y máximo, días de aprovisionamiento, ubicaciones y datos comerciales (moneda, tipo de cambio, precios, fechas, observaciones, memo), solo si cambió algún campo. No registra cantidades de stock, imagen ni documentos.
         </p>
       </div>

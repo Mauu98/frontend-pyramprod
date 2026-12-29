@@ -33,10 +33,10 @@ const MSG_DAYS = 'Ingresá una cantidad de días entera.'
 const MSG_PRICE_SIZE = 'Máximo 8 enteros y 2 decimales.'
 const MSG_RATE_SIZE = 'Máximo 6 enteros y 4 decimales.'
 
-const BUTTON = 'rounded-lg border border-[#E4E7EC] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#344054] hover:bg-[#F2F4F7] disabled:cursor-not-allowed disabled:opacity-45'
+const BUTTON = 'rounded-lg border border-[#D3D8D0] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#2F3833] hover:bg-[#EEF0EB] disabled:cursor-not-allowed disabled:opacity-45'
 const LINK_BUTTON = 'px-0.5 py-1 text-[12px] font-semibold text-[#2C6B2F] hover:underline'
-const INPUT = 'w-full max-w-[150px] rounded-lg border bg-white px-2.5 py-1.5 text-[14px] tabular-nums text-[#344054] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F]'
-const INPUT_OK = 'border-[#E4E7EC]'
+const INPUT = 'w-full max-w-[150px] rounded-lg border bg-white px-2.5 py-1.5 text-[14px] tabular-nums text-[#2F3833] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F]'
+const INPUT_OK = 'border-[#D3D8D0]'
 const INPUT_BAD = 'border-[#B42318] bg-[#FEF3F2]'
 
 function savedDraft(item: ItemDetail): Draft {
@@ -110,9 +110,9 @@ function CardShell({ children, footer, toast, className }: {
   toast?: React.ReactNode
 }) {
   return (
-    <div className={cn('flex flex-col rounded-xl border border-[#E4E7EC] bg-white', className)}>
-      <div className="flex items-center justify-between gap-3 border-b border-[#F2F4F7] px-6 py-4">
-        <h3 className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#667085]">Datos comerciales</h3>
+    <div className={cn('flex flex-col rounded-xl border border-[#D3D8D0] bg-white', className)}>
+      <div className="flex items-center justify-between gap-3 border-b border-[#E4E8E2] px-6 py-4">
+        <h3 className="text-[12px] font-semibold text-[#2F3833]">Datos comerciales</h3>
         {toast}
       </div>
       <div className="flex flex-1 flex-col px-6 pb-5 pt-2">{children}</div>
@@ -122,7 +122,7 @@ function CardShell({ children, footer, toast, className }: {
 }
 
 function SubTitle({ children }: { children: React.ReactNode }) {
-  return <p className="mb-1 mt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[#98A2B3]">{children}</p>
+  return <p className="mb-1 mt-4 text-[12px] font-semibold text-[#2F3833]">{children}</p>
 }
 
 function Row({ label, htmlFor, changed, action, below, children }: {
@@ -134,8 +134,8 @@ function Row({ label, htmlFor, changed, action, below, children }: {
   children: React.ReactNode
 }) {
   return (
-    <div className="grid min-h-[52px] grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-b border-[#F2F4F7] py-2 last:border-0 sm:grid-cols-[104px_minmax(0,1fr)_auto]">
-      <label htmlFor={htmlFor} className={cn('col-span-2 text-[13px] sm:col-span-1', changed ? 'font-semibold text-amber-700' : 'text-[#98A2B3]')}>
+    <div className="grid min-h-[52px] grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-b border-[#E4E8E2] py-2 last:border-0 sm:grid-cols-[104px_minmax(0,1fr)_auto]">
+      <label htmlFor={htmlFor} className={cn('col-span-2 text-[13px] sm:col-span-1', changed ? 'font-semibold text-amber-700' : 'text-[#646D67]')}>
         {label}
       </label>
       <div className="min-w-0">{children}</div>
@@ -219,7 +219,7 @@ export function ItemCommercialCard({ item, className }: { item: ItemDetail; clas
           aria-invalid={errors[key] ? true : undefined}
           onChange={e => update({ [key]: e.target.value })}
           className={cn(INPUT, errors[key] ? INPUT_BAD : INPUT_OK)} />
-        <span className="min-w-[34px] text-[13px] font-semibold text-[#667085]">{draft.currency}</span>
+        <span className="min-w-[34px] text-[13px] font-semibold text-[#4B5550]">{draft.currency}</span>
       </div>
     </Row>
   )
@@ -233,7 +233,7 @@ export function ItemCommercialCard({ item, className }: { item: ItemDetail; clas
           ? <button type="button" onClick={() => setEditingDate(null)} className={BUTTON}>Listo</button>
           : <button type="button" onClick={() => setEditingDate(key)} className={BUTTON}>Cambiar</button>}
         below={suggest && (
-          <p className="text-[12px] text-[#667085]">
+          <p className="text-[12px] text-[#4B5550]">
             Cambiaste el precio.{' '}
             <button type="button" onClick={() => update({ [key]: today })} className={LINK_BUTTON}>Poner fecha de hoy</button>
           </p>
@@ -243,7 +243,7 @@ export function ItemCommercialCard({ item, className }: { item: ItemDetail; clas
             onChange={e => update({ [key]: e.target.value || null })}
             className={cn(INPUT, INPUT_OK, 'max-w-[170px]')} />
         ) : (
-          <span className={cn('text-[14px] tabular-nums', draft[key] ? 'font-medium text-[#344054]' : 'text-[#98A2B3]')}>
+          <span className={cn('text-[14px] tabular-nums', draft[key] ? 'font-medium text-[#2F3833]' : 'text-[#646D67]')}>
             {formatDate(draft[key]) ?? 'Sin fecha'}
           </span>
         )}
@@ -252,7 +252,7 @@ export function ItemCommercialCard({ item, className }: { item: ItemDetail; clas
   }
 
   const footer = dirty && (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-[#F2F4F7] bg-[#FFFAEB] px-6 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-[#E4E8E2] bg-[#FFFAEB] px-6 py-3">
       <span className="text-[13px] font-medium text-[#B54708]">Hay cambios sin guardar</span>
       <div className="flex gap-2">
         <button type="button" onClick={() => { setEdited(null); setEditingDate(null); save.reset() }} className={BUTTON}>
@@ -262,7 +262,7 @@ export function ItemCommercialCard({ item, className }: { item: ItemDetail; clas
           type="button"
           onClick={() => save.mutate()}
           disabled={save.isPending || invalid}
-          className="rounded-lg bg-[#2C6B2F] px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-[#245826] disabled:opacity-50"
+          className="rounded-lg bg-[#2C6B2F] px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-[#24582A] disabled:opacity-50"
         >
           {save.isPending ? 'Guardando...' : 'Guardar datos comerciales'}
         </button>
@@ -296,7 +296,7 @@ export function ItemCommercialCard({ item, className }: { item: ItemDetail; clas
         below={errors.exchangeRate
           ? <FieldError message={errors.exchangeRate} />
           : rateHint && (
-            <p className="text-[12px] text-[#667085]">
+            <p className="text-[12px] text-[#4B5550]">
               {rateHint}{' '}
               {dayRate != null && !rateAlreadyUsed && (
                 <button type="button" onClick={() => update({ exchangeRate: String(dayRate) })} className={LINK_BUTTON}>
@@ -310,7 +310,7 @@ export function ItemCommercialCard({ item, className }: { item: ItemDetail; clas
             aria-invalid={errors.exchangeRate ? true : undefined}
             onChange={e => update({ exchangeRate: e.target.value })}
             className={cn(INPUT, errors.exchangeRate ? INPUT_BAD : INPUT_OK)} />
-          <span className="min-w-[34px] text-[13px] font-semibold text-[#667085]">{LOCAL_CURRENCY}</span>
+          <span className="min-w-[34px] text-[13px] font-semibold text-[#4B5550]">{LOCAL_CURRENCY}</span>
         </div>
       </Row>
       <Row label="Días aprov." htmlFor="daysLeadTime" changed={!sameNumber(draft.daysLeadTime, saved.daysLeadTime)}
@@ -320,15 +320,15 @@ export function ItemCommercialCard({ item, className }: { item: ItemDetail; clas
             aria-invalid={errors.daysLeadTime ? true : undefined}
             onChange={e => update({ daysLeadTime: e.target.value })}
             className={cn(INPUT, errors.daysLeadTime ? INPUT_BAD : INPUT_OK)} />
-          <span className="min-w-[34px] text-[13px] font-semibold text-[#667085]">días</span>
+          <span className="min-w-[34px] text-[13px] font-semibold text-[#4B5550]">días</span>
         </div>
       </Row>
         </div>
       </div>
 
-      <p className="mt-auto flex flex-wrap gap-x-8 gap-y-1 pt-4 text-[13px] text-[#98A2B3]">
-        <span>Margen factura <b className="ml-1.5 font-medium text-[#344054]">{item.invoiceSaleMargin != null ? `${formatNumber(item.invoiceSaleMargin, 2, 2)} %` : '—'}</b></span>
-        <span>Margen stock <b className="ml-1.5 font-medium text-[#344054]">{item.invoiceStockMargin != null ? `${formatNumber(item.invoiceStockMargin, 2, 2)} %` : '—'}</b></span>
+      <p className="mt-auto flex flex-wrap gap-x-8 gap-y-1 pt-4 text-[13px] text-[#646D67]">
+        <span>Margen factura <b className="ml-1.5 font-medium text-[#2F3833]">{item.invoiceSaleMargin != null ? `${formatNumber(item.invoiceSaleMargin, 2, 2)} %` : '—'}</b></span>
+        <span>Margen stock <b className="ml-1.5 font-medium text-[#2F3833]">{item.invoiceStockMargin != null ? `${formatNumber(item.invoiceStockMargin, 2, 2)} %` : '—'}</b></span>
       </p>
 
       {save.isError && <div className="mt-3"><ErrorBanner message={translateApiError(save.error, 'fallback.saveCommercial')} /></div>}

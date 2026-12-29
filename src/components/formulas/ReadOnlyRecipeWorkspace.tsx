@@ -9,7 +9,7 @@ import { ItemImagePreview } from './ItemImagePreview'
 
 const NO_RECIPE_MESSAGE = 'Código no soporta receta.'
 const NO_EXPLOSION_MESSAGE = 'El cálculo de requerimiento de materiales opera sobre recetas que contengan materiales, pero no sobre los materiales en sí mismos.'
-const TOOLBAR_BTN = 'flex items-center gap-1.5 rounded-lg border border-[#E4E7EC] px-3 py-1.5 text-[13px] font-medium text-[#344054] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50'
+const TOOLBAR_BTN = 'flex items-center gap-1.5 rounded-lg border border-[#D3D8D0] px-3 py-1.5 text-[13px] font-medium text-[#2F3833] transition hover:bg-[#F6F7F4] disabled:cursor-not-allowed disabled:opacity-50'
 
 interface Notice { title: string; message: string }
 
@@ -42,7 +42,7 @@ export function ReadOnlyRecipeWorkspace({ product }: { product: RecipeRef }) {
             </div>
           }
         >
-          <p className="px-6 py-10 text-center text-[14px] text-[#98A2B3]">{NO_RECIPE_MESSAGE}</p>
+          <p className="px-6 py-10 text-center text-[14px] text-[#646D67]">{NO_RECIPE_MESSAGE}</p>
         </FormulaCard>
         <FormulaCard
           title="Explosión (todos los niveles)"
@@ -52,7 +52,7 @@ export function ReadOnlyRecipeWorkspace({ product }: { product: RecipeRef }) {
             </button>
           }
         >
-          <div className="flex flex-col items-center gap-2 py-10 text-[#98A2B3]">
+          <div className="flex flex-col items-center gap-2 py-10 text-[#646D67]">
             <Layers size={28} strokeWidth={1.5} aria-hidden="true" />
             <p className="text-[14px]">Este producto no tiene componentes</p>
           </div>
@@ -63,7 +63,7 @@ export function ReadOnlyRecipeWorkspace({ product }: { product: RecipeRef }) {
         <FormulaCard title="Producto">
           <div className="flex flex-col gap-2 px-6 py-5">
             <ItemImagePreview key={product.id} itemId={product.id} alt={`Imagen de ${product.code}`} />
-            <p className="truncate font-mono text-[12px] text-[#667085]">{product.code}</p>
+            <p className="truncate font-mono text-[12px] text-[#4B5550]">{product.code}</p>
           </div>
         </FormulaCard>
       </aside>

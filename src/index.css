@@ -1,19 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  --color-sidebar-bg:   #0d1b2a;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Design G: 3px surfaces, 2px chips, flat (no shadows except overlays) */
+  --radius-xs:  2px;
+  --radius-sm:  2px;
+  --radius-md:  3px;
+  --radius-lg:  3px;
+  --radius-xl:  3px;
+  --radius-2xl: 3px;
+  --radius-3xl: 3px;
+  --shadow-2xs: none;
+  --shadow-xs:  none;
+  --shadow-sm:  none;
+  --shadow-md:  none;
+  --shadow-lg:  0 6px 20px -8px rgba(20, 26, 21, 0.22);
+  --shadow-xl:  0 8px 24px -8px rgba(20, 26, 21, 0.25);
+  --shadow-2xl: 0 12px 32px -10px rgba(20, 26, 21, 0.28);
+
+  --color-app-bg:       #F3F4F1;
+  --color-sidebar-bg:   #0d1629;
   --color-primary:      #2C6B2F;
-  --color-primary-hover:#1E4B21;
-  --color-foreground:   #1A1A1A;
-  --color-muted:        #888888;
-  --color-border:       #E0E0E0;
-  --color-input-border: #CCCCCC;
-  --color-label:        #333333;
-  --color-section:      #2C3E50;
+  --color-primary-hover:#24582A;
+  --color-foreground:   #141A15;
+  --color-muted:        #4B5550;
+  --color-border:       #D3D8D0;
+  --color-input-border: #D3D8D0;
+  --color-label:        #2F3833;
+  --color-section:      #2F3833;
   --color-destructive:  #D32F2F;
   --color-success:      #10b981;
-  --color-helper:       #777777;
-  --color-optional:     #888888;
+  --color-helper:       #4B5550;
+  --color-optional:     #4B5550;
 }
 
 @layer base {
@@ -24,17 +44,35 @@
   body {
     height: 100%;
     overflow: hidden;
-    font-family: Inter, system-ui, -apple-system, sans-serif;
+    font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
     font-size: 14px;
     line-height: 1.5;
-    color: #111827;
+    color: #141A15;
     -webkit-font-smoothing: antialiased;
-    background: #f4f5f7;
+    background: #F3F4F1;
   }
+
+  code, kbd, samp, .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  td, th { font-variant-numeric: tabular-nums; }
+
+  /* Wordmark keeps its original Inter look */
+  .brand-wordmark { font-family: Inter, system-ui, sans-serif; }
 
   #root {
     height: 100%;
     display: flex;
     overflow: hidden;
   }
+}
+
+/* Blueprint grid: ONLY for empty item-image placeholders (and the login page). */
+.blueprint-grid {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, #E9ECE7 1px, transparent 1px),
+    linear-gradient(to bottom, #E9ECE7 1px, transparent 1px);
+  background-size: 16px 16px;
 }

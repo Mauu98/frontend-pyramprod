@@ -3,7 +3,7 @@ import { AppLayout } from '@/layouts/AppLayout'
 import { LoginPage } from '@/pages/LoginPage'
 import { BuscadorPage } from '@/pages/catalog/BuscadorPage'
 import { CodificacionPage } from '@/pages/catalog/CodificacionPage'
-import { ItemFichaPage } from '@/pages/catalog/ItemFichaPage'
+import { ItemFichaPage, type ItemSheetOrigin } from '@/pages/catalog/ItemFichaPage'
 import { MedidasPage } from '@/pages/catalog/MedidasPage'
 import { FormulasPage } from '@/pages/catalog/FormulasPage'
 import { LayoutPlantaPage } from '@/pages/catalog/LayoutPlantaPage'
@@ -69,9 +69,13 @@ const formulasRoute = createRoute({
 const itemDetailRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/catalog/items/$itemId',
+  // Where the sheet was opened from, so its back arrow returns there instead of always to Codificación.
+  validateSearch: (search: Record<string, unknown>): { from?: ItemSheetOrigin } =>
+    search.from === 'buscador' || search.from === 'formulas' ? { from: search.from } : {},
   component: () => {
     const { itemId } = itemDetailRoute.useParams()
-    return <ItemFichaPage itemId={Number(itemId)} />
+    const { from } = itemDetailRoute.useSearch()
+    return <ItemFichaPage itemId={Number(itemId)} from={from} />
   },
 })
 

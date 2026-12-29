@@ -19,9 +19,9 @@ const TOTAL_TYPES = OFFICE_TYPES.length + CAD_TYPES.length
 const BYTES_PER_KB = 1024
 const BYTES_PER_MB = 1024 * 1024
 
-const PRIMARY = 'rounded-md bg-[#2C6B2F] px-3 py-1.5 text-[12.5px] font-semibold text-white transition hover:bg-[#245A27] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F] disabled:cursor-not-allowed disabled:opacity-50'
+const PRIMARY = 'rounded-md bg-[#2C6B2F] px-3 py-1.5 text-[12.5px] font-semibold text-white transition hover:bg-[#24582A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F] disabled:cursor-not-allowed disabled:opacity-50'
 const LINK = 'bg-transparent p-0 text-[12.5px] font-medium text-[#2C6B2F] hover:underline focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F] disabled:cursor-not-allowed disabled:opacity-50'
-const LINK_DIM = 'bg-transparent p-0 text-[12.5px] font-medium text-[#667085] hover:underline focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F] disabled:cursor-not-allowed disabled:opacity-50'
+const LINK_DIM = 'bg-transparent p-0 text-[12.5px] font-medium text-[#4B5550] hover:underline focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F] disabled:cursor-not-allowed disabled:opacity-50'
 
 type Busy = 'uploading' | 'removing'
 
@@ -68,7 +68,7 @@ function DocumentTile({ info, doc, busy, opening, confirming, dropping, handlers
 
   const state = dropping ? 'drop' : present ? 'has' : 'miss'
   const label = dropping ? 'Soltá acá' : busy === 'uploading' ? 'Subiendo...' : present ? 'Cargado' : 'Sin cargar'
-  const dotColor = dropping ? 'text-[#2C6B2F]' : present ? 'text-[#17794A]' : 'text-[#98A2B3]'
+  const dotColor = dropping ? 'text-[#2C6B2F]' : present ? 'text-[#17794A]' : 'text-[#646D67]'
   const detail = dropping
     ? 'Arrastrando archivo…'
     : present && doc.size != null && doc.uploadedAt
@@ -88,7 +88,7 @@ function DocumentTile({ info, doc, busy, opening, confirming, dropping, handlers
       className={cn(
         'relative flex min-w-0 flex-col gap-1.5 rounded-lg border px-3 py-2.5',
         state === 'has' && 'border-[#BFE0CC] bg-white',
-        state === 'miss' && 'border-dashed border-[#E4E7EC] bg-transparent',
+        state === 'miss' && 'border-dashed border-[#D3D8D0] bg-transparent',
         state === 'drop' && 'border-dashed border-[#2C6B2F] bg-[#EAF4EA]',
         busy && 'opacity-70',
       )}
@@ -105,17 +105,17 @@ function DocumentTile({ info, doc, busy, opening, confirming, dropping, handlers
           if (file) handlers.onPick(file)
         }}
       />
-      <b className="font-mono text-[13px] font-medium text-[#101828]">.{info.ext}</b>
-      <span className="text-[12.5px] leading-tight text-[#667085]">{info.kind}</span>
+      <b className="font-mono text-[13px] font-medium text-[#141A15]">.{info.ext}</b>
+      <span className="text-[12.5px] leading-tight text-[#4B5550]">{info.kind}</span>
       <span className={cn('inline-flex items-center gap-[5px] whitespace-nowrap text-[11.5px] font-medium', dotColor)}>
         <span className="size-[7px] shrink-0 rounded-full bg-current" aria-hidden="true" />
         {label}
       </span>
       {detail && (
-        <span className="text-[12px] tabular-nums text-[#667085]">{detail}</span>
+        <span className="text-[12px] tabular-nums text-[#4B5550]">{detail}</span>
       )}
       {!dropping && present && doc.originalName && (
-        <span title={doc.originalName} className="truncate text-[12px] text-[#667085]">{doc.originalName}</span>
+        <span title={doc.originalName} className="truncate text-[12px] text-[#4B5550]">{doc.originalName}</span>
       )}
 
       <div className="mt-auto flex flex-col items-start gap-1 pt-1">
@@ -180,8 +180,8 @@ export function OpenStatus({ info, fullCode, state, installerError, onDownloadIn
   if (state.phase === 'waiting') {
     return (
       <div className="flex flex-col gap-2">
-        <p role="status" className="flex items-center gap-2 text-[13px] text-[#344054]">
-          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#D0D5DD] border-t-[#2C6B2F]" aria-hidden="true" />
+        <p role="status" className="flex items-center gap-2 text-[13px] text-[#2F3833]">
+          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#D3D8D0] border-t-[#2C6B2F]" aria-hidden="true" />
           Abriendo {fileName} con {program}…
         </p>
         {state.slow && notOpenedBox(true)}
@@ -357,23 +357,23 @@ export function ItemDocumentsCard({ itemId, fullCode, className }: {
   return (
     <section
       aria-labelledby="item-documents-title"
-      className={cn('flex flex-col rounded-xl border border-[#E4E7EC] bg-white', className)}
+      className={cn('flex flex-col rounded-xl border border-[#D3D8D0] bg-white', className)}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-[#F2F4F7] px-6 py-4">
-        <h3 id="item-documents-title" className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#667085]">Documentos</h3>
-        <span className="text-[11px] text-[#98A2B3]">{loaded} de {TOTAL_TYPES} cargados</span>
+      <div className="flex items-center justify-between gap-3 border-b border-[#E4E8E2] px-6 py-4">
+        <h3 id="item-documents-title" className="text-[12px] font-semibold text-[#2F3833]">Documentos</h3>
+        <span className="text-[11px] text-[#646D67]">{loaded} de {TOTAL_TYPES} cargados</span>
       </div>
       <div className="flex flex-col gap-4 px-6 py-5">
         {isLoading ? (
-          <p className="text-[13px] text-[#98A2B3]">Cargando...</p>
+          <p className="text-[13px] text-[#646D67]">Cargando...</p>
         ) : (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[3fr_4fr]">
             <div className="flex min-w-0 flex-col gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#667085]">Oficina</span>
+              <span className="text-[12px] font-semibold text-[#2F3833]">Oficina</span>
               <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-3">{OFFICE_TYPES.map(renderTile)}</div>
             </div>
             <div className="flex min-w-0 flex-col gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#667085]">CAD</span>
+              <span className="text-[12px] font-semibold text-[#2F3833]">CAD</span>
               <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4">{CAD_TYPES.map(renderTile)}</div>
             </div>
           </div>
@@ -389,13 +389,13 @@ export function ItemDocumentsCard({ itemId, fullCode, className }: {
             onDismiss={dismissOpen}
           />
         )}
-        <div className="flex flex-wrap justify-between gap-3 border-t border-[#F2F4F7] pt-3 text-[12.5px] text-[#667085]">
+        <div className="flex flex-wrap justify-between gap-3 border-t border-[#E4E8E2] pt-3 text-[12.5px] text-[#4B5550]">
           <span>
             Al abrir o descargar se usa el nombre <span className="font-mono text-[13px]">{fullCode}.&lt;ext&gt;</span>; acá ves el nombre con el que se subió.
           </span>
           <span>Máx. {MAX_UPLOAD_MB} MB por archivo</span>
         </div>
-        <div className="flex flex-col gap-0.5 text-[12.5px] text-[#667085]">
+        <div className="flex flex-col gap-0.5 text-[12.5px] text-[#4B5550]">
           <p>El PDF se abre en una pestaña. Word, Excel, AutoCAD y SolidWorks se abren con el programa de tu PC (necesita el programa Pyramprod instalado).</p>
           <p>Si lo modificás, guardalo y volvé a subirlo con Reemplazar.</p>
         </div>
@@ -409,7 +409,7 @@ export function ItemDocumentsCard({ itemId, fullCode, className }: {
           notice.fileName ? (
             <>
               El archivo{' '}
-              <span title={notice.fileName} className="break-all font-mono text-[12.5px] text-[#101828]">
+              <span title={notice.fileName} className="break-all font-mono text-[12.5px] text-[#141A15]">
                 {shortName(notice.fileName)}
               </span>{' '}
               {notice.message}
@@ -423,7 +423,7 @@ export function ItemDocumentsCard({ itemId, fullCode, className }: {
         destructive
         title={confirming ? `¿Quitar el archivo .${confirming.ext}?` : ''}
         description={confirming && (
-          <>Se borra <span className="break-all font-mono text-[12.5px] text-[#101828]">{fullCode}.{confirming.ext}</span> de este artículo. No se puede deshacer.</>
+          <>Se borra <span className="break-all font-mono text-[12.5px] text-[#141A15]">{fullCode}.{confirming.ext}</span> de este artículo. No se puede deshacer.</>
         )}
         confirmLabel="Quitar"
         pendingLabel="Quitando..."

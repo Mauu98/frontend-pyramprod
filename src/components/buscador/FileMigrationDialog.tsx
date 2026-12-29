@@ -15,8 +15,8 @@ import { companySettingsService } from '@/services/company-settings.service'
 import { desktopService } from '@/services/desktop.service'
 import type { FileMigrationOperation, FileMigrationType } from '@/types/api.types'
 
-const BTN = 'inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#D0D5DD] bg-white px-3.5 text-[13px] font-semibold text-[#344054] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50'
-const BTN_PRIMARY = 'inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#2C6B2F] bg-[#2C6B2F] px-3.5 text-[13px] font-semibold text-white transition hover:bg-[#245A27] disabled:cursor-not-allowed disabled:opacity-50'
+const BTN = 'inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#D3D8D0] bg-white px-3.5 text-[13px] font-semibold text-[#2F3833] transition hover:bg-[#F6F7F4] disabled:cursor-not-allowed disabled:opacity-50'
+const BTN_PRIMARY = 'inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#2C6B2F] bg-[#2C6B2F] px-3.5 text-[13px] font-semibold text-white transition hover:bg-[#24582A] disabled:cursor-not-allowed disabled:opacity-50'
 const LINK = 'text-[13px] font-semibold text-[#2C6B2F] underline'
 
 /** The server expires an unclaimed job after 2 minutes. */
@@ -112,8 +112,8 @@ export function FileMigrationDialog({ open, onClose, codes, filesRoot, isAdmin }
     if (state.phase === 'waiting') {
       return (
         <div className="flex flex-col gap-2">
-          <p role="status" className="flex items-center gap-2 text-[13px] text-[#344054]">
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#D0D5DD] border-t-[#2C6B2F]" aria-hidden="true" />
+          <p role="status" className="flex items-center gap-2 text-[13px] text-[#2F3833]">
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#D3D8D0] border-t-[#2C6B2F]" aria-hidden="true" />
             {state.claimed ? 'El programa Pyramprod está trabajando. Respondé lo que te pregunte en tu PC…' : 'Abriendo el programa Pyramprod…'}
           </p>
           {state.slow && installBox('¿No se abrió?', 'Puede que el programa Pyramprod no esté instalado en esta PC.', true)}
@@ -152,7 +152,7 @@ export function FileMigrationDialog({ open, onClose, codes, filesRoot, isAdmin }
         {!filesRoot || editingRoot ? (
           <div className="flex flex-col gap-2">
             {!filesRoot && (
-              <p className="rounded-lg bg-[#F9FAFB] px-3 py-2 text-[12px] text-[#475467]">
+              <p className="rounded-lg bg-[#F6F7F4] px-3 py-2 text-[12px] text-[#4B5550]">
                 {isAdmin
                   ? 'Todavía no se configuró la carpeta de archivos de la empresa. Indicá dónde están las carpetas arch_dwg, arch_pdf, etc.'
                   : 'Todavía no se configuró la carpeta de archivos de la empresa. Pedile a un administrador que la configure.'}
@@ -179,8 +179,8 @@ export function FileMigrationDialog({ open, onClose, codes, filesRoot, isAdmin }
             )}
           </div>
         ) : (
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#475467]">
-            <span>Carpeta de archivos de la empresa: <span className="font-mono text-[#101828]">{filesRoot}</span></span>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#4B5550]">
+            <span>Carpeta de archivos de la empresa: <span className="font-mono text-[#141A15]">{filesRoot}</span></span>
             {isAdmin && <button type="button" className={LINK} onClick={() => { setRootDraft(filesRoot); setEditingRoot(true) }}>Cambiar</button>}
           </p>
         )}
@@ -207,11 +207,11 @@ export function FileMigrationDialog({ open, onClose, codes, filesRoot, isAdmin }
                 spellCheck={false}
               />
             </FormField>
-            <label className="flex items-center gap-2 text-[13px] text-[#344054]">
+            <label className="flex items-center gap-2 text-[13px] text-[#2F3833]">
               <input type="checkbox" checked={chooseOrigin} disabled={waiting} onChange={e => setChooseOrigin(e.target.checked)} />
               Elegir otra carpeta de origen en mi PC
             </label>
-            <p className="rounded-lg bg-[#F9FAFB] px-3 py-2 text-[12px] text-[#475467]">
+            <p className="rounded-lg bg-[#F6F7F4] px-3 py-2 text-[12px] text-[#4B5550]">
               «Exportar lista» copia los archivos a la carpeta de destino que elijas en tu PC. «Renombrar lista» cambia los nombres dentro de la carpeta de origen: para mayor seguridad, trabajá sobre una copia de los archivos.
             </p>
             <div className="flex flex-wrap justify-end gap-2">

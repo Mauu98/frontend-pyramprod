@@ -51,7 +51,7 @@ export function ItemResultsList({ items, selectedId, onSelect }: {
       style={{ height: VIEWPORT_HEIGHT }}
     >
       {items.length === 0 && (
-        <p className="py-16 text-center text-[14px] text-[#98A2B3]">Ningún artículo coincide con la búsqueda.</p>
+        <p className="py-16 text-center text-[14px] text-[#646D67]">Ningún artículo coincide con la búsqueda.</p>
       )}
       <div style={{ height: items.length * ROW_HEIGHT, position: 'relative' }}>
         {items.slice(first, last).map((item, offset) => {
@@ -66,16 +66,16 @@ export function ItemResultsList({ items, selectedId, onSelect }: {
               tabIndex={-1}
               onClick={() => onSelect(item)}
               className={cn(
-                'absolute inset-x-0 flex items-center gap-3 border-b border-[#F2F4F7] px-4 text-left text-[14px] text-[#101828] hover:bg-[#F6F8F6]',
-                selected && 'bg-[#EAF2EA] shadow-[inset_3px_0_0_#2C6B2F]',
+                'absolute inset-x-0 flex items-center gap-3 border-b border-[#E4E8E2] px-4 text-left text-[14px] text-[#141A15] hover:bg-[#F6F8F6]',
+                selected && 'bg-[#E6EFE6] shadow-[inset_2px_0_0_#2C6B2F]',
               )}
               style={{ top: (first + offset) * ROW_HEIGHT, height: ROW_HEIGHT }}
             >
               <span className="w-[104px] shrink-0 font-mono text-[13px] font-bold">{item.fullCode}</span>
               <span className="min-w-0 flex-1 truncate">{item.fullName}</span>
               <span className={cn(
-                'shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold',
-                highlighted ? 'bg-[rgba(44,107,47,0.12)] text-[#1E4B21]' : 'bg-[#F2F4F7] text-[#475467]',
+                'shrink-0 rounded-[2px] px-2 py-0.5 text-[11px] font-semibold',
+                highlighted ? 'bg-[rgba(44,107,47,0.12)] text-[#24582A]' : 'bg-[#EEF0EB] text-[#4B5550]',
               )}>
                 Seg. {segmentOf(item.fullCode)}
               </span>

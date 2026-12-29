@@ -20,7 +20,7 @@ import { QuantityDialog } from './QuantityDialog'
 
 type PendingRemoval = 'checked' | 'all' | null
 
-const TOOLBAR_BTN = 'flex items-center gap-1.5 rounded-lg border border-[#E4E7EC] px-3 py-1.5 text-[13px] font-medium text-[#344054] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50'
+const TOOLBAR_BTN = 'flex items-center gap-1.5 rounded-lg border border-[#D3D8D0] px-3 py-1.5 text-[13px] font-medium text-[#2F3833] transition hover:bg-[#F6F7F4] disabled:cursor-not-allowed disabled:opacity-50'
 
 /** Editable list of the direct components of a recipe with bulk actions, copy/paste and Excel export. */
 export function RecipeComponentsCard({ product, lines, selectedLineId, onSelectLine, onChanged }: {
@@ -87,7 +87,7 @@ export function RecipeComponentsCard({ product, lines, selectedLineId, onSelectL
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => setAddOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-[#2C6B2F] px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#245A27]">
+            className="flex items-center gap-1.5 rounded-lg bg-[#2C6B2F] px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#24582A]">
             <Plus size={14} strokeWidth={2.5} aria-hidden="true" />
             Agregar componente
           </button>
@@ -114,7 +114,7 @@ export function RecipeComponentsCard({ product, lines, selectedLineId, onSelectL
         </div>
       }
     >
-      <div className="flex flex-wrap items-center gap-4 border-b border-[#F2F4F7] px-6 py-3">
+      <div className="flex flex-wrap items-center gap-4 border-b border-[#E4E8E2] px-6 py-3">
         <input
           aria-label="Buscar en la receta (código o descripción)"
           value={filter}
@@ -122,25 +122,25 @@ export function RecipeComponentsCard({ product, lines, selectedLineId, onSelectL
           placeholder="Buscar en la receta (código o descripción)"
           className={cn(inputBase, 'max-w-[360px]')}
         />
-        <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#344054]">
+        <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#2F3833]">
           <Checkbox checked={allVisibleChecked} onCheckedChange={v => toggleAllVisible(v === true)} aria-label="Seleccionar todos" />
           Seleccionar todos
         </label>
       </div>
 
       {lines.length === 0 ? (
-        <p className="px-6 py-10 text-center text-[14px] text-[#98A2B3]">Esta receta todavía no tiene componentes.</p>
+        <p className="px-6 py-10 text-center text-[14px] text-[#646D67]">Esta receta todavía no tiene componentes.</p>
       ) : (
         <div className="max-h-[480px] overflow-auto">
           <table className="w-full text-[14px]">
             <thead className="sticky top-0 bg-white">
-              <tr className="border-b border-[#F2F4F7] text-left">
+              <tr className="border-b border-[#E4E8E2] text-left">
                 <th scope="col" className="w-10 px-6 py-3"><span className="sr-only">Tildar</span></th>
                 <th scope="col" aria-sort={ariaSort('code')} className={TH}>
-                  <button type="button" onClick={() => toggleSort('code')} className="flex items-center gap-1 uppercase tracking-[0.1em]">Código {sortIcon('code')}</button>
+                  <button type="button" onClick={() => toggleSort('code')} className="flex items-center gap-1">Código {sortIcon('code')}</button>
                 </th>
                 <th scope="col" aria-sort={ariaSort('name')} className={TH}>
-                  <button type="button" onClick={() => toggleSort('name')} className="flex items-center gap-1 uppercase tracking-[0.1em]">Descripción {sortIcon('name')}</button>
+                  <button type="button" onClick={() => toggleSort('name')} className="flex items-center gap-1">Descripción {sortIcon('name')}</button>
                 </th>
                 <th scope="col" className={cn(TH, 'text-right')}>Cantidad</th>
                 <th scope="col" className={TH}>Medida</th>
@@ -153,29 +153,29 @@ export function RecipeComponentsCard({ product, lines, selectedLineId, onSelectL
                   key={line.id}
                   onClick={() => onSelectLine(line.id)}
                   aria-selected={selectedLineId === line.id}
-                  className={cn('cursor-pointer border-b border-[#F2F4F7] hover:bg-[#F9FAFB]', selectedLineId === line.id && 'bg-[#F1F8F1]')}
+                  className={cn('cursor-pointer border-b border-[#E4E8E2] hover:bg-[#F6F7F4]', selectedLineId === line.id && 'bg-[#F1F8F1]')}
                 >
                   <td className="px-6 py-2.5" onClick={e => e.stopPropagation()}>
                     <Checkbox checked={checked.has(line.id)} onCheckedChange={v => toggleChecked(line.id, v === true)} aria-label={`Tildar ${line.componentCode}`} />
                   </td>
                   <td className="px-3 py-2.5">
-                    <button type="button" onClick={() => onSelectLine(line.id)} className="font-mono text-[13px] text-[#344054]">{line.componentCode}</button>
+                    <button type="button" onClick={() => onSelectLine(line.id)} className="font-mono text-[13px] text-[#2F3833]">{line.componentCode}</button>
                   </td>
-                  <td className="px-3 py-2.5 text-[14px] text-[#101828]">
+                  <td className="px-3 py-2.5 text-[14px] text-[#141A15]">
                     {line.componentName}
-                    {line.memo && <span className="ml-2 text-[12px] text-[#98A2B3]">({line.memo})</span>}
+                    {line.memo && <span className="ml-2 text-[12px] text-[#646D67]">({line.memo})</span>}
                   </td>
                   <td className="px-3 py-2.5 text-right" onClick={e => e.stopPropagation()}>
                     <button
                       type="button"
                       onClick={() => setEditing(line)}
                       aria-label={`Modificar cantidad de ${line.componentCode}`}
-                      className="rounded-md bg-[#F2F4F7] px-2.5 py-1 font-semibold text-[#101828] transition hover:bg-[#E4E7EC]"
+                      className="rounded-md bg-[#EEF0EB] px-2.5 py-1 font-semibold text-[#141A15] transition hover:bg-[#D3D8D0]"
                     >
                       {formatQuantity(line.quantity)}
                     </button>
                   </td>
-                  <td className="px-3 py-2.5 text-[13px] text-[#667085]">{line.componentUnit ?? '—'}</td>
+                  <td className="px-3 py-2.5 text-[13px] text-[#4B5550]">{line.componentUnit ?? '—'}</td>
                   <td className="px-3 py-2.5" onClick={e => e.stopPropagation()}>
                     {canHaveRecipe(line.componentCode) && (
                       <Link to="/app/formulas" search={{ itemId: line.componentId }} className="text-[13px] font-medium text-[#2C6B2F] hover:underline">
@@ -186,14 +186,14 @@ export function RecipeComponentsCard({ product, lines, selectedLineId, onSelectL
                 </tr>
               ))}
               {visible.length === 0 && (
-                <tr><td colSpan={6} className="px-6 py-8 text-center text-[13px] text-[#98A2B3]">Ningún componente coincide con la búsqueda.</td></tr>
+                <tr><td colSpan={6} className="px-6 py-8 text-center text-[13px] text-[#646D67]">Ningún componente coincide con la búsqueda.</td></tr>
               )}
             </tbody>
           </table>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F2F4F7] px-6 py-3 text-[12px] text-[#667085]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E8E2] px-6 py-3 text-[12px] text-[#4B5550]">
         <span>{lines.length} {lines.length === 1 ? 'componente' : 'componentes'} · {checkedIds.length} {checkedIds.length === 1 ? 'tildado' : 'tildados'}</span>
         <span>Tocá la cantidad para modificarla. Cada cambio se graba al instante.</span>
       </div>

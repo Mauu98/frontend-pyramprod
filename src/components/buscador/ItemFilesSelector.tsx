@@ -79,9 +79,9 @@ export function ItemFilesSelector({ itemId, fullCode }: { itemId: number; fullCo
   const hint = isLoading ? 'Buscando archivos…' : available.length === 0 ? 'Este artículo no tiene archivos.' : 'Se abre con el programa de escritorio.'
 
   return (
-    <div className="flex flex-col gap-1.5 border-t border-[#F2F4F7] pt-3">
+    <div className="flex flex-col gap-1.5 border-t border-[#E4E8E2] pt-3">
       <div className="flex items-center gap-0.5">
-        <label htmlFor="buscador-files" className="text-[12px] font-semibold text-[#475467]">Archivos del artículo</label>
+        <label htmlFor="buscador-files" className="text-[12px] font-semibold text-[#4B5550]">Archivos del artículo</label>
         <HelpTip text={FILES_HELP} label="Ayuda: archivos" />
       </div>
       <div className="flex gap-2">
@@ -90,7 +90,7 @@ export function ItemFilesSelector({ itemId, fullCode }: { itemId: number; fullCo
           value={current?.type ?? ''}
           disabled={available.length === 0}
           onChange={e => setChosen(e.target.value as ItemDocumentType)}
-          className="h-10 min-w-0 flex-1 rounded-lg border border-[#D0D5DD] bg-white px-2.5 text-[14px] text-[#101828] disabled:bg-[#F9FAFB] disabled:text-[#98A2B3]"
+          className="h-10 min-w-0 flex-1 rounded-lg border border-[#D3D8D0] bg-white px-2.5 text-[14px] text-[#141A15] disabled:bg-[#F6F7F4] disabled:text-[#646D67]"
         >
           {available.map(info => <option key={info.type} value={info.type}>{info.ext.toUpperCase()} · {info.kind}</option>)}
         </select>
@@ -98,12 +98,12 @@ export function ItemFilesSelector({ itemId, fullCode }: { itemId: number; fullCo
           type="button"
           onClick={open}
           disabled={!current || openJob.isWaiting}
-          className="h-10 rounded-lg border border-[#D0D5DD] bg-white px-4 text-[13px] font-semibold text-[#344054] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-10 rounded-lg border border-[#D3D8D0] bg-white px-4 text-[13px] font-semibold text-[#2F3833] transition hover:bg-[#F6F7F4] disabled:cursor-not-allowed disabled:opacity-50"
         >
           Abrir
         </button>
       </div>
-      <span className="text-[12px] text-[#667085]">{hint}</span>
+      <span className="text-[12px] text-[#4B5550]">{hint}</span>
       {opened && (
         <OpenStatus
           info={opened}

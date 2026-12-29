@@ -46,7 +46,7 @@ function QuantityForm({ line, onClose, onSaved }: { line: FormulaLine; onClose: 
       className="flex flex-col gap-6"
     >
       <div className="flex flex-col gap-2">
-        <label htmlFor="quantity-dialog-quantity" className="text-[14px] font-medium text-[#344054]">
+        <label htmlFor="quantity-dialog-quantity" className="text-[14px] font-medium text-[#2F3833]">
           Cantidad{line.componentUnit ? ` (${line.componentUnit})` : ''}
         </label>
         <input
@@ -61,8 +61,8 @@ function QuantityForm({ line, onClose, onSaved }: { line: FormulaLine; onClose: 
         />
       </div>
       <div className="flex flex-col gap-2">
-        <label htmlFor="quantity-dialog-memo" className="text-[14px] font-medium text-[#344054]">
-          Memo <span className="ml-2 text-[13px] font-normal text-[#98A2B3]">opcional</span>
+        <label htmlFor="quantity-dialog-memo" className="text-[14px] font-medium text-[#2F3833]">
+          Memo <span className="ml-2 text-[13px] font-normal text-[#646D67]">opcional</span>
         </label>
         <input id="quantity-dialog-memo" value={memo} onChange={e => setMemo(e.target.value)} className={inputBase} />
       </div>

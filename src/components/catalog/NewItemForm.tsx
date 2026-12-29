@@ -81,27 +81,27 @@ function MaterialPicker({ value, onChange }: { value: string; onChange: (code: s
   return (
     <div className="relative">
       <div className={cn(inputBase, 'flex items-center gap-2')}>
-        <Search size={14} className="shrink-0 text-[#999999]" />
+        <Search size={14} className="shrink-0 text-[#4B5550]" />
         <input
           type="text" placeholder="Buscar materia prima..."
           value={term}
           onChange={e => { setTerm(e.target.value); setOpen(true) }}
           onFocus={() => setOpen(true)}
-          className="min-w-0 flex-1 bg-transparent text-[14px] text-[#1A1A1A] placeholder:italic placeholder:text-[#999999] focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent text-[14px] text-[#141A15] placeholder:italic placeholder:text-[#4B5550] focus:outline-none"
         />
         {value && (
-          <span className="shrink-0 rounded bg-[#2C3E50]/10 px-1.5 py-0.5 font-mono text-xs font-bold text-[#2C3E50]">{value}</span>
+          <span className="shrink-0 rounded-[3px] bg-[#2F3833]/10 px-1.5 py-0.5 font-mono text-xs font-bold text-[#2F3833]">{value}</span>
         )}
       </div>
       {open && results.length > 0 && (
-        <div className="absolute z-50 mt-0.5 max-h-48 w-full overflow-y-auto rounded border border-[#D0D0D0] bg-white shadow-lg">
+        <div className="absolute z-50 mt-0.5 max-h-48 w-full overflow-y-auto rounded-[3px] border border-[#D3D8D0] bg-white shadow-lg">
           {results.map(r => (
             <button key={r.id} type="button"
               onClick={() => { onChange(r.fullCode, r.fullName); setTerm(r.fullCode); setOpen(false) }}
-              className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-[#f7f8fa]"
+              className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-[#F3F4F1]"
             >
-              <span className="shrink-0 rounded bg-[#2C3E50]/10 px-1.5 py-px font-mono text-[11px] font-bold text-[#2C3E50]">{r.fullCode}</span>
-              <span className="min-w-0 truncate text-[13px] text-[#1A1A1A]">{r.fullName}</span>
+              <span className="shrink-0 rounded-[3px] bg-[#2F3833]/10 px-1.5 py-px font-mono text-[12px] font-semibold text-[#2F3833]">{r.fullCode}</span>
+              <span className="min-w-0 truncate text-[13px] text-[#141A15]">{r.fullName}</span>
             </button>
           ))}
         </div>
@@ -202,9 +202,9 @@ export function NewItemForm({ open, itemType, onSave, onClose }: {
             {requiresMaterial && (
             <FormSection title="Material" first>
               {itemType.material ? (
-                <div className="flex items-center gap-3 rounded border border-[#D0D0D0] bg-[#f7f8fa] px-3 py-2.5">
-                  <span className="rounded bg-[#2C3E50]/10 px-2 py-0.5 font-mono text-xs font-bold text-[#2C3E50]">{itemType.material}</span>
-                  <span className="text-[14px] text-[#1A1A1A]">{itemType.materialName}</span>
+                <div className="flex items-center gap-3 rounded-[3px] border border-[#D3D8D0] bg-[#F3F4F1] px-3 py-2.5">
+                  <span className="rounded-[3px] bg-[#2F3833]/10 px-2 py-0.5 font-mono text-xs font-bold text-[#2F3833]">{itemType.material}</span>
+                  <span className="text-[14px] text-[#141A15]">{itemType.materialName}</span>
                 </div>
               ) : (
                 <FormField label="Materia prima" required error={!!errors && !matCode ? t('client.materialRequired') : undefined}>
@@ -217,9 +217,9 @@ export function NewItemForm({ open, itemType, onSave, onClose }: {
             {/* Dimensiones — always shown; labels adapt to weightMethod when set */}
             <FormSection title="Dimensiones">
               {unit && (
-                <div className="mb-3 flex items-center gap-2 rounded border border-[#E8E8E8] bg-[#f7f8fa] px-3 py-2">
-                  <Weight size={13} className="text-[#888888]" />
-                  <span className="text-[13px] text-[#555555]">Método: <strong>{unit}</strong></span>
+                <div className="mb-3 flex items-center gap-2 rounded-[3px] border border-[#D3D8D0] bg-[#F3F4F1] px-3 py-2">
+                  <Weight size={13} className="text-[#4B5550]" />
+                  <span className="text-[13px] text-[#4B5550]">Método: <strong>{unit}</strong></span>
                 </div>
               )}
               <div className={cn('grid gap-4', needD3 ? 'grid-cols-3' : needD2 ? 'grid-cols-2' : 'grid-cols-1')}>
@@ -232,7 +232,7 @@ export function NewItemForm({ open, itemType, onSave, onClose }: {
                       {...register('d1')}
                       className={inputBase}
                     />
-                    {isKgPerUnit && <span className="shrink-0 text-[13px] text-[#555555]">[Kg./Item]</span>}
+                    {isKgPerUnit && <span className="shrink-0 text-[13px] text-[#4B5550]">[Kg./Item]</span>}
                   </div>
                 </FormField>
                 {needD2 && (
@@ -261,10 +261,10 @@ export function NewItemForm({ open, itemType, onSave, onClose }: {
                 </FormField>
               ) : (
                 weight !== null && weight > 0 && (
-                  <div className="mt-2 flex items-center gap-2 rounded border border-[#E8E8E8] bg-[#f7f8fa] px-3 py-2">
-                    <Weight size={13} className="text-[#888888]" />
-                    <span className="text-[13px] text-[#555555]">Peso calculado</span>
-                    <span className="ml-auto font-mono text-[14px] font-semibold text-[#1A1A1A]">{weight.toFixed(6)} kg</span>
+                  <div className="mt-2 flex items-center gap-2 rounded-[3px] border border-[#D3D8D0] bg-[#F3F4F1] px-3 py-2">
+                    <Weight size={13} className="text-[#4B5550]" />
+                    <span className="text-[13px] text-[#4B5550]">Peso calculado</span>
+                    <span className="ml-auto font-mono text-[14px] font-semibold text-[#141A15]">{weight.toFixed(6)} kg</span>
                   </div>
                 )
               )}
@@ -288,12 +288,12 @@ export function NewItemForm({ open, itemType, onSave, onClose }: {
 
             {/* Nombre preview */}
             {previewName && (
-              <div className="rounded border border-[#2C6B2F]/30 bg-[#2C6B2F]/5 px-4 py-3">
+              <div className="rounded-[3px] border border-[#2C6B2F]/30 bg-[#2C6B2F]/5 px-4 py-3">
                 <div className="mb-1.5 flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#2C6B2F]">Nombre completo generado</span>
-                  <span className="text-[11px] text-[#888888]">{previewName.length}/145</span>
+                  <span className="text-[11px] font-bold text-[#2C6B2F]">Nombre completo generado</span>
+                  <span className="text-[11px] text-[#4B5550]">{previewName.length}/145</span>
                 </div>
-                <p className="font-mono text-[13px] leading-relaxed text-[#1A1A1A]">{previewName}</p>
+                <p className="font-mono text-[13px] leading-relaxed text-[#141A15]">{previewName}</p>
               </div>
             )}
 

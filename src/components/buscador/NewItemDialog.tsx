@@ -9,12 +9,12 @@ import { ArticleFormDialog } from '@/components/catalog/ArticleFormDialog'
 import { NewItemForm } from '@/components/catalog/NewItemForm'
 import type { Family, ItemClass, Segment } from '@/types/api.types'
 
-const BTN = 'inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#D0D5DD] bg-white px-3.5 text-[13px] font-semibold text-[#344054] transition hover:bg-[#F9FAFB]'
-const BTN_PRIMARY = 'inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#2C6B2F] bg-[#2C6B2F] px-3.5 text-[13px] font-semibold text-white transition hover:bg-[#245A27] disabled:cursor-not-allowed disabled:opacity-50'
+const BTN = 'inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#D3D8D0] bg-white px-3.5 text-[13px] font-semibold text-[#2F3833] transition hover:bg-[#F6F7F4]'
+const BTN_PRIMARY = 'inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#2C6B2F] bg-[#2C6B2F] px-3.5 text-[13px] font-semibold text-white transition hover:bg-[#24582A] disabled:cursor-not-allowed disabled:opacity-50'
 
 function MissingNotice({ text }: { text: string }) {
   return (
-    <p className="rounded-lg bg-[#F9FAFB] px-3 py-2 text-[12px] text-[#475467]">
+    <p className="rounded-lg bg-[#F6F7F4] px-3 py-2 text-[12px] text-[#4B5550]">
       {text}{' '}
       <Link to="/app/catalog" className="font-semibold text-[#2C6B2F] underline">Ir a Codificación</Link>
     </p>

@@ -94,7 +94,7 @@ export function FormDialog({ open, title, subtitle, onClose, children, width = '
           // Non-modal: clicking/focusing the page behind must not close the dialog (would lose typed text).
           onInteractOutside={draggable ? e => e.preventDefault() : undefined}
           style={draggable ? { left: `calc(50% + ${offset.x}px)`, top: `calc(50% + ${offset.y}px)` } : undefined}
-          className={`fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] ${width} max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[14px] bg-white shadow-[0_20px_50px_-12px_rgba(0,0,0,0.35),0_0_0_1px_rgba(0,0,0,0.05)] focus:outline-none`}
+          className={`fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] ${width} max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[3px] border border-[#D3D8D0] bg-white shadow-xl focus:outline-none`}
         >
           {/* Header */}
           <div
@@ -105,17 +105,17 @@ export function FormDialog({ open, title, subtitle, onClose, children, width = '
             className={`flex shrink-0 items-start justify-between px-6 pt-5 pb-3 ${draggable ? 'cursor-move select-none touch-none' : ''}`}
           >
             <div>
-              <Dialog.Title className="text-[17px] font-semibold text-[#101828]">
+              <Dialog.Title className="text-[17px] font-semibold text-[#141A15]">
                 {title}
               </Dialog.Title>
               {subtitle && (
-                <p className="mt-0.5 whitespace-pre-line text-[13px] text-[#667085]">{subtitle}</p>
+                <p className="mt-0.5 whitespace-pre-line text-[13px] text-[#4B5550]">{subtitle}</p>
               )}
             </div>
             <Dialog.Close
               onClick={onClose}
               aria-label="Cerrar"
-              className="ml-4 -mr-1.5 -mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#98A2B3] transition hover:bg-[#F2F4F7] hover:text-[#344054]"
+              className="ml-4 -mr-1.5 -mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#646D67] transition hover:bg-[#EEF0EB] hover:text-[#2F3833]"
             >
               <X size={16} strokeWidth={2} />
             </Dialog.Close>
@@ -142,7 +142,7 @@ export function FormDialog({ open, title, subtitle, onClose, children, width = '
           {/* Footer slot: the `footer` prop renders here, and FormActions inside the body portal into it. */}
           <div
             ref={setFooterSlot}
-            className="flex shrink-0 items-center justify-between gap-3 border-t border-[#E4E7EC] bg-white px-6 py-3 empty:hidden"
+            className="flex shrink-0 items-center justify-between gap-3 border-t border-[#D3D8D0] bg-white px-6 py-3 empty:hidden"
           >
             {footer}
           </div>

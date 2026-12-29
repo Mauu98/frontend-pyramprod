@@ -109,7 +109,7 @@ export function MaterialReferenceGallery({
 
   return (
     <div>
-      <p className="mb-2 text-[12px] font-medium text-[#344054]">{title}</p>
+      <p className="mb-2 text-[12px] font-medium text-[#2F3833]">{title}</p>
 
       {!activeGroup && (
         <div className="mb-3 flex gap-1.5">
@@ -119,10 +119,10 @@ export function MaterialReferenceGallery({
               type="button"
               onClick={() => setInternalActive(g.value)}
               className={cn(
-                'rounded-full px-3 py-1 text-[12px] font-medium transition',
+                'rounded-[2px] px-3 py-1 text-[12px] font-medium transition',
                 active === g.value
                   ? 'bg-[#2C6B2F] text-white'
-                  : 'border border-[#E4E7EC] text-[#344054] hover:bg-[#F9FAFB]',
+                  : 'border border-[#D3D8D0] text-[#2F3833] hover:bg-[#F6F7F4]',
               )}
             >
               {g.tabLabel}
@@ -139,19 +139,19 @@ export function MaterialReferenceGallery({
               type="button"
               onClick={() => onSelect(group.value)}
               title={it.label}
-              className="flex flex-col items-center gap-2 rounded-lg border border-[#E4E7EC] bg-white p-2 text-center transition hover:border-[#2C6B2F]/40 hover:bg-[#2C6B2F]/5 active:scale-95"
+              className="flex flex-col items-center gap-2 rounded-lg border border-[#D3D8D0] bg-white p-2 text-center transition hover:border-[#2C6B2F]/40 hover:bg-[#2C6B2F]/5 active:scale-95"
             >
-              <img src={it.src} alt={it.label} className="h-[96px] w-full rounded object-cover" />
-              <span className="text-xs leading-tight text-[#344054]">{it.label}</span>
+              <img src={it.src} alt={it.label} className="h-[96px] w-full rounded-[3px] object-cover" />
+              <span className="text-xs leading-tight text-[#2F3833]">{it.label}</span>
             </button>
           ) : (
             <div
               key={it.key}
               title={it.label}
-              className="flex flex-col items-center gap-2 rounded-lg border border-[#E4E7EC] bg-white p-2 text-center"
+              className="flex flex-col items-center gap-2 rounded-lg border border-[#D3D8D0] bg-white p-2 text-center"
             >
-              <img src={it.src} alt={it.label} className="h-[96px] w-full rounded object-cover" />
-              <span className="text-xs leading-tight text-[#344054]">{it.label}</span>
+              <img src={it.src} alt={it.label} className="h-[96px] w-full rounded-[3px] object-cover" />
+              <span className="text-xs leading-tight text-[#2F3833]">{it.label}</span>
             </div>
           )
         ))}

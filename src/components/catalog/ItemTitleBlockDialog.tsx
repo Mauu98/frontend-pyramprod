@@ -43,7 +43,7 @@ export function ItemTitleBlockDialog({ open, itemId, fullCode, name, onClose }: 
 
   return (
     <FormDialog open={open} title="Rótulo" subtitle={fullCode} onClose={onClose} width="w-[760px]">
-      {isLoading && <div className="h-40 animate-pulse rounded-lg bg-[#F2F4F7]" />}
+      {isLoading && <div className="h-40 animate-pulse rounded-lg bg-[#EEF0EB]" />}
       {isError && <ErrorBanner message={translateApiError(error)} />}
       {data && isFetchedAfterMount && <TitleBlockForm key={itemId} itemId={itemId} fullCode={fullCode} name={name} persisted={data} onClose={onClose} />}
     </FormDialog>
@@ -109,7 +109,7 @@ function TitleBlockForm({ itemId, fullCode, name, persisted, onClose }: {
     setApiErr(null)
     // Same rule as the original screen: any edited field left unchecked blocks the whole save.
     const skipped = unsavedEdits(persisted, values, save)
-    setNotice(skipped.map(f => `No se tildó la casilla para grabar ${f.label.toUpperCase()}.`))
+    setNotice(skipped.map(f => `No se tildó la casilla para grabar ${f.label}.`))
     if (skipped.length > 0) {
       // A blocked change-letter field must be visible so the user can tick or revert it.
       if (skipped.some(f => f.change)) setShowChanges(true)
@@ -134,7 +134,7 @@ function TitleBlockForm({ itemId, fullCode, name, persisted, onClose }: {
     <>
     <form id={FORM_ID} onSubmit={submit} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex items-center gap-2 text-[13px] text-[#344054]">
+        <label className="flex items-center gap-2 text-[13px] text-[#2F3833]">
           <Checkbox checked={showChanges} onCheckedChange={v => setShowChanges(v === true)} />
           Mostrar letras de cambio
         </label>
@@ -149,7 +149,7 @@ function TitleBlockForm({ itemId, fullCode, name, persisted, onClose }: {
       </div>
 
       {showChanges && (
-        <div className="grid grid-cols-1 gap-x-6 gap-y-3 border-t border-[#F2F4F7] pt-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-3 border-t border-[#E4E8E2] pt-4 sm:grid-cols-2">
           {TITLE_BLOCK_FIELDS.filter(f => f.change).map(renderField)}
         </div>
       )}
@@ -220,8 +220,8 @@ function FieldRow({ field, value, saved, onValue, onSaved }: {
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="text-[12.5px] font-medium text-[#667085]">{field.label}</label>
-        <label className="flex items-center gap-1.5 text-[12px] text-[#667085]">
+        <label htmlFor={id} className="text-[12.5px] font-medium text-[#4B5550]">{field.label}</label>
+        <label className="flex items-center gap-1.5 text-[12px] text-[#4B5550]">
           <Checkbox checked={saved} onCheckedChange={v => onSaved(v === true)} aria-label={`Grabar ${field.label}`} />
           Grabar
         </label>
@@ -288,8 +288,8 @@ function JobStatus({ state, info, waitingLabel }: { state: DesktopJobState; info
   if (state.phase === 'idle') return null
   if (state.phase === 'waiting') {
     return (
-      <p role="status" className="flex items-center gap-2 text-[13px] text-[#344054]">
-        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#D0D5DD] border-t-[#2C6B2F]" />
+      <p role="status" className="flex items-center gap-2 text-[13px] text-[#2F3833]">
+        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#D3D8D0] border-t-[#2C6B2F]" />
         {!state.claimed
           ? 'Abriendo el programa de rótulos…'
           : waitingLabel ? 'Escribiendo el rótulo en AutoCAD…' : 'Comprobando AutoCAD…'}
@@ -339,9 +339,9 @@ function DesktopHelperBlock({ info, writeState, testState, busy, onTest }: {
 }) {
   const testing = testState.phase === 'waiting'
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-4 py-3.5">
+    <section className="flex flex-col gap-3 rounded-lg border border-[#D3D8D0] bg-[#F6F7F4] px-4 py-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[12.5px] font-semibold text-[#344054]">Programa de rótulos</p>
+        <p className="text-[12.5px] font-semibold text-[#2F3833]">Programa de rótulos</p>
         <div className="flex items-center gap-4">
           <DownloadLink info={info} />
           <button type="button" className={LINK_BUTTON} disabled={busy} onClick={onTest}>
@@ -350,7 +350,7 @@ function DesktopHelperBlock({ info, writeState, testState, busy, onTest }: {
         </div>
       </div>
       {info && info.supportedVersions.length > 0 && (
-        <p className="text-[12.5px] text-[#667085]">Versiones compatibles: {info.supportedVersions.join(', ')}.</p>
+        <p className="text-[12.5px] text-[#4B5550]">Versiones compatibles: {info.supportedVersions.join(', ')}.</p>
       )}
       <JobStatus state={writeState} info={info} waitingLabel />
       <JobStatus state={testState} info={info} waitingLabel={false} />

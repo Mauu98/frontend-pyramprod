@@ -12,6 +12,7 @@ import { apiClient } from '@/lib/api-client'
 import { purchasingService } from '@/services/purchasing.service'
 import { salesService } from '@/services/sales.service'
 import { cn } from '@/lib/utils'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { FormField, ErrorBanner } from '@/components/ui/form-field'
 import { inputBase, inputError, textareaBase } from '@/components/ui/form-field'
 import type {
@@ -195,21 +196,21 @@ function ReportDialog({ levels, open, onClose }: { levels: StockLevel[]; open: b
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="relative w-[480px] rounded-2xl border border-gray-200 bg-white shadow-xl">
+      <div className="relative w-[480px] rounded-2xl border border-[#D3D8D0] bg-white shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#E4E8E2] px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50">
               <FileSpreadsheet size={16} className="text-emerald-600" />
             </div>
             <div>
-              <p className="text-[14px] font-semibold text-[#111827]">Reporte de Stock</p>
-              <p className="text-[12px] text-slate-400">Seleccionar variables a incluir</p>
+              <p className="text-[14px] font-semibold text-[#141A15]">Reporte de Stock</p>
+              <p className="text-[12px] text-[#646D67]">Seleccionar variables a incluir</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-400 transition hover:bg-gray-100 hover:text-slate-600"
+            className="rounded-xl p-1.5 text-[#646D67] transition hover:bg-[#EEF0EB] hover:text-[#4B5550]"
           >
             <X size={16} />
           </button>
@@ -218,13 +219,13 @@ function ReportDialog({ levels, open, onClose }: { levels: StockLevel[]; open: b
         {/* Variable list */}
         <div className="px-6 pt-5 pb-2">
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Variables</p>
-            <label className="flex cursor-pointer items-center gap-2 text-[13px] text-slate-500">
+            <p className="text-[12px] font-semibold text-[#2F3833]">Variables</p>
+            <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#4B5550]">
               <input
                 type="checkbox"
                 checked={allSelected}
                 onChange={toggleAll}
-                className="h-4 w-4 rounded accent-[#2C6B2F]"
+                className="h-4 w-4 rounded-[3px] accent-[#2C6B2F]"
               />
               Seleccionar todas
             </label>
@@ -237,18 +238,18 @@ function ReportDialog({ levels, open, onClose }: { levels: StockLevel[]; open: b
                   'flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-2.5 transition',
                   selected.has(v.key)
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                    : 'border-gray-100 bg-gray-50 text-slate-500 hover:border-gray-200',
+                    : 'border-[#E4E8E2] bg-[#F6F7F4] text-[#4B5550] hover:border-[#D3D8D0]',
                 )}
               >
                 <input
                   type="checkbox"
                   checked={selected.has(v.key)}
                   onChange={() => toggle(v.key)}
-                  className="h-4 w-4 rounded accent-[#2C6B2F]"
+                  className="h-4 w-4 rounded-[3px] accent-[#2C6B2F]"
                 />
                 <span className="text-[13px] font-medium">{v.label}</span>
                 {v.boolean && (
-                  <span className="ml-auto text-[11px] text-slate-400">booleano</span>
+                  <span className="ml-auto text-[11px] text-[#646D67]">booleano</span>
                 )}
               </label>
             ))}
@@ -257,20 +258,20 @@ function ReportDialog({ levels, open, onClose }: { levels: StockLevel[]; open: b
 
         {/* Options */}
         <div className="px-6 py-3">
-          <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-gray-100 px-4 py-2.5 text-[13px] text-slate-600 hover:border-gray-200">
+          <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#E4E8E2] px-4 py-2.5 text-[13px] text-[#4B5550] hover:border-[#D3D8D0]">
             <input
               type="checkbox"
               checked={onlyPositive}
               onChange={e => setOnlyPositive(e.target.checked)}
-              className="h-4 w-4 rounded accent-[#2C6B2F]"
+              className="h-4 w-4 rounded-[3px] accent-[#2C6B2F]"
             />
             Sólo valores stock superiores a cero
           </label>
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-gray-100 px-6 py-4">
-          <p className="text-[12px] text-slate-400">
+        <div className="flex items-center justify-between border-t border-[#E4E8E2] px-6 py-4">
+          <p className="text-[12px] text-[#646D67]">
             {selected.size === 0
               ? 'Seleccioná al menos una variable'
               : `${selected.size} variable${selected.size > 1 ? 's' : ''} seleccionada${selected.size > 1 ? 's' : ''}`
@@ -280,7 +281,7 @@ function ReportDialog({ levels, open, onClose }: { levels: StockLevel[]; open: b
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-gray-200 px-4 py-2 text-[13px] font-medium text-slate-500 transition hover:border-gray-300 hover:text-slate-700"
+              className="rounded-xl border border-[#D3D8D0] px-4 py-2 text-[13px] font-medium text-[#4B5550] transition hover:border-[#D3D8D0] hover:text-[#2F3833]"
             >
               Cancelar
             </button>
@@ -292,7 +293,7 @@ function ReportDialog({ levels, open, onClose }: { levels: StockLevel[]; open: b
                 'flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition',
                 selected.size > 0
                   ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                  : 'cursor-not-allowed bg-gray-100 text-slate-400',
+                  : 'cursor-not-allowed bg-[#EEF0EB] text-[#646D67]',
               )}
             >
               <FileSpreadsheet size={14} />
@@ -328,8 +329,8 @@ function LevelTile({
     : value.toFixed(2)
 
   return (
-    <div className="flex flex-col gap-1 rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
-      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</p>
+    <div className="flex flex-col gap-1 rounded-xl border border-[#E4E8E2] bg-white p-4 shadow-sm">
+      <p className="text-[12px] font-semibold text-[#2F3833]">{label}</p>
       <div className="flex items-center gap-1.5 mt-1">
         {warning && <AlertTriangle size={13} className="shrink-0 text-amber-500" />}
         <p className={cn('text-[22px] font-bold leading-none tracking-tight', color)}>{display}</p>
@@ -353,7 +354,7 @@ function NivelesTab({ level }: { level: StockLevel }) {
       )}
 
       <div>
-        <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Balance</p>
+        <p className="mb-3 text-[12px] font-semibold text-[#2F3833]">Balance</p>
         <div className="grid grid-cols-2 gap-3">
           <LevelTile
             label="Disponible"
@@ -366,56 +367,56 @@ function NivelesTab({ level }: { level: StockLevel }) {
           <LevelTile
             label="Faltante Ventas"
             value={level.shortageSales}
-            color={level.shortageSales > 0 ? 'text-amber-500' : 'text-slate-400'}
+            color={level.shortageSales > 0 ? 'text-amber-500' : 'text-[#646D67]'}
           />
           <LevelTile label="Reservado Stock" value={level.reservedStock} color="text-indigo-500" />
           <LevelTile
             label="Faltante Stock"
             value={level.shortageStock}
-            color={level.shortageStock > 0 ? 'text-amber-500' : 'text-slate-400'}
+            color={level.shortageStock > 0 ? 'text-amber-500' : 'text-[#646D67]'}
           />
           <LevelTile
             label="Faltante ventas a gestionar"
             value={level.pendingShortageSales}
-            color={level.pendingShortageSales > 0 ? 'text-amber-500' : 'text-slate-400'}
+            color={level.pendingShortageSales > 0 ? 'text-amber-500' : 'text-[#646D67]'}
           />
           <LevelTile
             label="Faltante stock a gestionar"
             value={level.pendingShortageStock}
-            color={level.pendingShortageStock > 0 ? 'text-amber-500' : 'text-slate-400'}
+            color={level.pendingShortageStock > 0 ? 'text-amber-500' : 'text-[#646D67]'}
           />
         </div>
       </div>
 
       <div>
-        <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Límites</p>
+        <p className="mb-3 text-[12px] font-semibold text-[#2F3833]">Límites</p>
         <div className="grid grid-cols-2 gap-3">
-          <LevelTile label="Mínimo" value={level.min} color="text-slate-500" />
-          <LevelTile label="Máximo" value={level.max} color="text-slate-500" />
+          <LevelTile label="Mínimo" value={level.min} color="text-[#4B5550]" />
+          <LevelTile label="Máximo" value={level.max} color="text-[#4B5550]" />
         </div>
       </div>
 
       <div>
-        <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Gestión de faltantes</p>
+        <p className="mb-3 text-[12px] font-semibold text-[#2F3833]">Gestión de faltantes</p>
         <div className="grid grid-cols-2 gap-3">
-          <div className="flex items-center justify-between rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
-            <p className="text-[13px] text-slate-500">Falt. Ventas</p>
+          <div className="flex items-center justify-between rounded-xl border border-[#E4E8E2] bg-white p-4 shadow-sm">
+            <p className="text-[13px] text-[#4B5550]">Falt. Ventas</p>
             <span className={cn(
-              'rounded-full px-2.5 py-1 text-[11px] font-bold',
+              'rounded-[2px] px-2.5 py-1 text-[11px] font-bold',
               level.manageShortageSales
                 ? 'bg-emerald-100 text-emerald-700'
-                : 'bg-slate-100 text-slate-400',
+                : 'bg-[#EEF0EB] text-[#646D67]',
             )}>
               {level.manageShortageSales ? 'Activo' : 'Inactivo'}
             </span>
           </div>
-          <div className="flex items-center justify-between rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
-            <p className="text-[13px] text-slate-500">Falt. Stock</p>
+          <div className="flex items-center justify-between rounded-xl border border-[#E4E8E2] bg-white p-4 shadow-sm">
+            <p className="text-[13px] text-[#4B5550]">Falt. Stock</p>
             <span className={cn(
-              'rounded-full px-2.5 py-1 text-[11px] font-bold',
+              'rounded-[2px] px-2.5 py-1 text-[11px] font-bold',
               level.manageShortageStock
                 ? 'bg-emerald-100 text-emerald-700'
-                : 'bg-slate-100 text-slate-400',
+                : 'bg-[#EEF0EB] text-[#646D67]',
             )}>
               {level.manageShortageStock ? 'Activo' : 'Inactivo'}
             </span>
@@ -483,29 +484,29 @@ function ActorField({ value, onChange }: { value: string; onChange: (v: string) 
         placeholder="Buscar proveedor/cliente, o escribir libremente..."
       />
       {showDrop && (
-        <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-xl">
-          <div className="flex items-center gap-3 border-b border-gray-100 px-3 py-2">
-            <label className="flex items-center gap-1.5 text-[12px] text-slate-500">
+        <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-xl border border-[#D3D8D0] bg-white shadow-xl">
+          <div className="flex items-center gap-3 border-b border-[#E4E8E2] px-3 py-2">
+            <label className="flex items-center gap-1.5 text-[12px] text-[#4B5550]">
               <input
                 type="checkbox"
                 checked={showProv}
                 onChange={e => setShowProv(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-[#2C6B2F]"
+                className="h-3.5 w-3.5 rounded-[3px] accent-[#2C6B2F]"
               />
               Proveedores
             </label>
-            <label className="flex items-center gap-1.5 text-[12px] text-slate-500">
+            <label className="flex items-center gap-1.5 text-[12px] text-[#4B5550]">
               <input
                 type="checkbox"
                 checked={showCli}
                 onChange={e => setShowCli(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-[#2C6B2F]"
+                className="h-3.5 w-3.5 rounded-[3px] accent-[#2C6B2F]"
               />
               Clientes
             </label>
           </div>
           {results.length === 0 ? (
-            <p className="px-3 py-3 text-[12px] text-slate-300">
+            <p className="px-3 py-3 text-[12px] text-[#B5BCB3]">
               Sin resultados — podés escribir libremente (ej. personal interno)
             </p>
           ) : (
@@ -515,15 +516,15 @@ function ActorField({ value, onChange }: { value: string; onChange: (v: string) 
                 type="button"
                 onMouseDown={e => e.preventDefault()}
                 onClick={() => { onChange(r.label); setShowDrop(false) }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-[#F9FAFB]"
+                className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-[#F6F7F4]"
               >
                 <span className={cn(
-                  'shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold',
+                  'shrink-0 rounded-[2px] px-1.5 py-0.5 text-[10px] font-bold',
                   r.category === 'Proveedor' ? 'bg-indigo-100 text-indigo-600' : 'bg-emerald-100 text-emerald-600',
                 )}>
                   {r.category}
                 </span>
-                <span className="truncate text-[13px] text-[#101828]">
+                <span className="truncate text-[13px] text-[#141A15]">
                   {r.label.replace(/^(Proveedor|Cliente): /, '')}
                 </span>
               </button>
@@ -640,7 +641,7 @@ function MovimientoForm({ itemId, onSuccess }: { itemId: number; onSuccess: () =
             'flex flex-1 items-center justify-center gap-2 rounded-xl border py-3 text-[14px] font-semibold transition',
             isEntry
               ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-              : 'border-gray-200 bg-white text-slate-400 hover:border-gray-300 hover:text-slate-500',
+              : 'border-[#D3D8D0] bg-white text-[#646D67] hover:border-[#D3D8D0] hover:text-[#4B5550]',
           )}
         >
           <ArrowDownCircle size={16} />
@@ -653,7 +654,7 @@ function MovimientoForm({ itemId, onSuccess }: { itemId: number; onSuccess: () =
             'flex flex-1 items-center justify-center gap-2 rounded-xl border py-3 text-[14px] font-semibold transition',
             !isEntry
               ? 'border-red-400 bg-red-50 text-red-600'
-              : 'border-gray-200 bg-white text-slate-400 hover:border-gray-300 hover:text-slate-500',
+              : 'border-[#D3D8D0] bg-white text-[#646D67] hover:border-[#D3D8D0] hover:text-[#4B5550]',
           )}
         >
           <ArrowUpCircle size={16} />
@@ -740,15 +741,15 @@ function MovimientoForm({ itemId, onSuccess }: { itemId: number; onSuccess: () =
       </FormField>
 
       {/* Apply rules */}
-      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-[#f7f8fa] px-4 py-3.5 transition hover:bg-white">
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#D3D8D0] bg-[#F3F4F1] px-4 py-3.5 transition hover:bg-white">
         <input
           type="checkbox"
           {...register('applyRules')}
-          className="mt-0.5 h-4 w-4 rounded border-gray-300 accent-[#2C6B2F]"
+          className="mt-0.5 h-4 w-4 rounded-[3px] border-[#D3D8D0] accent-[#2C6B2F]"
         />
         <div>
-          <p className="text-[14px] font-medium text-[#374151]">Aplicar reglas automáticas</p>
-          <p className="mt-0.5 text-[12px] text-slate-400">
+          <p className="text-[14px] font-medium text-[#2F3833]">Aplicar reglas automáticas</p>
+          <p className="mt-0.5 text-[12px] text-[#646D67]">
             Si está activo, el sistema propagará el movimiento según las reglas de faltantes configuradas para este ítem.
           </p>
         </div>
@@ -777,7 +778,7 @@ function MovimientoForm({ itemId, onSuccess }: { itemId: number; onSuccess: () =
       <button
         type="submit"
         disabled={mutation.isPending}
-        className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#2C6B2F] text-[14px] font-semibold text-white shadow-sm transition hover:bg-[#245A27] active:bg-[#1E4B21] disabled:opacity-50"
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#2C6B2F] text-[14px] font-semibold text-white shadow-sm transition hover:bg-[#24582A] active:bg-[#24582A] disabled:opacity-50"
       >
         {mutation.isPending ? (
           <><div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" /> Registrando...</>
@@ -821,7 +822,7 @@ function MovimientosHistory({ itemId }: { itemId: number }) {
 
   if (movements.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 py-10 text-slate-300">
+      <div className="flex flex-col items-center gap-2 py-10 text-[#B5BCB3]">
         <TrendingDown size={28} strokeWidth={1.2} />
         <p className="text-[13px]">Sin movimientos registrados</p>
       </div>
@@ -830,45 +831,45 @@ function MovimientosHistory({ itemId }: { itemId: number }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="overflow-hidden rounded-xl border border-gray-100">
+      <div className="overflow-hidden rounded-xl border border-[#E4E8E2]">
         <table className="w-full text-[13px]">
           <thead>
-            <tr className="border-b border-gray-100 bg-[#f7f8fa]">
-              <th className="px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400">Fecha</th>
-              <th className="px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400">Dir.</th>
-              <th className="px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400">Variable</th>
-              <th className="px-3 py-2.5 text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">Cant.</th>
-              <th className="px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400">Tipo</th>
-              <th className="px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400">Actor</th>
-              <th className="px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400">Documento</th>
+            <tr className="border-b border-[#E4E8E2] bg-[#F3F4F1]">
+              <th className="px-4 py-2.5 text-left text-[12px] font-semibold text-[#2F3833]">Fecha</th>
+              <th className="px-3 py-2.5 text-left text-[12px] font-semibold text-[#2F3833]">Dir.</th>
+              <th className="px-3 py-2.5 text-left text-[12px] font-semibold text-[#2F3833]">Variable</th>
+              <th className="px-3 py-2.5 text-right text-[12px] font-semibold text-[#2F3833]">Cant.</th>
+              <th className="px-3 py-2.5 text-left text-[12px] font-semibold text-[#2F3833]">Tipo</th>
+              <th className="px-3 py-2.5 text-left text-[12px] font-semibold text-[#2F3833]">Actor</th>
+              <th className="px-4 py-2.5 text-left text-[12px] font-semibold text-[#2F3833]">Documento</th>
             </tr>
           </thead>
           <tbody>
             {movements.map(mv => (
-              <tr key={mv.id} className="border-b border-gray-50 hover:bg-[#fafafa]">
-                <td className="px-4 py-3 font-mono text-[12px] text-slate-500">{mv.movementDate}</td>
+              <tr key={mv.id} className="border-b border-[#E4E8E2] hover:bg-[#F6F7F4]">
+                <td className="px-4 py-3 font-mono text-[12px] text-[#4B5550]">{mv.movementDate}</td>
                 <td className="px-3 py-3">
                   {mv.entry ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                    <span className="inline-flex items-center gap-1 rounded-[2px] bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
                       <ArrowDownCircle size={10} /> E
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-600">
+                    <span className="inline-flex items-center gap-1 rounded-[2px] bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-600">
                       <ArrowUpCircle size={10} /> S
                     </span>
                   )}
                 </td>
-                <td className="px-3 py-3 text-slate-600">
+                <td className="px-3 py-3 text-[#4B5550]">
                   {mv.stockVariableLabel || VARIABLE_LABELS[mv.stockVariable] || mv.stockVariable}
                 </td>
-                <td className="px-3 py-3 text-right font-mono font-semibold text-[#374151]">
+                <td className="px-3 py-3 text-right font-mono font-semibold text-[#2F3833]">
                   {mv.amount.toFixed(2)}
                 </td>
-                <td className="px-3 py-3 text-slate-500">
+                <td className="px-3 py-3 text-[#4B5550]">
                   {MOVEMENT_TYPE_LABELS[mv.movementType] || mv.movementType}
                 </td>
-                <td className="px-3 py-3 text-slate-500">{mv.actorName ?? '—'}</td>
-                <td className="px-4 py-3 font-mono text-[12px] text-slate-400">{mv.relatedDocument ?? '—'}</td>
+                <td className="px-3 py-3 text-[#4B5550]">{mv.actorName ?? '—'}</td>
+                <td className="px-4 py-3 font-mono text-[12px] text-[#646D67]">{mv.relatedDocument ?? '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -878,21 +879,21 @@ function MovimientosHistory({ itemId }: { itemId: number }) {
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-[12px] text-slate-400">
+          <p className="text-[12px] text-[#646D67]">
             Página {page + 1} de {totalPages} — {data?.totalElements} movimientos
           </p>
           <div className="flex gap-1">
             <button
               onClick={() => setPage(p => Math.max(0, p - 1))}
               disabled={page === 0}
-              className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 text-slate-400 transition hover:border-gray-300 hover:text-slate-600 disabled:opacity-30"
+              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D3D8D0] text-[#646D67] transition hover:border-[#D3D8D0] hover:text-[#4B5550] disabled:opacity-30"
             >
               <ChevronLeft size={13} />
             </button>
             <button
               onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
               disabled={page >= totalPages - 1}
-              className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 text-slate-400 transition hover:border-gray-300 hover:text-slate-600 disabled:opacity-30"
+              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D3D8D0] text-[#646D67] transition hover:border-[#D3D8D0] hover:text-[#4B5550] disabled:opacity-30"
             >
               <ChevronRight size={13} />
             </button>
@@ -919,15 +920,15 @@ function MovimientosTab({ itemId }: { itemId: number }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="overflow-hidden rounded-xl border border-gray-100 bg-[#f7f8fa] p-5">
-        <p className="mb-4 text-[13px] font-semibold uppercase tracking-wide text-slate-400">
+      <div className="overflow-hidden rounded-xl border border-[#E4E8E2] bg-[#F3F4F1] p-5">
+        <p className="mb-4 text-[13px] font-semibold text-[#646D67]">
           Registrar movimiento
         </p>
         <MovimientoForm itemId={itemId} onSuccess={handleSuccess} />
       </div>
 
       <div>
-        <p className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-slate-400">
+        <p className="mb-3 text-[13px] font-semibold text-[#646D67]">
           Historial
         </p>
         <MovimientosHistory itemId={itemId} />
@@ -1019,7 +1020,7 @@ function BatchStageRow({ staged, onAdd }: { staged: StagedLine[]; onAdd: (line: 
         <div className="relative flex-1">
           <FormField label="Ítem">
             <div className="relative">
-              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#646D67]" />
               <input
                 value={selectedItem ? `${selectedItem.fullCode} — ${selectedItem.fullName}` : searchText}
                 onChange={e => handleSearch(e.target.value)}
@@ -1033,16 +1034,16 @@ function BatchStageRow({ staged, onAdd }: { staged: StagedLine[]; onAdd: (line: 
             </div>
           </FormField>
           {showDrop && results.length > 0 && (
-            <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-xl">
+            <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-xl border border-[#D3D8D0] bg-white shadow-xl">
               {results.slice(0, 8).map(r => (
                 <button
                   key={r.id}
                   type="button"
                   onClick={() => { setSelectedItem(r); setShowDrop(false) }}
-                  className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-[#F9FAFB]"
+                  className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-[#F6F7F4]"
                 >
-                  <span className="shrink-0 font-mono text-[12px] text-slate-500">{r.fullCode}</span>
-                  <span className="text-[13px] text-[#101828]">{r.fullName}</span>
+                  <span className="shrink-0 font-mono text-[12px] text-[#4B5550]">{r.fullCode}</span>
+                  <span className="text-[13px] text-[#141A15]">{r.fullName}</span>
                 </button>
               ))}
             </div>
@@ -1077,7 +1078,7 @@ function BatchStageRow({ staged, onAdd }: { staged: StagedLine[]; onAdd: (line: 
         <button
           type="button"
           onClick={handleAdd}
-          className="flex h-12 shrink-0 items-center gap-1.5 rounded-xl bg-[#2C6B2F] px-4 text-[13px] font-semibold text-white transition hover:bg-[#245A27]"
+          className="flex h-12 shrink-0 items-center gap-1.5 rounded-xl bg-[#2C6B2F] px-4 text-[13px] font-semibold text-white transition hover:bg-[#24582A]"
         >
           <Plus size={14} />
           Agregar
@@ -1095,7 +1096,7 @@ function StagedTable({ lines, onRemove, onClear }: {
 }) {
   if (lines.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-gray-200 py-8 text-slate-300">
+      <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-[#D3D8D0] py-8 text-[#B5BCB3]">
         <Package size={22} strokeWidth={1.2} />
         <p className="text-[13px]">Sin ítems agregados</p>
       </div>
@@ -1105,7 +1106,7 @@ function StagedTable({ lines, onRemove, onClear }: {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <p className="text-[12px] font-semibold text-[#2F3833]">
           {lines.length} ítem{lines.length > 1 ? 's' : ''} en el lote
         </p>
         <button
@@ -1117,29 +1118,29 @@ function StagedTable({ lines, onRemove, onClear }: {
           Vaciar
         </button>
       </div>
-      <div className="overflow-hidden rounded-xl border border-gray-100">
+      <div className="overflow-hidden rounded-xl border border-[#E4E8E2]">
         <table className="w-full text-[13px]">
           <thead>
-            <tr className="border-b border-gray-100 bg-[#f7f8fa]">
-              <th className="px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400">Código</th>
-              <th className="px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400">Ítem</th>
-              <th className="px-3 py-2.5 text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">Cantidad</th>
-              <th className="px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400">Unidad</th>
+            <tr className="border-b border-[#E4E8E2] bg-[#F3F4F1]">
+              <th className="px-4 py-2.5 text-left text-[12px] font-semibold text-[#2F3833]">Código</th>
+              <th className="px-3 py-2.5 text-left text-[12px] font-semibold text-[#2F3833]">Ítem</th>
+              <th className="px-3 py-2.5 text-right text-[12px] font-semibold text-[#2F3833]">Cantidad</th>
+              <th className="px-3 py-2.5 text-left text-[12px] font-semibold text-[#2F3833]">Unidad</th>
               <th className="w-10 px-3 py-2.5" />
             </tr>
           </thead>
           <tbody>
             {lines.map(l => (
-              <tr key={l.tempId} className="border-b border-gray-50 hover:bg-[#fafafa]">
-                <td className="px-4 py-2.5 font-mono text-[12px] text-slate-500">{l.itemCode}</td>
-                <td className="px-3 py-2.5 text-[#374151]">{l.itemName}</td>
-                <td className="px-3 py-2.5 text-right font-mono font-semibold text-[#374151]">{l.amount}</td>
-                <td className="px-3 py-2.5 text-slate-500">{l.unitOfMeasure || '—'}</td>
+              <tr key={l.tempId} className="border-b border-[#E4E8E2] hover:bg-[#F6F7F4]">
+                <td className="px-4 py-2.5 font-mono text-[12px] text-[#4B5550]">{l.itemCode}</td>
+                <td className="px-3 py-2.5 text-[#2F3833]">{l.itemName}</td>
+                <td className="px-3 py-2.5 text-right font-mono font-semibold text-[#2F3833]">{l.amount}</td>
+                <td className="px-3 py-2.5 text-[#4B5550]">{l.unitOfMeasure || '—'}</td>
                 <td className="px-3 py-2.5 text-center">
                   <button
                     type="button"
                     onClick={() => onRemove(l.tempId)}
-                    className="rounded-lg p-1 text-slate-400 transition hover:bg-red-50 hover:text-red-500"
+                    className="rounded-lg p-1 text-[#646D67] transition hover:bg-red-50 hover:text-red-500"
                   >
                     <X size={13} />
                   </button>
@@ -1201,21 +1202,21 @@ function ReceiptDialog({ movements, onClose }: { movements: StockMovementRespons
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="relative flex max-h-[90vh] w-[420px] flex-col rounded-2xl border border-gray-200 bg-white shadow-xl">
+      <div className="relative flex max-h-[90vh] w-[420px] flex-col rounded-2xl border border-[#D3D8D0] bg-white shadow-xl">
         {/* Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-6 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-[#E4E8E2] px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2C6B2F]/10">
               <QrCode size={16} className="text-[#2C6B2F]" />
             </div>
             <div>
-              <p className="text-[14px] font-semibold text-[#111827]">Movimiento registrado</p>
-              <p className="text-[12px] text-slate-400">Comprobante QR del lote posteado</p>
+              <p className="text-[14px] font-semibold text-[#141A15]">Movimiento registrado</p>
+              <p className="text-[12px] text-[#646D67]">Comprobante QR del lote posteado</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-400 transition hover:bg-gray-100 hover:text-slate-600"
+            className="rounded-xl p-1.5 text-[#646D67] transition hover:bg-[#EEF0EB] hover:text-[#4B5550]"
           >
             <X size={16} />
           </button>
@@ -1225,17 +1226,17 @@ function ReceiptDialog({ movements, onClose }: { movements: StockMovementRespons
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
           <div className="flex flex-col items-center gap-4">
             {qrDataUrl ? (
-              <img src={qrDataUrl} alt="QR del comprobante" className="h-56 w-56 rounded-xl border border-gray-100" />
+              <img src={qrDataUrl} alt="QR del comprobante" className="h-56 w-56 rounded-xl border border-[#E4E8E2]" />
             ) : (
-              <div className="flex h-56 w-56 items-center justify-center rounded-xl border border-dashed border-gray-200">
+              <div className="flex h-56 w-56 items-center justify-center rounded-xl border border-dashed border-[#D3D8D0]">
                 <Spinner />
               </div>
             )}
-            <div className="w-full rounded-xl border border-gray-100 bg-[#f7f8fa] p-3">
-              <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="w-full rounded-xl border border-[#E4E8E2] bg-[#F3F4F1] p-3">
+              <p className="mb-1.5 text-[12px] font-semibold text-[#2F3833]">
                 {movements.length} línea{movements.length > 1 ? 's' : ''} posteada{movements.length > 1 ? 's' : ''}
               </p>
-              <pre className="max-h-32 overflow-y-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-slate-500">
+              <pre className="max-h-32 overflow-y-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-[#4B5550]">
                 {receiptText}
               </pre>
             </div>
@@ -1243,12 +1244,12 @@ function ReceiptDialog({ movements, onClose }: { movements: StockMovementRespons
         </div>
 
         {/* Footer */}
-        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-gray-100 px-6 py-4">
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[#E4E8E2] px-6 py-4">
           <button
             type="button"
             onClick={handleDownload}
             disabled={!qrDataUrl}
-            className="flex items-center gap-2 rounded-xl border border-gray-200 px-4 py-2 text-[13px] font-medium text-slate-500 transition hover:border-gray-300 hover:text-slate-700 disabled:opacity-40"
+            className="flex items-center gap-2 rounded-xl border border-[#D3D8D0] px-4 py-2 text-[13px] font-medium text-[#4B5550] transition hover:border-[#D3D8D0] hover:text-[#2F3833] disabled:opacity-40"
           >
             <Download size={14} />
             Descargar QR
@@ -1256,7 +1257,7 @@ function ReceiptDialog({ movements, onClose }: { movements: StockMovementRespons
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-[#2C6B2F] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#245A27]"
+            className="rounded-xl bg-[#2C6B2F] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#24582A]"
           >
             Cerrar
           </button>
@@ -1390,21 +1391,21 @@ function BatchDialog({ open, onClose, onSuccess }: {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="relative flex max-h-[90vh] w-[720px] flex-col rounded-2xl border border-gray-200 bg-white shadow-xl">
+      <div className="relative flex max-h-[90vh] w-[720px] flex-col rounded-2xl border border-[#D3D8D0] bg-white shadow-xl">
         {/* Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-6 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-[#E4E8E2] px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2C6B2F]/10">
               <Layers size={16} className="text-[#2C6B2F]" />
             </div>
             <div>
-              <p className="text-[14px] font-semibold text-[#111827]">Carga por lote</p>
-              <p className="text-[12px] text-slate-400">Registrar varios ítems como un único movimiento</p>
+              <p className="text-[14px] font-semibold text-[#141A15]">Carga por lote</p>
+              <p className="text-[12px] text-[#646D67]">Registrar varios ítems como un único movimiento</p>
             </div>
           </div>
           <button
             onClick={handleClose}
-            className="rounded-xl p-1.5 text-slate-400 transition hover:bg-gray-100 hover:text-slate-600"
+            className="rounded-xl p-1.5 text-[#646D67] transition hover:bg-[#EEF0EB] hover:text-[#4B5550]"
           >
             <X size={16} />
           </button>
@@ -1423,7 +1424,7 @@ function BatchDialog({ open, onClose, onSuccess }: {
                     'flex flex-1 items-center justify-center gap-2 rounded-xl border py-3 text-[14px] font-semibold transition',
                     isEntry
                       ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                      : 'border-gray-200 bg-white text-slate-400 hover:border-gray-300 hover:text-slate-500',
+                      : 'border-[#D3D8D0] bg-white text-[#646D67] hover:border-[#D3D8D0] hover:text-[#4B5550]',
                   )}
                 >
                   <ArrowDownCircle size={16} />
@@ -1436,7 +1437,7 @@ function BatchDialog({ open, onClose, onSuccess }: {
                     'flex flex-1 items-center justify-center gap-2 rounded-xl border py-3 text-[14px] font-semibold transition',
                     !isEntry
                       ? 'border-red-400 bg-red-50 text-red-600'
-                      : 'border-gray-200 bg-white text-slate-400 hover:border-gray-300 hover:text-slate-500',
+                      : 'border-[#D3D8D0] bg-white text-[#646D67] hover:border-[#D3D8D0] hover:text-[#4B5550]',
                   )}
                 >
                   <ArrowUpCircle size={16} />
@@ -1510,15 +1511,15 @@ function BatchDialog({ open, onClose, onSuccess }: {
               </FormField>
 
               {/* Apply rules */}
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-[#f7f8fa] px-4 py-3.5 transition hover:bg-white">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#D3D8D0] bg-[#F3F4F1] px-4 py-3.5 transition hover:bg-white">
                 <input
                   type="checkbox"
                   {...register('applyRules')}
-                  className="mt-0.5 h-4 w-4 rounded border-gray-300 accent-[#2C6B2F]"
+                  className="mt-0.5 h-4 w-4 rounded-[3px] border-[#D3D8D0] accent-[#2C6B2F]"
                 />
                 <div>
-                  <p className="text-[14px] font-medium text-[#374151]">Aplicar reglas automáticas</p>
-                  <p className="mt-0.5 text-[12px] text-slate-400">
+                  <p className="text-[14px] font-medium text-[#2F3833]">Aplicar reglas automáticas</p>
+                  <p className="mt-0.5 text-[12px] text-[#646D67]">
                     Si está activo, el sistema propagará cada movimiento según las reglas de faltantes configuradas para cada ítem.
                   </p>
                 </div>
@@ -1543,8 +1544,8 @@ function BatchDialog({ open, onClose, onSuccess }: {
               )}
 
               {/* Staging table */}
-              <div className="border-t border-gray-100 pt-5">
-                <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="border-t border-[#E4E8E2] pt-5">
+                <p className="mb-3 text-[12px] font-semibold text-[#2F3833]">
                   Ítems del lote
                 </p>
                 <BatchStageRow staged={stagedLines} onAdd={handleAddLine} />
@@ -1559,8 +1560,8 @@ function BatchDialog({ open, onClose, onSuccess }: {
           </div>
 
           {/* Footer */}
-          <div className="flex shrink-0 items-center justify-between border-t border-gray-100 px-6 py-4">
-            <p className="text-[12px] text-slate-400">
+          <div className="flex shrink-0 items-center justify-between border-t border-[#E4E8E2] px-6 py-4">
+            <p className="text-[12px] text-[#646D67]">
               {stagedLines.length === 0
                 ? 'Agregá al menos un ítem'
                 : `${stagedLines.length} ítem${stagedLines.length > 1 ? 's' : ''} listo${stagedLines.length > 1 ? 's' : ''} para postear`
@@ -1570,7 +1571,7 @@ function BatchDialog({ open, onClose, onSuccess }: {
               <button
                 type="button"
                 onClick={handleClose}
-                className="rounded-xl border border-gray-200 px-4 py-2 text-[13px] font-medium text-slate-500 transition hover:border-gray-300 hover:text-slate-700"
+                className="rounded-xl border border-[#D3D8D0] px-4 py-2 text-[13px] font-medium text-[#4B5550] transition hover:border-[#D3D8D0] hover:text-[#2F3833]"
               >
                 Cancelar
               </button>
@@ -1580,8 +1581,8 @@ function BatchDialog({ open, onClose, onSuccess }: {
                 className={cn(
                   'flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition',
                   stagedLines.length > 0 && !mutation.isPending
-                    ? 'bg-[#2C6B2F] text-white hover:bg-[#245A27]'
-                    : 'cursor-not-allowed bg-gray-100 text-slate-400',
+                    ? 'bg-[#2C6B2F] text-white hover:bg-[#24582A]'
+                    : 'cursor-not-allowed bg-[#EEF0EB] text-[#646D67]',
                 )}
               >
                 {mutation.isPending ? (
@@ -1609,22 +1610,22 @@ function DetailPanel({ level }: { level: StockLevel }) {
   const [tab, setTab] = useState<Tab>('niveles')
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-[#f7f8fa]">
+    <div className="flex flex-1 flex-col overflow-hidden bg-[#F3F4F1]">
       {/* Item header */}
-      <div className="shrink-0 border-b border-gray-100 bg-white px-6 py-4">
+      <div className="shrink-0 border-b border-[#E4E8E2] bg-white px-6 py-4">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2C6B2F]/10">
             <Package size={15} className="text-[#2C6B2F]" />
           </div>
           <div className="min-w-0">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#2C6B2F]">
+            <p className="font-mono text-[11px] font-bold text-[#2C6B2F]">
               {level.itemCode}
             </p>
-            <p className="truncate text-[16px] font-bold text-[#111827]">{level.itemName}</p>
+            <p className="truncate text-[16px] font-bold text-[#141A15]">{level.itemName}</p>
           </div>
           <div className="ml-auto flex items-center gap-3">
             <div className="text-right">
-              <p className="text-[11px] uppercase tracking-wider text-slate-400">Disponible</p>
+              <p className="text-[11px] text-[#646D67]">Disponible</p>
               <p className={cn(
                 'text-[22px] font-bold leading-none',
                 level.available > 0 ? 'text-emerald-600' : 'text-red-500',
@@ -1639,7 +1640,7 @@ function DetailPanel({ level }: { level: StockLevel }) {
         </div>
 
         {/* Tab bar */}
-        <div className="mt-4 flex gap-1 border-b border-gray-100">
+        <div className="mt-4 flex gap-1 border-b border-[#E4E8E2]">
           {(['niveles', 'movimientos'] as Tab[]).map(t => (
             <button
               key={t}
@@ -1648,7 +1649,7 @@ function DetailPanel({ level }: { level: StockLevel }) {
                 'px-4 pb-3 pt-1 text-[13px] font-semibold capitalize transition',
                 tab === t
                   ? 'border-b-2 border-[#2C6B2F] text-[#2C6B2F]'
-                  : 'text-slate-400 hover:text-slate-600',
+                  : 'text-[#646D67] hover:text-[#4B5550]',
               )}
             >
               {t.charAt(0).toUpperCase() + t.slice(1)}
@@ -1673,13 +1674,13 @@ function DetailPanel({ level }: { level: StockLevel }) {
 
 function EmptyPanel() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-5 bg-[#f7f8fa] p-10 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-gray-200 bg-white shadow-sm">
-        <Warehouse size={26} strokeWidth={1.2} className="text-slate-300" />
+    <div className="flex flex-1 flex-col items-center justify-center gap-5 bg-[#F3F4F1] p-10 text-center">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#D3D8D0] bg-white shadow-sm">
+        <Warehouse size={26} strokeWidth={1.2} className="text-[#B5BCB3]" />
       </div>
       <div>
-        <p className="text-[15px] font-semibold text-slate-300">Seleccioná un artículo</p>
-        <p className="mt-1 text-[13px] text-slate-200">Los niveles de stock aparecerán aquí</p>
+        <p className="text-[15px] font-semibold text-[#B5BCB3]">Seleccioná un artículo</p>
+        <p className="mt-1 text-[13px] text-[#D3D8D0]">Los niveles de stock aparecerán aquí</p>
       </div>
     </div>
   )
@@ -1706,28 +1707,28 @@ function ItemList({
   )
 
   return (
-    <div className="flex w-[320px] shrink-0 flex-col border-r border-gray-200 bg-white">
+    <div className="flex w-[320px] shrink-0 flex-col border-r border-[#D3D8D0] bg-white">
       {/* Header */}
-      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-gray-100 bg-[#f7f8fa] pl-5 pr-5">
+      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-[#E4E8E2] bg-[#F3F4F1] pl-5 pr-5">
         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#2C6B2F]/10">
           <Warehouse size={14} className="text-[#2C6B2F]" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold text-[#374151]">Artículos</p>
-          <p className="text-[11px] text-slate-400">{levels.length} artículos</p>
+          <p className="text-[13px] font-semibold text-[#2F3833]">Artículos</p>
+          <p className="text-[11px] text-[#646D67]">{levels.length} artículos</p>
         </div>
       </div>
 
       {/* Search */}
-      <div className="shrink-0 border-b border-gray-100 px-4 py-2.5">
-        <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-[#f7f8fa] px-3 py-2 transition focus-within:border-[#2C6B2F] focus-within:bg-white">
-          <Search size={12} className="shrink-0 text-slate-400" />
+      <div className="shrink-0 border-b border-[#E4E8E2] px-4 py-2.5">
+        <label className="flex items-center gap-2 rounded-lg border border-[#D3D8D0] bg-[#F3F4F1] px-3 py-2 transition focus-within:border-[#2C6B2F] focus-within:bg-white">
+          <Search size={12} className="shrink-0 text-[#646D67]" />
           <input
             type="text"
             placeholder="Buscar código o nombre..."
             value={q}
             onChange={e => setQ(e.target.value.toLowerCase())}
-            className="min-w-0 flex-1 bg-transparent text-[13px] text-slate-700 placeholder-slate-400 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-[13px] text-[#2F3833] placeholder-[#646D67] focus:outline-none"
           />
         </label>
       </div>
@@ -1740,8 +1741,8 @@ function ItemList({
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex h-28 flex-col items-center justify-center gap-2">
-            <Search size={20} strokeWidth={1.2} className="text-slate-200" />
-            <p className="text-[13px] text-slate-300">Sin resultados</p>
+            <Search size={20} strokeWidth={1.2} className="text-[#D3D8D0]" />
+            <p className="text-[13px] text-[#B5BCB3]">Sin resultados</p>
           </div>
         ) : (
           filtered.map(level => {
@@ -1753,22 +1754,22 @@ function ItemList({
                 key={level.itemId}
                 onClick={() => onSelect(level)}
                 className={cn(
-                  'group relative flex cursor-pointer flex-col gap-1.5 border-b border-gray-50 px-5 py-3.5 transition-colors duration-100',
-                  isSel ? 'bg-[#2C6B2F]/8' : 'hover:bg-[#fafafa]',
+                  'group relative flex cursor-pointer flex-col gap-1.5 border-b border-[#E4E8E2] px-5 py-3.5 transition-colors duration-100',
+                  isSel ? 'bg-[#E6EFE6]' : 'hover:bg-[#F6F7F4]',
                 )}
               >
-                {isSel && <span className="absolute inset-y-0 left-0 w-0.5 rounded-r bg-[#2C6B2F]" />}
+                {isSel && <span className="absolute inset-y-0 left-0 w-0.5 bg-[#2C6B2F]" />}
 
                 <div className="flex items-center gap-2">
                   <span className={cn(
                     'shrink-0 rounded-md px-2 py-0.5 font-mono text-[11px] font-bold',
-                    isSel ? 'bg-[#2C6B2F]/12 text-[#2C6B2F]' : 'bg-slate-100 text-slate-500',
+                    isSel ? 'bg-[#2C6B2F]/12 text-[#2C6B2F]' : 'bg-[#EEF0EB] text-[#4B5550]',
                   )}>
                     {level.itemCode}
                   </span>
                   <span className={cn(
                     'min-w-0 flex-1 truncate text-[13px] leading-snug',
-                    isSel ? 'font-semibold text-[#1a3d1c]' : 'font-medium text-[#374151]',
+                    isSel ? 'font-semibold text-[#24582A]' : 'font-medium text-[#2F3833]',
                   )}>
                     {level.itemName}
                   </span>
@@ -1784,24 +1785,24 @@ function ItemList({
                     )}>
                       {level.available.toFixed(2)}
                     </span>
-                    <span className="text-[11px] text-slate-400">disp.</span>
+                    <span className="text-[11px] text-[#646D67]">disp.</span>
                   </div>
 
                   {/* Min */}
                   <div className="flex items-center gap-1">
-                    <span className="text-[12px] text-slate-400">min {level.min.toFixed(2)}</span>
+                    <span className="text-[12px] text-[#646D67]">min {level.min.toFixed(2)}</span>
                   </div>
 
                   {/* Shortages */}
                   {(level.shortageSales > 0 || level.shortageStock > 0) && (
                     <div className="ml-auto flex gap-1">
                       {level.shortageSales > 0 && (
-                        <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-600">
+                        <span className="rounded-[2px] bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-600">
                           FV {level.shortageSales.toFixed(0)}
                         </span>
                       )}
                       {level.shortageStock > 0 && (
-                        <span className="rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-orange-600">
+                        <span className="rounded-[2px] bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-orange-600">
                           FS {level.shortageStock.toFixed(0)}
                         </span>
                       )}
@@ -1841,63 +1842,46 @@ export function StockPage() {
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#f7f8fa]">
-      {/* Topbar */}
-      <header className="relative flex h-12 shrink-0 items-center border-b border-gray-200 bg-white px-6">
-        <span className="absolute inset-x-0 top-0 h-[3px] bg-[#2C6B2F]" />
-        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
-          <span className="text-sm text-slate-400">Stock</span>
-          {selected && (
-            <>
-              <span className="text-slate-300">/</span>
-              <span className="text-sm font-semibold text-[#2C6B2F]">{selected.itemCode}</span>
-            </>
-          )}
-        </div>
-      </header>
-
-      {/* Page heading */}
-      <div className="flex shrink-0 items-center gap-4 px-6 py-4">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#2C6B2F]/10">
-          <Warehouse size={20} className="text-[#2C6B2F]" />
-        </div>
-        <div>
-          <h1 className="text-[22px] font-bold tracking-tight text-[#111827]">Stock</h1>
-          <p className="mt-0.5 text-[13px] text-slate-400">Niveles y movimientos de inventario</p>
-        </div>
-        {/* Summary badges + report button */}
-        <div className="ml-auto flex items-center gap-3">
-          {!isLoading && levels.length > 0 && (
-            <>
-              <div className="flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-[12px] font-semibold text-amber-600">
-                <AlertTriangle size={12} />
-                {levels.filter(l => l.available < l.min).length} bajo mínimo
-              </div>
-              <div className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[12px] font-semibold text-emerald-600">
-                <TrendingUp size={12} />
-                {levels.filter(l => l.available > 0).length} con stock
-              </div>
-            </>
-          )}
-          <button
-            onClick={() => setShowBatch(true)}
-            className="flex items-center gap-2 rounded-xl border border-[#2C6B2F]/30 bg-[#2C6B2F]/10 px-4 py-2 text-[13px] font-semibold text-[#2C6B2F] transition hover:bg-[#2C6B2F]/15"
-          >
-            <Layers size={14} />
-            Carga por lote
-          </button>
-          <button
-            onClick={() => setShowReport(true)}
-            className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-[13px] font-semibold text-emerald-700 transition hover:bg-emerald-100"
-          >
-            <FileSpreadsheet size={14} />
-            Reporte XLSX
-          </button>
-        </div>
-      </div>
+    <div className="flex h-full flex-col overflow-hidden bg-[#F3F4F1]">
+      <PageHeader
+        className="mb-4"
+        kicker={selected?.itemCode}
+        title="Stock"
+        help="Niveles y movimientos de inventario"
+        actions={
+          <>
+            {!isLoading && levels.length > 0 && (
+              <>
+                <div className="flex items-center gap-1.5 rounded-[2px] bg-amber-50 px-3 py-1.5 text-[12px] font-semibold text-amber-700">
+                  <AlertTriangle size={12} />
+                  {levels.filter(l => l.available < l.min).length} bajo mínimo
+                </div>
+                <div className="flex items-center gap-1.5 rounded-[2px] bg-emerald-50 px-3 py-1.5 text-[12px] font-semibold text-emerald-700">
+                  <TrendingUp size={12} />
+                  {levels.filter(l => l.available > 0).length} con stock
+                </div>
+              </>
+            )}
+            <button
+              onClick={() => setShowBatch(true)}
+              className="flex h-10 items-center gap-2 rounded-[3px] border border-[#D3D8D0] bg-white px-4 text-[13px] font-semibold text-[#141A15] transition hover:bg-[#F6F7F4]"
+            >
+              <Layers size={14} />
+              Carga por lote
+            </button>
+            <button
+              onClick={() => setShowReport(true)}
+              className="flex h-10 items-center gap-2 rounded-[3px] border border-[#D3D8D0] bg-white px-4 text-[13px] font-semibold text-[#141A15] transition hover:bg-[#F6F7F4]"
+            >
+              <FileSpreadsheet size={14} />
+              Reporte XLSX
+            </button>
+          </>
+        }
+      />
 
       {/* Main panel */}
-      <div className="mx-6 mb-6 flex min-h-0 flex-1 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="mx-6 mb-6 flex min-h-0 flex-1 overflow-hidden rounded-xl border border-[#D3D8D0] bg-white shadow-sm">
         <ItemList
           levels={levels}
           isLoading={isLoading}

@@ -12,7 +12,7 @@ import type { ItemDetail } from '@/types/api.types'
 const SAVED_TOAST_MS = 3000
 /** Levels up to this maximum get a combo; larger ones (1000 options) get a number input. */
 const SELECT_MAX = 100
-const FIELD_CLASS = 'w-full rounded-lg border border-[#E4E7EC] bg-white px-2 py-1.5 text-[14px] tabular-nums text-[#344054] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F]'
+const FIELD_CLASS = 'w-full rounded-lg border border-[#D3D8D0] bg-white px-2 py-1.5 text-[14px] tabular-nums text-[#2F3833] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F]'
 const EMPTY_LIST: string[] = []
 
 function sameList(a: string[], b: string[]) {
@@ -21,9 +21,9 @@ function sameList(a: string[], b: string[]) {
 
 function CardShell({ children, footer, className }: { children: React.ReactNode; footer?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn('flex flex-col rounded-xl border border-[#E4E7EC] bg-white', className)}>
-      <div className="border-b border-[#F2F4F7] px-6 py-4">
-        <h3 className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#667085]">Ubicaciones</h3>
+    <div className={cn('flex flex-col rounded-xl border border-[#D3D8D0] bg-white', className)}>
+      <div className="border-b border-[#E4E8E2] px-6 py-4">
+        <h3 className="text-[12px] font-semibold text-[#2F3833]">Ubicaciones</h3>
       </div>
       <div className="flex flex-1 flex-col gap-5 px-6 py-5">{children}</div>
       {footer}
@@ -31,7 +31,7 @@ function CardShell({ children, footer, className }: { children: React.ReactNode;
   )
 }
 
-const SLOT_BUTTON = 'rounded-lg border border-[#E4E7EC] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#344054] hover:bg-[#F2F4F7] disabled:cursor-not-allowed disabled:opacity-45'
+const SLOT_BUTTON = 'rounded-lg border border-[#D3D8D0] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#2F3833] hover:bg-[#EEF0EB] disabled:cursor-not-allowed disabled:opacity-45'
 
 function LocationRow({ index, value, isNew, onRemove }: {
   index: number
@@ -40,9 +40,9 @@ function LocationRow({ index, value, isNew, onRemove }: {
   onRemove: () => void
 }) {
   return (
-    <li className="grid grid-cols-[28px_1fr_auto] items-center gap-3 border-b border-[#F2F4F7] py-2.5 last:border-0">
-      <span className="text-[13px] tabular-nums text-[#98A2B3]">{index + 1}</span>
-      <span className={cn('min-w-0 break-words font-mono text-[14px] font-semibold', isNew ? 'text-amber-700' : 'text-[#344054]')}>
+    <li className="grid grid-cols-[28px_1fr_auto] items-center gap-3 border-b border-[#E4E8E2] py-2.5 last:border-0">
+      <span className="text-[13px] tabular-nums text-[#646D67]">{index + 1}</span>
+      <span className={cn('min-w-0 break-words font-mono text-[14px] font-semibold', isNew ? 'text-amber-700' : 'text-[#2F3833]')}>
         {value}
       </span>
       <button type="button" onClick={onRemove} className={SLOT_BUTTON} aria-label={`Quitar ${value}`}>
@@ -84,7 +84,7 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
   })
 
   if (isLoading) {
-    return <CardShell className={className}><p className="text-[13px] text-[#98A2B3]">Cargando...</p></CardShell>
+    return <CardShell className={className}><p className="text-[13px] text-[#646D67]">Cargando...</p></CardShell>
   }
 
   const options = (level: WarehouseLevel) => levelOptions(level, values)
@@ -136,13 +136,13 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
   }
 
   const footer = dirty && (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-[#F2F4F7] bg-[#FFFAEB] px-6 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-[#E4E8E2] bg-[#FFFAEB] px-6 py-3">
       <span className="text-[13px] font-medium text-[#B54708]">Hay cambios sin guardar</span>
       <div className="flex gap-2">
         <button
           type="button"
           onClick={() => { setEdited(null); save.reset() }}
-          className="rounded-lg border border-[#E4E7EC] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#344054] hover:bg-[#F2F4F7]"
+          className="rounded-lg border border-[#D3D8D0] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#2F3833] hover:bg-[#EEF0EB]"
         >
           Cancelar
         </button>
@@ -150,7 +150,7 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
           type="button"
           onClick={() => save.mutate()}
           disabled={save.isPending}
-          className="rounded-lg bg-[#2C6B2F] px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-[#245826] disabled:opacity-50"
+          className="rounded-lg bg-[#2C6B2F] px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-[#24582A] disabled:opacity-50"
         >
           {save.isPending ? 'Guardando...' : 'Guardar ubicaciones'}
         </button>
@@ -161,9 +161,9 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
   return (
     <CardShell className={className} footer={footer}>
       <div>
-        <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#98A2B3]">Posición en planta</p>
+        <p className="mb-2 text-[12px] font-semibold text-[#2F3833]">Posición en planta</p>
         <div className="mb-3 flex flex-col gap-1">
-        <label className="flex flex-col gap-1 text-[12px] text-[#667085]">
+        <label className="flex flex-col gap-1 text-[12px] text-[#4B5550]">
           Escribir posición
           <input
             value={typed}
@@ -176,15 +176,15 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
             aria-invalid={typedError !== null}
             aria-describedby="layout-typed-hint"
             className={cn(
-              'w-full rounded-lg border bg-white px-3 py-1.5 font-mono text-[14px] uppercase text-[#344054] placeholder:normal-case placeholder:text-[#98A2B3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F]',
-              typedError ? 'border-red-400' : 'border-[#E4E7EC]',
+              'w-full rounded-lg border bg-white px-3 py-1.5 font-mono text-[14px] uppercase text-[#2F3833] placeholder:normal-case placeholder:text-[#646D67] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F]',
+              typedError ? 'border-red-400' : 'border-[#D3D8D0]',
             )}
           />
         </label>
         <span
           id="layout-typed-hint"
           role={typedError ? 'alert' : undefined}
-          className={cn('text-[12px]', typedError ? 'text-red-600' : 'text-[#98A2B3]')}
+          className={cn('text-[12px]', typedError ? 'text-red-600' : 'text-[#646D67]')}
         >
           {typedError ?? (typedPending
             ? (typed === position && !check.ok ? check.error : 'Completá la posición escrita para poder usarla.')
@@ -193,7 +193,7 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
         </div>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {LAYOUT_LEVELS.map(l => (
-            <label key={l.level} className="flex flex-col gap-1 text-[12px] text-[#667085]">
+            <label key={l.level} className="flex flex-col gap-1 text-[12px] text-[#4B5550]">
               {l.label}
               {l.max <= SELECT_MAX ? (
                 <select
@@ -224,7 +224,7 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
           ))}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <span className="text-[12px] text-[#667085]">Posición elegida</span>
+          <span className="text-[12px] text-[#4B5550]">Posición elegida</span>
           <span aria-live="polite" className="rounded-md bg-[#EEF6EE] px-2.5 py-1 font-mono text-[13px] font-semibold text-[#2C6B2F]">
             {position}
           </span>
@@ -238,9 +238,9 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
       </div>
 
       <div>
-        <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#98A2B3]">Asignadas al artículo</p>
+        <p className="mb-2 text-[12px] font-semibold text-[#2F3833]">Asignadas al artículo</p>
         {draft.length === 0 ? (
-          <p className="py-2.5 text-[14px] text-[#98A2B3]">Sin ubicaciones asignadas</p>
+          <p className="py-2.5 text-[14px] text-[#646D67]">Sin ubicaciones asignadas</p>
         ) : (
           <ul>
             {draft.map((value, i) => (
@@ -254,7 +254,7 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
             ))}
           </ul>
         )}
-        <p className="mt-2 text-[12px] text-[#667085]">
+        <p className="mt-2 text-[12px] text-[#4B5550]">
           {alreadyAssigned
             ? 'Esa posición ya está asignada al artículo.'
             : 'Escribí o elegí la posición y tocá "Agregar" para sumarla a la lista.'}

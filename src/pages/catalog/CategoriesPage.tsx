@@ -7,7 +7,7 @@ import {
 } from '@tanstack/react-table'
 import { apiClient } from '@/lib/api-client'
 import type { Segment } from '@/types/api.types'
-import { Tag } from 'lucide-react'
+import { PageHeader } from '@/components/ui/PageHeader'
 
 const columns: ColumnDef<Segment>[] = [
   { accessorKey: 'code', header: 'Código', size: 80 },
@@ -34,16 +34,10 @@ export function CategoriesPage() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="border-b border-border bg-card px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Tag size={18} className="text-primary" />
-          <h1 className="text-base font-semibold">Codificación</h1>
-          <span className="text-muted text-sm">/ Segmentos</span>
-        </div>
-      </div>
+      <PageHeader kicker="Codificación" title="Segmentos" />
 
       <div className="flex-1 overflow-auto p-6">
-        <div className="rounded-lg border border-border bg-card overflow-hidden">
+        <div className="rounded-[3px] border border-border bg-white overflow-hidden">
           <div className="px-4 py-3 border-b border-border flex items-center justify-between">
             <h2 className="text-sm font-medium">Segmentos ({segments.length})</h2>
           </div>
@@ -64,11 +58,11 @@ export function CategoriesPage() {
             <table className="w-full text-sm">
               <thead>
                 {table.getHeaderGroups().map((headerGroup) => (
-                  <tr key={headerGroup.id} className="border-b border-border bg-slate-50">
+                  <tr key={headerGroup.id} className="border-b border-border bg-[#F6F7F4]">
                     {headerGroup.headers.map((header) => (
                       <th
                         key={header.id}
-                        className="px-4 py-2.5 text-left text-xs font-medium text-muted uppercase tracking-wide"
+                        className="px-4 py-2.5 text-left text-xs font-medium text-muted"
                         style={{ width: header.getSize() }}
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
@@ -88,7 +82,7 @@ export function CategoriesPage() {
                   table.getRowModel().rows.map((row) => (
                     <tr
                       key={row.id}
-                      className="border-b border-border last:border-0 hover:bg-slate-50 transition-colors"
+                      className="border-b border-border last:border-0 hover:bg-[#F6F7F4] transition-colors"
                     >
                       {row.getVisibleCells().map((cell) => (
                         <td key={cell.id} className="px-4 py-2.5 text-foreground">

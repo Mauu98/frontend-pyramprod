@@ -23,11 +23,12 @@ import { ArticleFormDialog } from '@/components/catalog/ArticleFormDialog'
 import { MaterialReferenceGallery } from '@/components/catalog/MaterialReferenceGallery'
 import {
   Plus, Search, Pencil, Trash2, ChevronRight, Layers, Copy, CopyPlus,
-  AlertCircle, User, LayoutGrid, FolderOpen, Package, Tag, ListPlus, Replace,
+  AlertCircle, LayoutGrid, FolderOpen, Package, Tag, ListPlus, Replace,
   FileSpreadsheet, ArrowDownUp, Hash, Type, Ruler, Check,
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { isUnitSegment } from '@/lib/unit-segments'
 import imgRedondo from '@/assets/materials/redondo.png'
 import imgTuboRedondo from '@/assets/materials/tubo_redondo.png'
@@ -58,10 +59,10 @@ function invalidateCatalogNames(qc: QueryClient) {
 // ─── Stat tile ────────────────────────────────────────────────────────────────
 function StatTile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-xl bg-[#f3f4f6] p-4">
-      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</p>
-      <p className="mt-2 text-[26px] font-bold leading-none tracking-tight text-[#111827]">{value}</p>
-      {sub && <p className="mt-1 text-[12px] text-slate-400">{sub}</p>}
+    <div className="rounded-xl bg-[#F6F7F4] p-4">
+      <p className="text-[12px] font-semibold text-[#2F3833]">{label}</p>
+      <p className="mt-2 text-[26px] font-bold leading-none tracking-tight text-[#141A15]">{value}</p>
+      {sub && <p className="mt-1 text-[12px] text-[#646D67]">{sub}</p>}
     </div>
   )
 }
@@ -69,9 +70,9 @@ function StatTile({ label, value, sub }: { label: string; value: string; sub?: s
 // ─── Info row ─────────────────────────────────────────────────────────────────
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-[#F3F4F6] py-3 last:border-0">
-      <span className="text-[13px] text-slate-400">{label}</span>
-      <span className="text-right text-[13px] font-medium text-[#374151]">{value}</span>
+    <div className="flex items-start justify-between gap-4 border-b border-[#F6F7F4] py-3 last:border-0">
+      <span className="text-[13px] text-[#646D67]">{label}</span>
+      <span className="text-right text-[13px] font-medium text-[#2F3833]">{value}</span>
     </div>
   )
 }
@@ -89,13 +90,13 @@ function ContextPanel({
 }) {
   if (!selSeg) {
     return (
-      <div className="flex min-w-[200px] flex-1 flex-col items-center justify-center gap-5 bg-[#f7f8fa] p-10 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-gray-200 bg-white shadow-sm">
-          <Layers size={26} strokeWidth={1.2} className="text-slate-300" />
+      <div className="flex min-w-[200px] flex-1 flex-col items-center justify-center gap-5 bg-[#F3F4F1] p-10 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#D3D8D0] bg-white shadow-sm">
+          <Layers size={26} strokeWidth={1.2} className="text-[#B5BCB3]" />
         </div>
         <div>
-          <p className="text-[15px] font-semibold text-slate-300">Seleccioná un segmento</p>
-          <p className="mt-1 text-[13px] text-slate-200">Los detalles aparecerán aquí</p>
+          <p className="text-[15px] font-semibold text-[#B5BCB3]">Seleccioná un segmento</p>
+          <p className="mt-1 text-[13px] text-[#D3D8D0]">Los detalles aparecerán aquí</p>
         </div>
       </div>
     )
@@ -103,19 +104,19 @@ function ContextPanel({
 
   if (selItem) {
     return (
-      <div className="flex min-w-[200px] flex-1 flex-col gap-4 overflow-y-auto bg-[#f7f8fa] p-6">
-        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
-          <div className="border-b border-gray-100 bg-[#2C6B2F]/5 px-5 py-4">
+      <div className="flex min-w-[200px] flex-1 flex-col gap-4 overflow-y-auto bg-[#F3F4F1] p-6">
+        <div className="overflow-hidden rounded-2xl border border-[#D3D8D0] bg-white">
+          <div className="border-b border-[#E4E8E2] bg-[#2C6B2F]/5 px-5 py-4">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2C6B2F]/15">
                 <Tag size={15} className="text-[#2C6B2F]" />
               </div>
-              <p className="min-w-0 break-all font-mono text-[11px] font-bold uppercase tracking-wider text-[#2C6B2F]">
+              <p className="min-w-0 break-all font-mono text-[11px] font-bold text-[#2C6B2F]">
                 {selItem.fullCode}
               </p>
             </div>
             {/* Full name below the code row so long names use the whole card width instead of being clipped. */}
-            <p className="mt-3 break-words text-[16px] font-bold leading-snug text-[#111827]">{selItem.fullName}</p>
+            <p className="mt-3 break-words text-[16px] font-bold leading-snug text-[#141A15]">{selItem.fullName}</p>
           </div>
           <div className="p-5">
             <div className="grid grid-cols-2 gap-3">
@@ -127,7 +128,7 @@ function ContextPanel({
         <button
           onClick={() => onNavigate(selItem)}
           disabled={blocked}
-          className="flex h-11 w-full disabled:pointer-events-none disabled:opacity-40 items-center justify-center gap-2 rounded-xl bg-[#2C6B2F] text-[14px] font-semibold text-white shadow-sm transition hover:bg-[#245A27] active:bg-[#1E4B21]"
+          className="flex h-11 w-full disabled:pointer-events-none disabled:opacity-40 items-center justify-center gap-2 rounded-xl bg-[#2C6B2F] text-[14px] font-semibold text-white shadow-sm transition hover:bg-[#24582A] active:bg-[#24582A]"
         >
           Ver ficha completa
           <ChevronRight size={15} />
@@ -138,18 +139,18 @@ function ContextPanel({
 
   if (selClass) {
     return (
-      <div className="flex min-w-[200px] flex-1 flex-col gap-4 overflow-y-auto bg-[#f7f8fa] p-6">
-        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
-          <div className="border-b border-gray-100 bg-[#2C6B2F]/5 px-5 py-4">
+      <div className="flex min-w-[200px] flex-1 flex-col gap-4 overflow-y-auto bg-[#F3F4F1] p-6">
+        <div className="overflow-hidden rounded-2xl border border-[#D3D8D0] bg-white">
+          <div className="border-b border-[#E4E8E2] bg-[#2C6B2F]/5 px-5 py-4">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2C6B2F]/15">
                 <Package size={15} className="text-[#2C6B2F]" />
               </div>
               <div className="min-w-0">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <p className="font-mono text-[12px] font-semibold text-[#2F3833]">
                   {selClass.code}
                 </p>
-                <p className="line-clamp-2 text-[16px] font-bold leading-snug text-[#111827]">{selClass.name}</p>
+                <p className="line-clamp-2 text-[16px] font-bold leading-snug text-[#141A15]">{selClass.name}</p>
               </div>
             </div>
           </div>
@@ -179,30 +180,30 @@ function ContextPanel({
             )}
             {selClass.description && (
               <div className="pb-4 pt-3">
-                <p className="text-[13px] leading-relaxed text-slate-400">{selClass.description}</p>
+                <p className="text-[13px] leading-relaxed text-[#646D67]">{selClass.description}</p>
               </div>
             )}
           </div>
         </div>
-        <p className="text-center text-[12px] text-slate-300">Seleccioná un ítem para ver sus detalles</p>
+        <p className="text-center text-[12px] text-[#B5BCB3]">Seleccioná un ítem para ver sus detalles</p>
       </div>
     )
   }
 
   if (selFam) {
     return (
-      <div className="flex min-w-[200px] flex-1 flex-col gap-4 overflow-y-auto bg-[#f7f8fa] p-6">
-        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
-          <div className="border-b border-gray-100 bg-[#2C6B2F]/5 px-5 py-4">
+      <div className="flex min-w-[200px] flex-1 flex-col gap-4 overflow-y-auto bg-[#F3F4F1] p-6">
+        <div className="overflow-hidden rounded-2xl border border-[#D3D8D0] bg-white">
+          <div className="border-b border-[#E4E8E2] bg-[#2C6B2F]/5 px-5 py-4">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2C6B2F]/15">
                 <FolderOpen size={15} className="text-[#2C6B2F]" />
               </div>
               <div className="min-w-0">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <p className="font-mono text-[12px] font-semibold text-[#2F3833]">
                   {selFam.code}
                 </p>
-                <p className="line-clamp-2 text-[16px] font-bold leading-snug text-[#111827]">{selFam.name}</p>
+                <p className="line-clamp-2 text-[16px] font-bold leading-snug text-[#141A15]">{selFam.name}</p>
               </div>
             </div>
           </div>
@@ -210,29 +211,29 @@ function ContextPanel({
             {selFam.abbreviation && <InfoRow label="Abreviatura" value={selFam.abbreviation} />}
             {selFam.description && (
               <div className="pb-4 pt-3">
-                <p className="text-[13px] leading-relaxed text-slate-400">{selFam.description}</p>
+                <p className="text-[13px] leading-relaxed text-[#646D67]">{selFam.description}</p>
               </div>
             )}
           </div>
         </div>
-        <p className="text-center text-[12px] text-slate-300">Seleccioná una clase para ver sus detalles</p>
+        <p className="text-center text-[12px] text-[#B5BCB3]">Seleccioná una clase para ver sus detalles</p>
       </div>
     )
   }
 
   return (
-    <div className="flex min-w-[200px] flex-1 flex-col gap-4 overflow-y-auto bg-[#f7f8fa] p-6">
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
-        <div className="border-b border-gray-100 bg-[#2C6B2F]/5 px-5 py-4">
+    <div className="flex min-w-[200px] flex-1 flex-col gap-4 overflow-y-auto bg-[#F3F4F1] p-6">
+      <div className="overflow-hidden rounded-2xl border border-[#D3D8D0] bg-white">
+        <div className="border-b border-[#E4E8E2] bg-[#2C6B2F]/5 px-5 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2C6B2F]/15">
               <LayoutGrid size={15} className="text-[#2C6B2F]" />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="font-mono text-[12px] font-semibold text-[#2F3833]">
                 {selSeg.code}
               </p>
-              <p className="line-clamp-2 text-[16px] font-bold leading-snug text-[#111827]">{selSeg.name}</p>
+              <p className="line-clamp-2 text-[16px] font-bold leading-snug text-[#141A15]">{selSeg.name}</p>
             </div>
           </div>
         </div>
@@ -240,12 +241,12 @@ function ContextPanel({
           {selSeg.abbreviation && <InfoRow label="Abreviatura" value={selSeg.abbreviation} />}
           {selSeg.description && (
             <div className="pb-4 pt-3">
-              <p className="text-[13px] leading-relaxed text-slate-400">{selSeg.description}</p>
+              <p className="text-[13px] leading-relaxed text-[#646D67]">{selSeg.description}</p>
             </div>
           )}
         </div>
       </div>
-      <p className="text-center text-[12px] text-slate-300">Seleccioná una familia para ver sus detalles</p>
+      <p className="text-center text-[12px] text-[#B5BCB3]">Seleccioná una familia para ver sus detalles</p>
     </div>
   )
 }
@@ -367,17 +368,17 @@ function CatalogColumn({
 
   return (
     <div className={cn(
-      'flex min-w-[290px] shrink flex-col border-r border-gray-200 bg-white transition-opacity duration-150',
+      'flex min-w-[290px] shrink flex-col border-r border-[#D3D8D0] bg-white transition-opacity duration-150',
       width,
       !enabled && 'pointer-events-none opacity-25',
     )}>
-      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-gray-100 bg-[#f7f8fa] pl-5 pr-7">
+      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-[#E4E8E2] bg-[#F3F4F1] pl-5 pr-7">
         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#2C6B2F]/10">
           <Icon size={14} className="text-[#2C6B2F]" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold text-[#374151]">{title}</p>
-          <p className="text-[11px] text-slate-400">{rows.length} registros</p>
+          <p className="text-[13px] font-semibold text-[#2F3833]">{title}</p>
+          <p className="text-[11px] text-[#646D67]">{rows.length} registros</p>
         </div>
         {enabled && (
           <div className="flex shrink-0 items-center gap-1">
@@ -433,7 +434,7 @@ function CatalogColumn({
               onClick={onNew}
               disabled={blocked}
               title={NEW_LABEL[title] ?? `Nuevo ${singular}`}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#2C6B2F] text-white shadow-sm transition hover:bg-[#1E4B21] active:scale-95 disabled:pointer-events-none disabled:opacity-40"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#2C6B2F] text-white shadow-sm transition hover:bg-[#24582A] active:scale-95 disabled:pointer-events-none disabled:opacity-40"
             >
               <Plus size={13} />
             </button>
@@ -441,15 +442,15 @@ function CatalogColumn({
         )}
       </div>
 
-      <div className="shrink-0 border-b border-gray-100 px-4 py-2.5">
-        <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-[#f7f8fa] px-3 py-2 transition focus-within:border-[#2C6B2F] focus-within:bg-white">
-          <Search size={12} className="shrink-0 text-slate-400" />
+      <div className="shrink-0 border-b border-[#E4E8E2] px-4 py-2.5">
+        <label className="flex items-center gap-2 rounded-lg border border-[#D3D8D0] bg-[#F3F4F1] px-3 py-2 transition focus-within:border-[#2C6B2F] focus-within:bg-white">
+          <Search size={12} className="shrink-0 text-[#646D67]" />
           <input
             type="text"
             placeholder="Buscar..."
             value={q}
             onChange={e => setQ(e.target.value.toLowerCase())}
-            className="min-w-0 flex-1 bg-transparent text-[13px] text-slate-700 placeholder-slate-400 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-[13px] text-[#2F3833] placeholder-[#646D67] focus:outline-none"
           />
         </label>
       </div>
@@ -457,8 +458,8 @@ function CatalogColumn({
       <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
         {!enabled ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-            <Icon size={28} strokeWidth={1} className="text-slate-200" />
-            <p className="text-[13px] text-slate-300">{placeholderText}</p>
+            <Icon size={28} strokeWidth={1} className="text-[#D3D8D0]" />
+            <p className="text-[13px] text-[#B5BCB3]">{placeholderText}</p>
           </div>
         ) : isLoading ? (
           <div className="flex h-28 items-center justify-center">
@@ -466,8 +467,8 @@ function CatalogColumn({
           </div>
         ) : sorted.length === 0 ? (
           <div className="flex h-28 flex-col items-center justify-center gap-2">
-            <Search size={20} strokeWidth={1.2} className="text-slate-200" />
-            <p className="text-[13px] text-slate-300">Sin resultados</p>
+            <Search size={20} strokeWidth={1.2} className="text-[#D3D8D0]" />
+            <p className="text-[13px] text-[#B5BCB3]">Sin resultados</p>
           </div>
         ) : sorted.map(row => {
           const isSel = selected?.id === row.id
@@ -476,14 +477,14 @@ function CatalogColumn({
               key={row.id}
               onClick={() => onSelect(row)}
               className={cn(
-                'group relative flex cursor-pointer items-start gap-3 border-b border-gray-50 px-5 py-3.5 transition-colors duration-100',
-                isSel ? 'bg-[#2C6B2F]/8' : 'hover:bg-[#fafafa]',
+                'group relative flex cursor-pointer items-start gap-3 border-b border-[#E4E8E2] px-5 py-3.5 transition-colors duration-100',
+                isSel ? 'bg-[#E6EFE6]' : 'hover:bg-[#F6F7F4]',
               )}
             >
-              {isSel && <span className="absolute inset-y-0 left-0 w-0.5 rounded-r bg-[#2C6B2F]" />}
+              {isSel && <span className="absolute inset-y-0 left-0 w-0.5 bg-[#2C6B2F]" />}
               <span className={cn(
                 'shrink-0 self-center rounded-md px-2 py-0.5 font-mono text-[11px] font-bold',
-                isSel ? 'bg-[#2C6B2F]/12 text-[#2C6B2F]' : 'bg-slate-100 text-slate-500',
+                isSel ? 'bg-[#2C6B2F]/12 text-[#2C6B2F]' : 'bg-[#EEF0EB] text-[#4B5550]',
               )}>
                 {row.code}
               </span>
@@ -491,7 +492,7 @@ function CatalogColumn({
                 title={row.name}
                 className={cn(
                   'min-w-0 flex-1 line-clamp-2 break-words text-[14px] leading-snug',
-                  isSel ? 'font-semibold text-[#1a3d1c]' : 'font-medium text-[#374151]',
+                  isSel ? 'font-semibold text-[#24582A]' : 'font-medium text-[#2F3833]',
                 )}
               >
                 {row.name}
@@ -502,7 +503,7 @@ function CatalogColumn({
                     title={`Duplicar ${singular}`}
                     onClick={e => { e.stopPropagation(); onDuplicate(row) }}
                     disabled={blocked}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg disabled:pointer-events-none disabled:opacity-30 text-slate-400 transition hover:bg-[#2C6B2F]/8 hover:text-[#2C6B2F]"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg disabled:pointer-events-none disabled:opacity-30 text-[#646D67] transition hover:bg-[#2C6B2F]/8 hover:text-[#2C6B2F]"
                   >
                     <CopyPlus size={13} />
                   </button>
@@ -511,7 +512,7 @@ function CatalogColumn({
                   title={`Editar ${singular}`}
                   onClick={e => { e.stopPropagation(); onEdit(row) }}
                   disabled={blocked}
-                  className="flex h-7 w-7 items-center justify-center rounded-lg disabled:pointer-events-none disabled:opacity-30 text-slate-400 transition hover:bg-[#2C6B2F]/8 hover:text-[#2C6B2F]"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg disabled:pointer-events-none disabled:opacity-30 text-[#646D67] transition hover:bg-[#2C6B2F]/8 hover:text-[#2C6B2F]"
                 >
                   <Pencil size={13} />
                 </button>
@@ -519,7 +520,7 @@ function CatalogColumn({
                   title={`Eliminar ${singular}`}
                   onClick={e => { e.stopPropagation(); onDelete(row) }}
                   disabled={blocked}
-                  className="flex h-7 w-7 items-center justify-center rounded-lg disabled:pointer-events-none disabled:opacity-30 text-slate-300 transition hover:bg-red-50 hover:text-red-500"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg disabled:pointer-events-none disabled:opacity-30 text-[#B5BCB3] transition hover:bg-red-50 hover:text-red-500"
                 >
                   <Trash2 size={13} />
                 </button>
@@ -562,22 +563,22 @@ function ItemsColumn({
   const headerBtn = "flex h-7 w-7 items-center justify-center rounded-lg border border-[#2C6B2F]/25 bg-[#2C6B2F]/8 text-[#2C6B2F] transition hover:bg-[#2C6B2F]/15 active:scale-95 disabled:pointer-events-none disabled:opacity-0"
   const rowBtn = (danger = false) => cn(
     blocked && 'pointer-events-none opacity-40! group-hover:opacity-40!',
-    'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100',
+    'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#646D67] opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100',
     danger ? 'hover:bg-red-50 hover:text-red-500' : 'hover:bg-[#2C6B2F]/8 hover:text-[#2C6B2F]',
   )
 
   return (
     <div className={cn(
-      'flex w-[320px] min-w-[300px] shrink flex-col border-r border-gray-200 bg-white transition-opacity duration-150',
+      'flex w-[320px] min-w-[300px] shrink flex-col border-r border-[#D3D8D0] bg-white transition-opacity duration-150',
       !enabled && 'pointer-events-none opacity-25',
     )}>
-      <div className="flex h-14 shrink-0 items-center gap-2 border-b border-gray-100 bg-[#f7f8fa] pl-4 pr-4">
+      <div className="flex h-14 shrink-0 items-center gap-2 border-b border-[#E4E8E2] bg-[#F3F4F1] pl-4 pr-4">
         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#2C6B2F]/10">
           <Tag size={14} className="text-[#2C6B2F]" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-semibold text-[#374151]">Items</p>
-          <p className="truncate text-[11px] text-slate-400">{rows.length} registros</p>
+          <p className="truncate text-[13px] font-semibold text-[#2F3833]">Items</p>
+          <p className="truncate text-[11px] text-[#646D67]">{rows.length} registros</p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <button
@@ -618,22 +619,22 @@ function ItemsColumn({
             onClick={onNew}
             disabled={!enabled || blocked}
             title="Nuevo ítem"
-            className={cn("flex h-7 w-7 items-center justify-center rounded-lg bg-[#2C6B2F] text-white shadow-sm transition hover:bg-[#1E4B21] active:scale-95 disabled:pointer-events-none disabled:opacity-0", blocked && 'disabled:opacity-40!')}
+            className={cn("flex h-7 w-7 items-center justify-center rounded-lg bg-[#2C6B2F] text-white shadow-sm transition hover:bg-[#24582A] active:scale-95 disabled:pointer-events-none disabled:opacity-0", blocked && 'disabled:opacity-40!')}
           >
             <Plus size={13} />
           </button>
         </div>
       </div>
 
-      <div className="shrink-0 border-b border-gray-100 px-4 py-2.5">
-        <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-[#f7f8fa] px-3 py-2 transition focus-within:border-[#2C6B2F] focus-within:bg-white">
-          <Search size={12} className="shrink-0 text-slate-400" />
+      <div className="shrink-0 border-b border-[#E4E8E2] px-4 py-2.5">
+        <label className="flex items-center gap-2 rounded-lg border border-[#D3D8D0] bg-[#F3F4F1] px-3 py-2 transition focus-within:border-[#2C6B2F] focus-within:bg-white">
+          <Search size={12} className="shrink-0 text-[#646D67]" />
           <input
             type="text"
             placeholder="Buscar código o nombre..."
             value={q}
             onChange={e => setQ(e.target.value.toLowerCase())}
-            className="min-w-0 flex-1 bg-transparent text-[13px] text-slate-700 placeholder-slate-400 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-[13px] text-[#2F3833] placeholder-[#646D67] focus:outline-none"
           />
         </label>
       </div>
@@ -641,8 +642,8 @@ function ItemsColumn({
       <div className="min-h-0 flex-1 overflow-y-auto">
         {!enabled ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-            <Tag size={28} strokeWidth={1} className="text-slate-200" />
-            <p className="text-[13px] text-slate-300">Seleccioná una clase</p>
+            <Tag size={28} strokeWidth={1} className="text-[#D3D8D0]" />
+            <p className="text-[13px] text-[#B5BCB3]">Seleccioná una clase</p>
           </div>
         ) : isLoading ? (
           <div className="flex h-28 items-center justify-center">
@@ -650,8 +651,8 @@ function ItemsColumn({
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex h-28 flex-col items-center justify-center gap-2">
-            <Search size={22} strokeWidth={1.2} className="text-slate-200" />
-            <p className="text-[13px] text-slate-300">Sin resultados</p>
+            <Search size={22} strokeWidth={1.2} className="text-[#D3D8D0]" />
+            <p className="text-[13px] text-[#B5BCB3]">Sin resultados</p>
           </div>
         ) : filtered.map(row => {
           const isSel = selected?.id === row.id
@@ -662,28 +663,28 @@ function ItemsColumn({
               onDoubleClick={() => { if (!blocked) onNavigate(row) }}
               title="Doble click para ver ficha"
               className={cn(
-                'group relative flex cursor-pointer flex-col gap-1.5 border-b border-gray-50 px-5 py-3 transition-colors duration-100',
-                isSel ? 'bg-[#2C6B2F]/8' : 'hover:bg-[#fafafa]',
+                'group relative flex cursor-pointer flex-col gap-1.5 border-b border-[#E4E8E2] px-5 py-3 transition-colors duration-100',
+                isSel ? 'bg-[#E6EFE6]' : 'hover:bg-[#F6F7F4]',
               )}
             >
-              {isSel && <span className="absolute inset-y-0 left-0 w-0.5 rounded-r bg-[#2C6B2F]" />}
+              {isSel && <span className="absolute inset-y-0 left-0 w-0.5 bg-[#2C6B2F]" />}
               <div className="flex items-start gap-2">
                 <span className={cn(
                   'mt-0.5 shrink-0 rounded-md px-2 py-0.5 font-mono text-[11px] font-bold',
-                  isSel ? 'bg-[#2C6B2F]/12 text-[#2C6B2F]' : 'bg-slate-100 text-slate-500',
+                  isSel ? 'bg-[#2C6B2F]/12 text-[#2C6B2F]' : 'bg-[#EEF0EB] text-[#4B5550]',
                 )}>
                   {row.fullCode}
                 </span>
                 <span className={cn(
                   'min-w-0 flex-1 line-clamp-2 text-[14px] leading-snug',
-                  isSel ? 'font-semibold text-[#1a3d1c]' : 'font-medium text-[#374151]',
+                  isSel ? 'font-semibold text-[#24582A]' : 'font-medium text-[#2F3833]',
                 )}>
                   {row.fullName}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-slate-400">
-                  <span className="font-mono font-semibold text-slate-500">{(row.stockAvailable ?? 0).toFixed(2)}</span>
+                <span className="text-[11px] text-[#646D67]">
+                  <span className="font-mono font-semibold text-[#4B5550]">{(row.stockAvailable ?? 0).toFixed(2)}</span>
                   {row.unitOfMeasure && <> {row.unitOfMeasure}</>}
                 </span>
                 <div className="flex shrink-0 items-center gap-0.5">
@@ -718,7 +719,7 @@ function ItemsColumn({
                     title="Editar ítem"
                     disabled={editingId === row.id || blocked}
                     onClick={e => { e.stopPropagation(); onEdit(row) }}
-                    className={cn(blocked && editingId !== row.id && 'pointer-events-none opacity-40! group-hover:opacity-40!', "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 opacity-0 transition group-hover:opacity-100 hover:bg-[#2C6B2F]/8 hover:text-[#2C6B2F] disabled:opacity-100")}
+                    className={cn(blocked && editingId !== row.id && 'pointer-events-none opacity-40! group-hover:opacity-40!', "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#646D67] opacity-0 transition group-hover:opacity-100 hover:bg-[#2C6B2F]/8 hover:text-[#2C6B2F] disabled:opacity-100")}
                   >
                     {editingId === row.id
                       ? <div className="h-3 w-3 animate-spin rounded-full border-2 border-[#2C6B2F] border-t-transparent" />
@@ -742,7 +743,7 @@ function ItemsColumn({
                       'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition',
                       isSel
                         ? 'border-[#2C6B2F]/20 bg-[#2C6B2F]/10 text-[#2C6B2F]'
-                        : 'border-slate-200 bg-white text-slate-400 opacity-0 group-hover:opacity-100 hover:border-[#2C6B2F]/25 hover:bg-[#2C6B2F]/8 hover:text-[#2C6B2F]',
+                        : 'border-[#D3D8D0] bg-white text-[#646D67] opacity-0 group-hover:opacity-100 hover:border-[#2C6B2F]/25 hover:bg-[#2C6B2F]/8 hover:text-[#2C6B2F]',
                     )}
                   >
                     <ChevronRight size={13} />
@@ -784,8 +785,8 @@ function BatchImportForm({ typeId, typeLabel, onSave, onClose }: {
       <ParentBadge label="Clase" value={typeLabel} />
 
       <FormSection title="Pegá el texto" first>
-        <p className="text-[13px] text-slate-400">
-          Una línea por ítem, formato: <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[12px]">nombre;abreviatura</code>
+        <p className="text-[13px] text-[#646D67]">
+          Una línea por ítem, formato: <code className="rounded-[3px] bg-[#EEF0EB] px-1.5 py-0.5 font-mono text-[12px]">nombre;abreviatura</code>
         </p>
         <textarea
           value={text}
@@ -856,7 +857,7 @@ function RenameForm({ typeId, typeLabel, onSave, onClose }: {
             key={val} type="button" onClick={() => setMode(val)}
             className={cn(
               'h-8 rounded-md px-3 text-[12.5px] font-medium transition',
-              mode === val ? 'bg-[#2C6B2F] text-white' : 'bg-[#F2F4F7] text-[#475467] hover:bg-[#E4E7EC]',
+              mode === val ? 'bg-[#2C6B2F] text-white' : 'bg-[#EEF0EB] text-[#4B5550] hover:bg-[#D3D8D0]',
             )}
           >
             {label}
@@ -899,11 +900,11 @@ function RenameForm({ typeId, typeLabel, onSave, onClose }: {
             />
           </FormField>
           <div className="flex flex-col gap-2.5">
-            <label className="flex items-center gap-2 text-[13.5px] text-[#344054]">
+            <label className="flex items-center gap-2 text-[13.5px] text-[#2F3833]">
               <input type="checkbox" {...registerBatch('applyToNames')} className="h-4 w-4 accent-[#2C6B2F]" />
               Reemplazar en nombres
             </label>
-            <label className="flex items-center gap-2 text-[13.5px] text-[#344054]">
+            <label className="flex items-center gap-2 text-[13.5px] text-[#2F3833]">
               <input type="checkbox" {...registerBatch('applyToAbbreviations')} className="h-4 w-4 accent-[#2C6B2F]" />
               Reemplazar en abreviaturas
             </label>
@@ -960,7 +961,7 @@ function RenameClassesForm({ familyId, familyLabel, onSave, onClose }: {
             key={val} type="button" onClick={() => setMode(val)}
             className={cn(
               'h-8 rounded-md px-3 text-[12.5px] font-medium transition',
-              mode === val ? 'bg-[#2C6B2F] text-white' : 'bg-[#F2F4F7] text-[#475467] hover:bg-[#E4E7EC]',
+              mode === val ? 'bg-[#2C6B2F] text-white' : 'bg-[#EEF0EB] text-[#4B5550] hover:bg-[#D3D8D0]',
             )}
           >
             {label}
@@ -1003,11 +1004,11 @@ function RenameClassesForm({ familyId, familyLabel, onSave, onClose }: {
             />
           </FormField>
           <div className="flex flex-col gap-2.5">
-            <label className="flex items-center gap-2 text-[13.5px] text-[#344054]">
+            <label className="flex items-center gap-2 text-[13.5px] text-[#2F3833]">
               <input type="checkbox" {...registerBatch('applyToNames')} className="h-4 w-4 accent-[#2C6B2F]" />
               Reemplazar en nombres
             </label>
-            <label className="flex items-center gap-2 text-[13.5px] text-[#344054]">
+            <label className="flex items-center gap-2 text-[13.5px] text-[#2F3833]">
               <input type="checkbox" {...registerBatch('applyToAbbreviations')} className="h-4 w-4 accent-[#2C6B2F]" />
               Reemplazar en abreviaturas
             </label>
@@ -1140,7 +1141,7 @@ const SECTION_SHAPE_IMAGES: Record<string, string> = {
 
 function SectionShapeIcon({ id, label }: { id: string; label: string }) {
   const src = SECTION_SHAPE_IMAGES[id]
-  if (!src) return <div className="h-24 w-24 rounded bg-slate-100" />
+  if (!src) return <div className="h-24 w-24 rounded-[3px] bg-[#EEF0EB]" />
   return <img src={src} alt={label} className="h-24 w-24 object-contain" />
 }
 
@@ -1164,17 +1165,17 @@ function SectionCalculator({ onCopy }: { onCopy: (value: number) => void }) {
 
   return (
     <>
-      <p className="mb-2 text-[12px] font-medium text-[#344054]">Cálculo de secciones en Mm2.:</p>
+      <p className="mb-2 text-[12px] font-medium text-[#2F3833]">Cálculo de secciones en Mm2.:</p>
       <div className="grid grid-cols-3 gap-2">
         {SECTION_SHAPES.map(shape => (
           <button
             key={shape.id}
             type="button"
             onClick={() => openShape(shape)}
-            className="flex flex-col items-center gap-2 rounded-lg border border-[#E4E7EC] bg-white p-4 text-center transition hover:border-[#2C6B2F]/40 hover:bg-[#2C6B2F]/5 active:scale-95"
+            className="flex flex-col items-center gap-2 rounded-lg border border-[#D3D8D0] bg-white p-4 text-center transition hover:border-[#2C6B2F]/40 hover:bg-[#2C6B2F]/5 active:scale-95"
           >
             <SectionShapeIcon id={shape.id} label={shape.label} />
-            <span className="text-xs leading-tight text-[#344054]">{shape.label}</span>
+            <span className="text-xs leading-tight text-[#2F3833]">{shape.label}</span>
           </button>
         ))}
       </div>
@@ -1183,36 +1184,36 @@ function SectionCalculator({ onCopy }: { onCopy: (value: number) => void }) {
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm" />
           <Dialog.Content className="fixed left-1/2 top-1/2 z-[60] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-6 shadow-2xl focus:outline-none">
-            <Dialog.Title className="mb-1 text-[16px] font-bold text-[#111827]">
+            <Dialog.Title className="mb-1 text-[16px] font-bold text-[#141A15]">
               Modificar Cantidad en Receta:
             </Dialog.Title>
-            <Dialog.Description className="mb-5 text-[13px] text-[#667085]">
+            <Dialog.Description className="mb-5 text-[13px] text-[#4B5550]">
               {active?.label}
             </Dialog.Description>
 
             <div className="flex flex-col gap-3">
               {active?.paramLabels.map((label, i) => (
                 <div key={i} className="flex items-center gap-3">
-                  <label className="w-28 shrink-0 text-right text-[13px] text-[#344054]">{label}</label>
+                  <label className="w-28 shrink-0 text-right text-[13px] text-[#2F3833]">{label}</label>
                   <input
                     type="number"
                     min="0"
                     step="0.001"
                     value={vals[i] ?? ''}
                     onChange={e => setVals(prev => { const n = [...prev]; n[i] = e.target.value; return n })}
-                    className="flex-1 rounded-lg border border-[#D0D5DD] px-3 py-2 text-[13px] focus:border-[#2C6B2F] focus:outline-none"
+                    className="flex-1 rounded-lg border border-[#D3D8D0] px-3 py-2 text-[13px] focus:border-[#2C6B2F] focus:outline-none"
                     placeholder="0.000"
                   />
-                  <span className="w-8 text-[12px] text-[#667085]">{active?.paramUnits?.[i] ?? 'Mm.'}</span>
+                  <span className="w-8 text-[12px] text-[#4B5550]">{active?.paramUnits?.[i] ?? 'Mm.'}</span>
                 </div>
               ))}
             </div>
 
-            <div className="mt-5 flex items-center gap-3 rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-4 py-3">
-              <span className="text-[12px] font-semibold uppercase tracking-wide text-[#667085]">
+            <div className="mt-5 flex items-center gap-3 rounded-lg border border-[#D3D8D0] bg-[#F6F7F4] px-4 py-3">
+              <span className="text-[12px] font-semibold text-[#4B5550]">
                 {active?.resultLabel ?? 'Sección en Mm2.'}
               </span>
-              <span className="ml-auto font-mono text-[15px] font-bold text-[#111827]">
+              <span className="ml-auto font-mono text-[15px] font-bold text-[#141A15]">
                 {sectionMm2 != null ? sectionMm2.toFixed(3) : '0.000'}
               </span>
             </div>
@@ -1221,7 +1222,7 @@ function SectionCalculator({ onCopy }: { onCopy: (value: number) => void }) {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="h-10 rounded-xl px-5 text-[14px] font-medium text-[#6B7280] hover:bg-[#F3F4F6]"
+                className="h-10 rounded-xl px-5 text-[14px] font-medium text-[#4B5550] hover:bg-[#F6F7F4]"
               >
                 Cancelar
               </button>
@@ -1229,7 +1230,7 @@ function SectionCalculator({ onCopy }: { onCopy: (value: number) => void }) {
                 type="button"
                 disabled={sectionMm2 == null}
                 onClick={() => { if (sectionMm2 != null) { onCopy(sectionMm2); setOpen(false) } }}
-                className="h-10 rounded-xl bg-[#2C6B2F] px-5 text-[14px] font-semibold text-white transition hover:bg-[#245A27] disabled:opacity-40"
+                className="h-10 rounded-xl bg-[#2C6B2F] px-5 text-[14px] font-semibold text-white transition hover:bg-[#24582A] disabled:opacity-40"
               >
                 Copiar Sección
               </button>
@@ -1368,11 +1369,11 @@ function WeightWizardDialog({
   }
 
   const navRow = (back: (() => void) | null, next: { label: string; disabled: boolean; onClick: () => void }) => (
-    <div className="mt-6 flex items-center justify-between border-t border-[#F2F4F7] pt-5">
+    <div className="mt-6 flex items-center justify-between border-t border-[#E4E8E2] pt-5">
       <button
         type="button"
         onClick={back ?? onClose}
-        className="text-[14px] font-medium text-[#667085] transition hover:text-[#344054]"
+        className="text-[14px] font-medium text-[#4B5550] transition hover:text-[#2F3833]"
       >
         {back ? 'Volver' : 'Cancelar'}
       </button>
@@ -1380,7 +1381,7 @@ function WeightWizardDialog({
         type="button"
         disabled={next.disabled}
         onClick={next.onClick}
-        className="flex h-11 items-center justify-center rounded-lg bg-[#2C6B2F] px-6 text-[14px] font-semibold text-white shadow-sm transition hover:bg-[#245A27] active:bg-[#1E4B21] disabled:opacity-50"
+        className="flex h-11 items-center justify-center rounded-lg bg-[#2C6B2F] px-6 text-[14px] font-semibold text-white shadow-sm transition hover:bg-[#24582A] active:bg-[#24582A] disabled:opacity-50"
       >
         {next.label}
       </button>
@@ -1394,7 +1395,7 @@ function WeightWizardDialog({
           {WIZARD_STEPS.slice(1).map((s, i) => (
             <span key={s} className={cn(
               'h-1.5 w-1.5 rounded-full',
-              i < stepIndex - 1 ? 'bg-[#2C6B2F]/40' : i === stepIndex - 1 ? 'bg-[#2C6B2F]' : 'bg-[#E4E7EC]',
+              i < stepIndex - 1 ? 'bg-[#2C6B2F]/40' : i === stepIndex - 1 ? 'bg-[#2C6B2F]' : 'bg-[#D3D8D0]',
             )} />
           ))}
         </div>
@@ -1409,13 +1410,13 @@ function WeightWizardDialog({
             ] as const).map(([val, opt, desc]) => (
               <label key={val} className={cn(
                 'flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition',
-                mode === val ? 'border-[#2C6B2F] bg-[#2C6B2F]/5' : 'border-[#E4E7EC] hover:border-[#D0D5DD]',
+                mode === val ? 'border-[#2C6B2F] bg-[#2C6B2F]/5' : 'border-[#D3D8D0] hover:border-[#D3D8D0]',
               )}>
                 <input type="radio" name="wizGate" checked={mode === val} onChange={() => setMode(val)}
                   className="mt-0.5 h-4 w-4 accent-[#2C6B2F]" />
                 <div>
-                  <div className="text-[13.5px] font-semibold text-[#101828]">{opt}</div>
-                  <div className="mt-0.5 text-[12px] text-[#667085]">{desc}</div>
+                  <div className="text-[13.5px] font-semibold text-[#141A15]">{opt}</div>
+                  <div className="mt-0.5 text-[12px] text-[#4B5550]">{desc}</div>
                 </div>
               </label>
             ))}
@@ -1433,7 +1434,7 @@ function WeightWizardDialog({
               placeholder="0,00000000"
               className={cn(inputBase, 'w-[220px]')}
             />
-            <span className="text-[12px] text-[#667085]">(Indicar Peso Específico En Kg./M3.)</span>
+            <span className="text-[12px] text-[#4B5550]">(Indicar Peso Específico En Kg./M3.)</span>
           </div>
           {navRow(() => setStep('gate'), { label: 'Continuar', disabled: !coefValue, onClick: () => setStep('dimension') })}
         </>
@@ -1448,7 +1449,7 @@ function WeightWizardDialog({
                   <label key={val} className="flex cursor-pointer items-start gap-2.5">
                     <input type="radio" name="wizDim" checked={dimMode === val} onChange={() => selectDimMode(val)}
                       className="mt-0.5 h-4 w-4 accent-[#2C6B2F]" />
-                    <span className="text-[12px] text-[#344054]">{desc}</span>
+                    <span className="text-[12px] text-[#2F3833]">{desc}</span>
                   </label>
                 ))}
               </div>
@@ -1463,7 +1464,7 @@ function WeightWizardDialog({
                 </div>
               )}
             </div>
-            <div className="rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] p-3.5 text-[11.5px] leading-relaxed text-[#667085]">
+            <div className="rounded-lg border border-[#D3D8D0] bg-[#F6F7F4] p-3.5 text-[11.5px] leading-relaxed text-[#4B5550]">
               {dimMode ? DIM_HELP_TEXT[dimMode] : 'Elegí una de las 3 opciones para ver el detalle.'}
               {dimMode && DIM_LEGACY_TEXT[dimMode].map((p, i) => (
                 <p key={i} className="mt-2.5">{p}</p>
@@ -1476,17 +1477,17 @@ function WeightWizardDialog({
 
       {step === 'constante' && dimMode && (
         <>
-          <label className="mb-1 block text-[12.5px] font-semibold text-[#344054]">Factor Dimensional Constante:</label>
-          <p className="mb-2.5 text-[11.5px] text-[#98A2B3]">{CONST_LABEL[dimMode]}</p>
+          <label className="mb-1 block text-[12.5px] font-semibold text-[#2F3833]">Factor Dimensional Constante:</label>
+          <p className="mb-2.5 text-[11.5px] text-[#646D67]">{CONST_LABEL[dimMode]}</p>
           <input
             type="number" step="0.00000001" value={constante}
             disabled={dimMode === 'Mm3.'}
             onChange={e => setConstante(e.target.value)}
             placeholder="0,00000000"
-            className={cn(inputBase, 'w-[220px]', dimMode === 'Mm3.' && 'cursor-not-allowed bg-[#F2F4F7] text-[#98A2B3]')}
+            className={cn(inputBase, 'w-[220px]', dimMode === 'Mm3.' && 'cursor-not-allowed bg-[#EEF0EB] text-[#646D67]')}
           />
           {dimMode === 'Mm3.' && (
-            <p className="mt-1.5 text-[11.5px] text-[#98A2B3]">
+            <p className="mt-1.5 text-[11.5px] text-[#646D67]">
               Al no existir una dimensión fija (son 3), el Sistema fija este valor en 1 para luego factorizar las 3 dimensiones del cuerpo o recipiente en el último paso.
             </p>
           )}
@@ -1689,7 +1690,7 @@ function ItemClassForm({ item, template, familyId, familyLabel, segmentCode, exi
             <button
               type="button"
               onClick={handleValidate}
-              className="h-8 shrink-0 rounded-md border border-[#D0D5DD] px-3 text-[12.5px] font-medium text-[#344054] transition hover:border-[#2C6B2F] hover:text-[#2C6B2F]"
+              className="h-8 shrink-0 rounded-md border border-[#D3D8D0] px-3 text-[12.5px] font-medium text-[#2F3833] transition hover:border-[#2C6B2F] hover:text-[#2C6B2F]"
             >
               Validar
             </button>
@@ -1704,7 +1705,7 @@ function ItemClassForm({ item, template, familyId, familyLabel, segmentCode, exi
 
       <FormSection title="Datos para pesos calculados">
         {unitSegment ? (
-          <div className="rounded-lg border border-[#E4E7EC] bg-[#FAFAFA] p-4">
+          <div className="rounded-lg border border-[#D3D8D0] bg-[#F6F7F4] p-4">
             <div className="flex items-center gap-4">
               <button
                 type="button"
@@ -1714,23 +1715,23 @@ function ItemClassForm({ item, template, familyId, familyLabel, segmentCode, exi
               >
                 Métodos Peso Calculado
               </button>
-              <span className="text-[12.5px] text-[#98A2B3]">
+              <span className="text-[12.5px] text-[#646D67]">
                 {preservedUnitConfig ? (hasStoredConfig ? 'Configuración existente — sólo lectura' : 'Sin método de peso') : 'Kg./Und — peso por unidad'}
               </span>
             </div>
-            <p className="mt-3 text-[12.5px] text-[#667085]">
+            <p className="mt-3 text-[12.5px] text-[#4B5550]">
               {preservedUnitConfig
                 ? 'El método de peso de una clase existente de este segmento no se modifica desde acá.'
                 : 'Los ítems de este segmento se adquieren y consumen por unidad, sin cálculo de peso: coef. 1 × factor 1. El valor que se cargue en cada ítem es su peso por unidad.'}
             </p>
             {preservedUnitConfig && hasStoredConfig && (
-              <p className="mt-2 font-mono text-[12.5px] text-[#344054]">
+              <p className="mt-2 font-mono text-[12.5px] text-[#2F3833]">
                 {manualWeight ? 'Peso manual por ítem' : `${weightMethod} · coef. ${specificWeight || '—'} · factor ${nominalDimension || '—'}`}
               </p>
             )}
           </div>
         ) : (
-        <div className="rounded-lg border border-[#E4E7EC] bg-[#FAFAFA] p-4">
+        <div className="rounded-lg border border-[#D3D8D0] bg-[#F6F7F4] p-4">
           <div className="flex items-center gap-4">
             <button
               type="button"
@@ -1738,35 +1739,35 @@ function ItemClassForm({ item, template, familyId, familyLabel, segmentCode, exi
               onClick={() => setWeightWizardOpen(true)}
               title={!validated ? 'Validá el nombre y la abreviatura primero' : undefined}
               className={cn(
-                'h-10 shrink-0 rounded-lg bg-[#2C6B2F] px-4 text-[13px] font-semibold text-white transition hover:bg-[#245A27] active:bg-[#1E4B21]',
+                'h-10 shrink-0 rounded-lg bg-[#2C6B2F] px-4 text-[13px] font-semibold text-white transition hover:bg-[#24582A] active:bg-[#24582A]',
                 !validated && 'cursor-not-allowed opacity-40 hover:bg-[#2C6B2F] active:bg-[#2C6B2F]',
               )}
             >
               Métodos Peso Calculado
             </button>
             {!manualWeight && !weightMethod && (
-              <span className="text-[12.5px] text-[#98A2B3]">Sin configurar todavía</span>
+              <span className="text-[12.5px] text-[#646D67]">Sin configurar todavía</span>
             )}
             {manualWeight && (
-              <span className="text-[12.5px] text-[#98A2B3]">Peso manual por ítem</span>
+              <span className="text-[12.5px] text-[#646D67]">Peso manual por ítem</span>
             )}
           </div>
 
           {!manualWeight && weightMethod && (
-            <div className="mt-4 flex flex-col gap-3 border-t border-[#E4E7EC] pt-4">
+            <div className="mt-4 flex flex-col gap-3 border-t border-[#D3D8D0] pt-4">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-[12.5px] font-semibold text-[#344054]">Coef. Especif.:</span>
-                <span className="rounded border border-[#D0D5DD] bg-white px-2.5 py-1 font-mono text-[13px] text-[#101828]">
+                <span className="text-[12.5px] font-semibold text-[#2F3833]">Coef. Especif.:</span>
+                <span className="rounded-[3px] border border-[#D3D8D0] bg-white px-2.5 py-1 font-mono text-[13px] text-[#141A15]">
                   {specificWeight ? Number(specificWeight).toFixed(8).replace('.', ',') : '—'}
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#1A1A1A]">
+                <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#141A15]">
                   <span className="inline-block h-[13px] w-[13px] rounded-sm bg-[#2C6B2F]" />
                   Kg./M3.
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-[12.5px] font-semibold text-[#344054]">Factor Dimensional Constante:</span>
-                <span className="rounded border border-[#D0D5DD] bg-white px-2.5 py-1 font-mono text-[13px] text-[#101828]">
+                <span className="text-[12.5px] font-semibold text-[#2F3833]">Factor Dimensional Constante:</span>
+                <span className="rounded-[3px] border border-[#D3D8D0] bg-white px-2.5 py-1 font-mono text-[13px] text-[#141A15]">
                   {nominalDimension ? Number(nominalDimension).toFixed(8).replace('.', ',') : '—'}
                 </span>
                 <div className="flex gap-3">
@@ -1776,8 +1777,8 @@ function ItemClassForm({ item, template, familyId, familyLabel, segmentCode, exi
                       className={cn(
                         'text-[12px]',
                         DIM_CROSS_MAP[weightMethod as DimMode] === k
-                          ? 'font-semibold text-[#1A1A1A]'
-                          : 'text-[#98A2B3]',
+                          ? 'font-semibold text-[#141A15]'
+                          : 'text-[#646D67]',
                       )}
                     >
                       {k}
@@ -1821,7 +1822,7 @@ function ItemClassForm({ item, template, familyId, familyLabel, segmentCode, exi
         <FormSection title="Materia prima por defecto">
           <FormField label="Material" optional helper="Se pre-carga al crear ítems de esta clase">
             <div className="relative">
-              <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#98A2B3]" />
+              <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#646D67]" />
               <input
                 value={matSearch}
                 onChange={e => handleMatSearch(e.target.value)}
@@ -1830,7 +1831,7 @@ function ItemClassForm({ item, template, familyId, familyLabel, segmentCode, exi
                 placeholder="Buscar materia prima..."
               />
               {showMatDrop && matResults.length > 0 && (
-                <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-xl border border-[#E4E7EC] bg-white shadow-xl">
+                <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-xl border border-[#D3D8D0] bg-white shadow-xl">
                   {matResults.slice(0, 8).map(r => (
                     <button key={r.fullCode} type="button"
                       onClick={() => {
@@ -1839,10 +1840,10 @@ function ItemClassForm({ item, template, familyId, familyLabel, segmentCode, exi
                         setMatSearch(`${r.fullCode} — ${r.fullName}`)
                         setShowMatDrop(false)
                       }}
-                      className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-[#F9FAFB]"
+                      className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-[#F6F7F4]"
                     >
-                      <span className="shrink-0 font-mono text-[12px] text-[#667085]">{r.fullCode}</span>
-                      <span className="text-[14px] text-[#101828]">{r.fullName}</span>
+                      <span className="shrink-0 font-mono text-[12px] text-[#4B5550]">{r.fullCode}</span>
+                      <span className="text-[14px] text-[#141A15]">{r.fullName}</span>
                     </button>
                   ))}
                 </div>
@@ -1885,8 +1886,8 @@ function BatchFamilyImportForm({ segmentId, segmentLabel, onSave, onClose }: {
       <ParentBadge label="Segmento" value={segmentLabel} />
 
       <FormSection title="Pegá el texto" first>
-        <p className="text-[13px] text-slate-400">
-          Una línea por familia, formato: <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[12px]">nombre;abreviatura</code>
+        <p className="text-[13px] text-[#646D67]">
+          Una línea por familia, formato: <code className="rounded-[3px] bg-[#EEF0EB] px-1.5 py-0.5 font-mono text-[12px]">nombre;abreviatura</code>
         </p>
         <textarea
           value={text}
@@ -1944,8 +1945,8 @@ function BatchClassImportForm({ familyId, familyLabel, onSave, onClose }: {
       <ParentBadge label="Familia" value={familyLabel} />
 
       <FormSection title="Pegá el texto" first>
-        <p className="text-[13px] text-slate-400">
-          Una línea por clase, formato: <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[12px]">nombre;abreviatura</code>
+        <p className="text-[13px] text-[#646D67]">
+          Una línea por clase, formato: <code className="rounded-[3px] bg-[#EEF0EB] px-1.5 py-0.5 font-mono text-[12px]">nombre;abreviatura</code>
         </p>
         <textarea
           value={text}
@@ -2051,11 +2052,11 @@ function ImportClassesForm({ targetFamilyId, targetFamilyLabel, onSave, onClose 
       <ParentBadge label="Familia destino" value={targetFamilyLabel} />
 
       <FormSection title="Familia origen" first>
-        <p className="text-[13px] text-slate-400">
+        <p className="text-[13px] text-[#646D67]">
           Elegí la familia de la que querés traer clases hacia <strong>{targetFamilyLabel}</strong>.
         </p>
         <div className="relative">
-          <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#98A2B3]" />
+          <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#646D67]" />
           <input
             value={source ? `${source.code} — ${source.name}` : searchText}
             onChange={e => { setSearchText(e.target.value); selectSource(null) }}
@@ -2064,14 +2065,14 @@ function ImportClassesForm({ targetFamilyId, targetFamilyLabel, onSave, onClose 
             placeholder="Buscar familia origen..."
           />
           {showDrop && results.length > 0 && (
-            <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-xl border border-[#E4E7EC] bg-white shadow-xl">
+            <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-xl border border-[#D3D8D0] bg-white shadow-xl">
               {results.map(f => (
                 <button key={f.id} type="button"
                   onClick={() => selectSource(f)}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-[#F9FAFB]"
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-[#F6F7F4]"
                 >
-                  <span className="shrink-0 font-mono text-[12px] text-[#667085]">{f.code}</span>
-                  <span className="text-[14px] text-[#101828]">{f.name}</span>
+                  <span className="shrink-0 font-mono text-[12px] text-[#4B5550]">{f.code}</span>
+                  <span className="text-[14px] text-[#141A15]">{f.name}</span>
                 </button>
               ))}
             </div>
@@ -2086,19 +2087,19 @@ function ImportClassesForm({ targetFamilyId, targetFamilyLabel, onSave, onClose 
               <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#2C6B2F] border-t-transparent" />
             </div>
           ) : sourceClasses.length === 0 ? (
-            <p className="py-3 text-center text-[13px] text-slate-400">
+            <p className="py-3 text-center text-[13px] text-[#646D67]">
               {source.name} no tiene clases para importar.
             </p>
           ) : (
             <>
-              <label className="flex cursor-pointer items-center gap-2.5 border-b border-[#E4E7EC] pb-3">
+              <label className="flex cursor-pointer items-center gap-2.5 border-b border-[#D3D8D0] pb-3">
                 <input
                   type="checkbox"
                   checked={allChecked}
                   onChange={toggleAll}
                   className="h-4 w-4 accent-[#2C6B2F]"
                 />
-                <span className="text-[13px] font-semibold text-[#344054]">
+                <span className="text-[13px] font-semibold text-[#2F3833]">
                   Seleccionar todas ({sourceClasses.length})
                 </span>
               </label>
@@ -2106,7 +2107,7 @@ function ImportClassesForm({ targetFamilyId, targetFamilyLabel, onSave, onClose 
                 {sourceClasses.map(c => (
                   <label
                     key={c.id}
-                    className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-[#F9FAFB]"
+                    className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-[#F6F7F4]"
                   >
                     <input
                       type="checkbox"
@@ -2114,8 +2115,8 @@ function ImportClassesForm({ targetFamilyId, targetFamilyLabel, onSave, onClose 
                       onChange={() => toggle(c.id)}
                       className="h-4 w-4 shrink-0 accent-[#2C6B2F]"
                     />
-                    <span className="shrink-0 font-mono text-[11px] font-bold text-slate-500">{c.code}</span>
-                    <span className="min-w-0 flex-1 truncate text-[14px] text-[#101828]">{c.name}</span>
+                    <span className="shrink-0 font-mono text-[11px] font-bold text-[#4B5550]">{c.code}</span>
+                    <span className="min-w-0 flex-1 truncate text-[14px] text-[#141A15]">{c.name}</span>
                   </label>
                 ))}
               </div>
@@ -2290,7 +2291,7 @@ export function CodificacionPage() {
   }
 
   const crumbs = [
-    'Codificacion',
+    'Codificación',
     selSeg   && `${selSeg.code} — ${selSeg.name}`,
     selFam   && `${selFam.code} — ${selFam.name}`,
     selClass && `${selClass.code} — ${selClass.name}`,
@@ -2319,42 +2320,17 @@ export function CodificacionPage() {
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#f7f8fa]">
+    <div className="flex h-full flex-col overflow-hidden bg-[#F3F4F1]">
 
-      <header className="relative flex h-12 shrink-0 items-center border-b border-gray-200 bg-white px-6">
-        <span className="absolute inset-x-0 top-0 h-[3px] bg-[#2C6B2F]" />
-        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
-          {crumbs.map((part, i) => (
-            <span key={i} className="flex shrink-0 items-center gap-1">
-              {i > 0 && <span className="text-slate-300">/</span>}
-              <span className={cn(
-                'text-sm',
-                i === crumbs.length - 1 ? 'font-semibold text-[#2C6B2F]' : 'text-slate-400',
-              )}>
-                {part}
-              </span>
-            </span>
-          ))}
-        </div>
-        <div className="ml-4 flex shrink-0 items-center">
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2C6B2F]/10 text-[#2C6B2F]">
-            <User size={14} />
-          </div>
-        </div>
-      </header>
-
-      <div className="flex shrink-0 items-center gap-4 px-6 py-4">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#2C6B2F]/10">
-          <Layers size={20} className="text-[#2C6B2F]" />
-        </div>
-        <div>
-          <h1 className="text-[22px] font-bold tracking-tight text-[#111827]">Codificación</h1>
-          <p className="mt-0.5 text-[13px] text-slate-400">Catálogo de artículos — jerarquía de 4 niveles</p>
-        </div>
-      </div>
+      <PageHeader
+        className="mb-4"
+        kicker={crumbs.length > 1 ? crumbs.slice(1).join(' / ') : 'Catálogo'}
+        title="Codificación"
+        help="Catálogo de artículos — jerarquía de 4 niveles"
+      />
 
       {editLoadErr && <div className="mx-6 mb-3"><ErrorBanner message={editLoadErr} /></div>}
-      <div className="mx-6 mb-6 flex min-h-0 flex-1 overflow-x-auto overflow-y-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="mx-6 mb-6 flex min-h-0 flex-1 overflow-x-auto overflow-y-hidden rounded-xl border border-[#D3D8D0] bg-white shadow-sm">
         <div className="flex h-full w-full">
 
           <CatalogColumn

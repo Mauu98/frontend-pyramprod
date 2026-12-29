@@ -16,7 +16,7 @@ export function ItemReportsSelector({ item }: { item: ItemIndexEntry | null }) {
   const go = (target: ReportTarget, id: number) => {
     if (target === 'destinos') void navigate({ to: '/app/formulas', search: { itemId: id } })
     else if (target === 'quotations') void navigate({ to: '/app/purchasing', search: { itemId: id } })
-    else void navigate({ to: '/app/catalog/items/$itemId', params: { itemId: String(id) }, hash: 'historial' })
+    else void navigate({ to: '/app/catalog/items/$itemId', params: { itemId: String(id) }, search: { from: 'buscador' }, hash: 'historial' })
   }
 
   const view = () => {
@@ -29,7 +29,7 @@ export function ItemReportsSelector({ item }: { item: ItemIndexEntry | null }) {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-0.5">
-        <label htmlFor="buscador-reports" className="text-[12px] font-semibold text-[#475467]">Informes</label>
+        <label htmlFor="buscador-reports" className="text-[12px] font-semibold text-[#4B5550]">Informes</label>
         <HelpTip text={REPORTS_HELP} label="Ayuda: informes" placement="above" />
       </div>
       <div className="flex gap-2">
@@ -37,7 +37,7 @@ export function ItemReportsSelector({ item }: { item: ItemIndexEntry | null }) {
           id="buscador-reports"
           value={report}
           onChange={e => setReport(e.target.value)}
-          className="h-10 min-w-0 flex-1 rounded-lg border border-[#D0D5DD] bg-white px-2.5 text-[14px] text-[#101828]"
+          className="h-10 min-w-0 flex-1 rounded-lg border border-[#D3D8D0] bg-white px-2.5 text-[14px] text-[#141A15]"
         >
           {REPORT_OPTIONS.map(o => (
             <option key={o.label} value={o.label} disabled={o.target === null}>
@@ -48,7 +48,7 @@ export function ItemReportsSelector({ item }: { item: ItemIndexEntry | null }) {
         <button
           type="button"
           onClick={view}
-          className="h-10 rounded-lg border border-[#D0D5DD] bg-white px-4 text-[13px] font-semibold text-[#344054] transition hover:bg-[#F9FAFB]"
+          className="h-10 rounded-lg border border-[#D3D8D0] bg-white px-4 text-[13px] font-semibold text-[#2F3833] transition hover:bg-[#F6F7F4]"
         >
           Ver
         </button>

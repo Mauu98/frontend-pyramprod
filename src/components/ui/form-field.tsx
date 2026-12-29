@@ -28,11 +28,11 @@ export function FormField({
 }) {
   return (
     <div className={cn('flex flex-col gap-1', className)}>
-      <label className="flex items-center text-[12.5px] font-medium text-[#667085]">
+      <label className="flex items-center text-[12px] font-semibold text-[#2F3833]">
         {label}
         {required && <span className="ml-1 text-red-500">*</span>}
         {optional && (
-          <span className="ml-2 text-[13px] font-normal text-[#98A2B3]">opcional</span>
+          <span className="ml-2 text-[13px] font-normal text-[#646D67]">opcional</span>
         )}
         {labelExtra}
       </label>
@@ -45,7 +45,7 @@ export function FormField({
           {typeof error === 'string' ? error : 'Campo requerido'}
         </p>
       ) : helper ? (
-        <p className="text-[13px] leading-relaxed text-[#98A2B3]">{helper}</p>
+        <p className="text-[13px] leading-relaxed text-[#646D67]">{helper}</p>
       ) : null}
     </div>
   )
@@ -64,7 +64,7 @@ export function FormSection({
   return (
     <div className={cn(!first && 'pt-1')}>
       {title && (
-        <p className="mb-2.5 text-[12px] font-semibold text-[#667085]">
+        <p className="mb-2.5 text-[12px] font-semibold text-[#4B5550]">
           {title}
         </p>
       )}
@@ -113,7 +113,7 @@ export function FormActions({
       <button
         type="button"
         onClick={onClose}
-        className="shrink-0 rounded-lg border border-[#E4E7EC] bg-white px-4 py-2 text-[13px] font-semibold text-[#101828] transition hover:bg-[#F9FAFB]"
+        className="shrink-0 rounded-lg border border-[#D3D8D0] bg-white px-4 py-2 text-[13px] font-semibold text-[#141A15] transition hover:bg-[#F6F7F4]"
       >
         Cancelar
       </button>
@@ -121,7 +121,7 @@ export function FormActions({
         type="submit"
         form={formId ?? undefined}
         disabled={pending}
-        className="flex items-center justify-center gap-2 rounded-lg bg-[#2C6B2F] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#245A27] active:bg-[#1E4B21] disabled:opacity-50"
+        className="flex items-center justify-center gap-2 rounded-lg bg-[#2C6B2F] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#24582A] active:bg-[#24582A] disabled:opacity-50"
       >
         {pending ? (
           <>
@@ -157,7 +157,7 @@ export function FormActions({
     <>
       <span ref={marker} hidden />
       {footerSlot === undefined && (
-        <div className="sticky -bottom-5 -mx-6 -mb-5 mt-5 flex items-center justify-end gap-2 border-t border-[#E4E7EC] bg-white px-6 pb-4 pt-3">
+        <div className="sticky -bottom-5 -mx-6 -mb-5 mt-5 flex items-center justify-end gap-2 border-t border-[#D3D8D0] bg-white px-6 pb-4 pt-3">
           {buttons}
         </div>
       )}
@@ -168,9 +168,9 @@ export function FormActions({
 /** Read-only parent context badge */
 export function ParentBadge({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-4 py-3.5">
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#98A2B3]">{label}</p>
-      <p className="mt-1 text-[15px] font-semibold text-[#101828]">{value}</p>
+    <div className="rounded-lg border border-[#D3D8D0] bg-[#F6F7F4] px-4 py-3.5">
+      <p className="text-[12px] font-semibold text-[#4B5550]">{label}</p>
+      <p className="mt-1 text-[15px] font-semibold text-[#141A15]">{value}</p>
     </div>
   )
 }

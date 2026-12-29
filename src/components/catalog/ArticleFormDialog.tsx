@@ -248,7 +248,7 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
   const factorLocked = !freeUnits && prov === DEFAULT_UNIT && cons === DEFAULT_UNIT
 
   const badge = unitsMissing
-    ? { text: 'Elegí ambas unidades', cls: 'bg-[#F2F4F7] text-[#667085]' }
+    ? { text: 'Elegí ambas unidades', cls: 'bg-[#EEF0EB] text-[#4B5550]' }
     : !(factorNum > 0)
       ? { text: 'Sin equivalencia: completala', cls: 'bg-[#FEF0C7] text-[#93370D]' }
       : isManual
@@ -365,7 +365,7 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
         <div className="grid grid-cols-[140px_1fr_200px] gap-4">
           <FormField label="Código">
             <input readOnly value={item?.fullCode ?? ''} placeholder="Automático" title="Se asigna al crear"
-              className={cn(inputBase, 'bg-[#f7f8fa] font-mono text-[14px] font-bold text-[#475467] placeholder:font-sans placeholder:font-normal')} />
+              className={cn(inputBase, 'bg-[#F3F4F1] font-mono text-[14px] font-bold text-[#4B5550] placeholder:font-sans placeholder:font-normal')} />
           </FormField>
           <FormField label="Nombre" required helper="Máx. 65 caracteres">
             <input value={name} maxLength={65} onChange={e => setName(e.target.value)} className={inputBase} />
@@ -390,20 +390,20 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
           </FormField>
         ) : (
           <>
-            {method && <p className="text-[13px] text-[#667085]">{DIM_HELP[method]}</p>}
+            {method && <p className="text-[13px] text-[#4B5550]">{DIM_HELP[method]}</p>}
             <div className="flex flex-wrap items-end gap-4">
               {method && BOX_LABELS[method].slice(0, boxes).map((label, i) => (
                 <FormField key={label} label={label} className="w-[190px]">
                   <div className="flex items-center gap-2">
                     <input type="number" step="any" min="0" value={dims[i] ?? ''} placeholder="0"
                       onChange={e => setDim(i, e.target.value)} className={inputBase} />
-                    {dimUnit && <span className="shrink-0 text-[14px] font-semibold text-[#475467]">Mm.</span>}
+                    {dimUnit && <span className="shrink-0 text-[14px] font-semibold text-[#4B5550]">Mm.</span>}
                   </div>
                 </FormField>
               ))}
               {showFixed && (
                 <FormField label="Fija en la clase" className="w-[220px]">
-                  <div className="flex h-12 items-center rounded-lg border border-dashed border-[#D0D5DD] bg-[#f7f8fa] px-4 text-[13px] text-[#667085]">
+                  <div className="flex h-12 items-center rounded-lg border border-dashed border-[#D3D8D0] bg-[#F3F4F1] px-4 text-[13px] text-[#4B5550]">
                     {fixedLabel}
                   </div>
                 </FormField>
@@ -417,16 +417,16 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
           </>
         )}
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-[10px] border border-[#2C6B2F]/30 bg-[#2C6B2F]/5 px-4 py-3">
-            <div className="text-[12px] text-[#475467]">Peso calculado</div>
-            <div className="mt-0.5 text-[20px] font-bold text-[#1a3d1c]">{weight != null ? fmt(weight, 6) : '—'} Kg.</div>
-            {method && !manualWeight && <div className="mt-0.5 text-[12px] text-[#667085]">{weightFormula(itemClass, method)}</div>}
+          <div className="rounded-[3px] border border-[#2C6B2F]/30 bg-[#2C6B2F]/5 px-4 py-3">
+            <div className="text-[12px] text-[#4B5550]">Peso calculado</div>
+            <div className="mt-0.5 text-[20px] font-bold text-[#24582A]">{weight != null ? fmt(weight, 6) : '—'} Kg.</div>
+            {method && !manualWeight && <div className="mt-0.5 text-[12px] text-[#4B5550]">{weightFormula(itemClass, method)}</div>}
           </div>
           {dimUnit && (
-            <div className="rounded-[10px] border border-[#E4E7EC] bg-[#f7f8fa] px-4 py-3">
-              <div className="text-[12px] text-[#475467]">1 Item equivale a</div>
-              <div className="mt-0.5 text-[20px] font-bold text-[#101828]">{fmt(dimProduct ?? 0, 5)} {dimUnit}</div>
-              <div className="mt-0.5 text-[12px] text-[#667085]">Producto de las dimensiones</div>
+            <div className="rounded-[3px] border border-[#D3D8D0] bg-[#F3F4F1] px-4 py-3">
+              <div className="text-[12px] text-[#4B5550]">1 Item equivale a</div>
+              <div className="mt-0.5 text-[20px] font-bold text-[#141A15]">{fmt(dimProduct ?? 0, 5)} {dimUnit}</div>
+              <div className="mt-0.5 text-[12px] text-[#4B5550]">Producto de las dimensiones</div>
             </div>
           )}
         </div>
@@ -448,7 +448,7 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
           </FormField>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="whitespace-nowrap text-[15px] text-[#344054]">1 <strong>{prov || '[Provisión]'}</strong> equivale a:</span>
+          <span className="whitespace-nowrap text-[15px] text-[#2F3833]">1 <strong>{prov || '[Provisión]'}</strong> equivale a:</span>
           <input type="number" step="any" min="0" value={factorText}
             disabled={unitsMissing || factorLocked}
             aria-label="Equivalencia entre unidades"
@@ -456,9 +456,9 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
             // A box left empty is not an override: on leaving it, fall back to the calculated factor, otherwise
             // the empty value sticks for the pair and hides the factor once the dimensions arrive.
             onBlur={e => { if (isManual && e.target.value.trim() === '') setManual(null) }}
-            className={cn(inputBase, 'w-[200px] disabled:bg-[#f7f8fa] disabled:text-[#475467]')} />
-          <strong className="text-[15px] text-[#344054]">{cons || '[Consumo]'}</strong>
-          <span className={cn('rounded-full px-2.5 py-1 text-[12px] font-semibold', badge.cls)}>{badge.text}</span>
+            className={cn(inputBase, 'w-[200px] disabled:bg-[#F3F4F1] disabled:text-[#4B5550]')} />
+          <strong className="text-[15px] text-[#2F3833]">{cons || '[Consumo]'}</strong>
+          <span className={cn('rounded-[2px] px-2.5 py-1 text-[12px] font-semibold', badge.cls)}>{badge.text}</span>
           {isManual && computed != null && !factorLocked && (
             <button type="button" onClick={() => setManual(null)}
               className="text-[13px] font-medium text-[#2C6B2F] hover:underline">
@@ -470,16 +470,16 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
 
       <FormSection title="Descripción final">
         <div className="flex flex-wrap gap-7">
-          <label className="flex cursor-pointer items-center gap-2.5 text-[14px] text-[#344054]">
+          <label className="flex cursor-pointer items-center gap-2.5 text-[14px] text-[#2F3833]">
             <input type="radio" name="show-weight" checked={showWeight} onChange={() => setShowWeight(true)} />
             Mostrar peso en descripción final
           </label>
-          <label className="flex cursor-pointer items-center gap-2.5 text-[14px] text-[#344054]">
+          <label className="flex cursor-pointer items-center gap-2.5 text-[14px] text-[#2F3833]">
             <input type="radio" name="show-weight" checked={!showWeight} onChange={() => setShowWeight(false)} />
             No mostrar peso en descripción final
           </label>
         </div>
-        <div className="rounded-[10px] border border-[#2C6B2F]/30 bg-[#2C6B2F]/5 px-4 py-2.5 text-[15px] font-semibold text-[#1a3d1c]">
+        <div className="rounded-[3px] border border-[#2C6B2F]/30 bg-[#2C6B2F]/5 px-4 py-2.5 text-[15px] font-semibold text-[#24582A]">
           {previewName || '—'}
         </div>
       </FormSection>
@@ -488,16 +488,16 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
 
       {footerSlot && createPortal(
         <>
-          <span className="text-[12.5px] text-[#667085]">
+          <span className="text-[12.5px] text-[#4B5550]">
             {!canSubmit && `Completá nombre, ${isEdit ? '' : 'abreviatura, '}ambas unidades y una equivalencia mayor que cero para habilitar el botón.`}
           </span>
           <div className="flex shrink-0 gap-2">
             <button type="button" onClick={onClose}
-              className="rounded-lg border border-[#E4E7EC] bg-white px-4 py-2 text-[13px] font-semibold text-[#101828] transition hover:bg-[#F9FAFB]">
+              className="rounded-lg border border-[#D3D8D0] bg-white px-4 py-2 text-[13px] font-semibold text-[#141A15] transition hover:bg-[#F6F7F4]">
               Cancelar
             </button>
             <button type="button" disabled={!canSubmit || save.isPending} onClick={() => setConfirmOpen(true)}
-              className="rounded-lg bg-[#2C6B2F] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#245A27] disabled:cursor-not-allowed disabled:opacity-50">
+              className="rounded-lg bg-[#2C6B2F] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#24582A] disabled:cursor-not-allowed disabled:opacity-50">
               {isEdit ? 'Guardar' : 'Crear artículo'}
             </button>
           </div>
@@ -512,7 +512,7 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
         description={(
           <span className="flex flex-col gap-3">
             <span>Confirme con la mayor certeza decimal posible si efectivamente para este material se cumple que:</span>
-            <span className="font-mono text-[15px] font-bold text-[#101828]">
+            <span className="font-mono text-[15px] font-bold text-[#141A15]">
               1 [{prov}] = {fmt(factorNum || 0, 8)} [{cons}]
             </span>
             <span>La incorrecta estipulación de este dato puede acarrear errores graves en el cálculo de requerimiento de materiales.</span>

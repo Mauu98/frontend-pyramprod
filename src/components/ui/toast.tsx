@@ -27,7 +27,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={t.id}
             duration={t.durationMs ?? DEFAULT_DURATION_MS}
             onOpenChange={open => !open && dismiss(t.id)}
-            className="flex max-w-[320px] items-center gap-2.5 rounded-[10px] bg-[#101828] px-3.5 py-2.5 text-[13px] text-white shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)]"
+            className="flex max-w-[320px] items-center gap-2.5 rounded-[3px] bg-[#141A15] px-3.5 py-2.5 text-[13px] text-white shadow-xl"
           >
             <span
               aria-hidden="true"
