@@ -237,7 +237,7 @@
   "WAREHOUSE_VALUE_DUPLICATE": "Ya existe {{code}} en {{level}}.",
   "WAREHOUSE_VALUE_IN_USE": "No se puede eliminar {{code}} ({{level}}): lo usan {{count}} artículo(s) en sus ubicaciones.",
   "ITEM_CURRENCY_INVALID": "La moneda {{currency}} no es válida.",
-  "LOCATION_INVALID_FORMAT": "La ubicación {{value}} no tiene un formato válido (ejemplo: S1-Z1-E1-F1-C1).",
+  "LOCATION_INVALID_FORMAT": "La ubicación {{value}} tiene caracteres que no se pueden guardar.",
   "LOCATION_UNKNOWN_VALUE": "La ubicación {{value}} usa {{code}} ({{level}}): los números van del 1 al {{max}}; para usar otro, cargalo en Ubicaciones de planta.",
   "LOCATION_TOO_MANY": "Un artículo puede tener hasta {{max}} ubicaciones.",
   "LOCATION_TOO_LONG": "Cada ubicación puede tener hasta {{max}} caracteres.",

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { translateApiError } from '@/lib/api-error'
@@ -10,6 +10,8 @@ import { LAYOUT_LEVELS, levelOptions, parsePosition } from '@/lib/warehouse-layo
 import type { ItemDetail } from '@/types/api.types'
 
 const SAVED_TOAST_MS = 3000
+/** Same limit the API enforces per location. */
+const MAX_LOCATION_LENGTH = 60
 /** Levels up to this maximum get a combo; larger ones (1000 options) get a number input. */
 const SELECT_MAX = 100
 const FIELD_CLASS = 'w-full rounded-lg border border-[#D3D8D0] bg-white px-2 py-1.5 text-[14px] tabular-nums text-[#2F3833] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F]'
@@ -57,6 +59,10 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
   const qc = useQueryClient()
   const { data: values = [], isLoading } = useWarehouseLayout()
   const saved = item.locations ?? EMPTY_LIST
+  const { data: usedLocations = EMPTY_LIST } = useQuery({
+    queryKey: ['used-locations'],
+    queryFn: catalogService.getUsedLocations,
+  })
 
   const [picked, setPicked] = useState<Partial<Record<WarehouseLevel, string>>>({})
   // Typed position: when valid it moves the combos; the combos write their position back into it.
@@ -78,6 +84,8 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ['item-detail', item.id] })
       void qc.invalidateQueries({ queryKey: ['item-changes', item.id] })
+      void qc.invalidateQueries({ queryKey: ['items-search'] })
+      void qc.invalidateQueries({ queryKey: ['used-locations'] })
       setEdited(null)
       setJustSaved(true)
     },
@@ -93,18 +101,20 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
   // Live position built from the combos and number inputs; "Agregar" appends it to the list.
   const position = LAYOUT_LEVELS.map(l => current(l.level)).join('-')
   const check = parsePosition(position, values)
-  const alreadyAssigned = draft.includes(position)
+  // Locations are free text: whatever doesn't read as a plant position is stored exactly as typed.
+  const freeText = typed.trim() !== '' && !parsePosition(typed, values).ok ? typed.trim() : null
+  const candidate = freeText ?? position
+  const tooLong = candidate.length > MAX_LOCATION_LENGTH
+  const alreadyAssigned = draft.some(p => p.toUpperCase() === candidate.toUpperCase())
 
   const updateList = (next: string[]) => {
     setEdited(next)
     setJustSaved(false)
   }
 
-  // A typed text that doesn't parse would leave the combos on an older position: block "Agregar" until it does.
-  const typedPending = typed.trim() !== '' && !parsePosition(typed, values).ok
-  const canAdd = !typedPending && check.ok && !alreadyAssigned
+  const canAdd = (freeText !== null || check.ok) && !tooLong && !alreadyAssigned
   const add = () => {
-    if (canAdd) updateList([...draft, position])
+    if (canAdd) updateList([...draft, candidate])
   }
 
   const pickLevel = (level: WarehouseLevel, code: string) => {
@@ -127,13 +137,12 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
       return
     }
     const parsed = parsePosition(typed, values)
-    if (parsed.ok) {
-      setTyped(parsed.position)
-      setTypedError(null)
-    } else {
-      setTypedError(parsed.error)
-    }
+    if (parsed.ok) setTyped(parsed.position)
+    setTypedError(null)
   }
+
+  // Locations already created for this company that the item doesn't have yet.
+  const reusable = usedLocations.filter(l => !draft.some(p => p.toUpperCase() === l.toUpperCase()))
 
   const footer = dirty && (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-[#E4E8E2] bg-[#FFFAEB] px-6 py-3">
@@ -170,13 +179,13 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
             onChange={e => onType(e.target.value)}
             onBlur={confirmTyped}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); confirmTyped() } }}
-            placeholder="S1-Z2-E5-F3-C7"
+            placeholder="G5, Galpón 2 - Rack 14 o S1-Z2-E5-F3-C7"
             spellCheck={false}
             autoComplete="off"
             aria-invalid={typedError !== null}
             aria-describedby="layout-typed-hint"
             className={cn(
-              'w-full rounded-lg border bg-white px-3 py-1.5 font-mono text-[14px] uppercase text-[#2F3833] placeholder:normal-case placeholder:text-[#646D67] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F]',
+              'w-full rounded-lg border bg-white px-3 py-1.5 font-mono text-[14px] text-[#2F3833] placeholder:font-sans placeholder:text-[#646D67] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C6B2F]',
               typedError ? 'border-red-400' : 'border-[#D3D8D0]',
             )}
           />
@@ -186,9 +195,11 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
           role={typedError ? 'alert' : undefined}
           className={cn('text-[12px]', typedError ? 'text-red-600' : 'text-[#646D67]')}
         >
-          {typedError ?? (typedPending
-            ? (typed === position && !check.ok ? check.error : 'Completá la posición escrita para poder usarla.')
-            : 'Escribila (por ejemplo s1 z2 e5 f3 c7) o completala con los selectores.')}
+          {typedError ?? (tooLong
+            ? `La ubicación puede tener hasta ${MAX_LOCATION_LENGTH} caracteres.`
+            : freeText
+              ? `Se va a guardar tal cual: «${freeText}».`
+              : 'Escribila como la usen en planta, o armala con los selectores (S1 z2 e5 f3 c7 se ordena sola).')}
         </span>
         </div>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -226,7 +237,7 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <span className="text-[12px] text-[#4B5550]">Posición elegida</span>
           <span aria-live="polite" className="rounded-md bg-[#EEF6EE] px-2.5 py-1 font-mono text-[13px] font-semibold text-[#2C6B2F]">
-            {position}
+            {candidate}
           </span>
           <button type="button" onClick={add} disabled={!canAdd} className={cn(SLOT_BUTTON, 'ml-auto')}>
             Agregar
@@ -235,6 +246,26 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
             Poner nombre a las posiciones
           </Link>
         </div>
+      </div>
+
+      <div>
+        <label className="flex flex-col gap-1 text-[12px] font-semibold text-[#2F3833]">
+          Ubicaciones creadas
+          <select
+            value=""
+            disabled={reusable.length === 0}
+            onChange={e => { if (e.target.value) updateList([...draft, e.target.value]) }}
+            className={cn(FIELD_CLASS, 'font-normal disabled:cursor-not-allowed disabled:opacity-60')}
+          >
+            <option value="">
+              {usedLocations.length === 0
+                ? 'Todavía no hay ubicaciones creadas'
+                : reusable.length === 0 ? 'El artículo ya tiene todas las ubicaciones creadas' : 'Elegí una para agregarla…'}
+            </option>
+            {reusable.map(l => <option key={l} value={l}>{l}</option>)}
+          </select>
+        </label>
+        <p className="mt-1 text-[12px] text-[#646D67]">Las que ya usa algún artículo de la empresa, para no tener que escribirlas de nuevo.</p>
       </div>
 
       <div>
@@ -256,7 +287,7 @@ export function ItemLayoutCard({ item, className }: { item: ItemDetail; classNam
         )}
         <p className="mt-2 text-[12px] text-[#4B5550]">
           {alreadyAssigned
-            ? 'Esa posición ya está asignada al artículo.'
+            ? 'Esa ubicación ya está asignada al artículo.'
             : 'Escribí o elegí la posición y tocá "Agregar" para sumarla a la lista.'}
         </p>
       </div>

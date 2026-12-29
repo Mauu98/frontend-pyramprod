@@ -152,7 +152,7 @@ export function NewItemForm({ open, itemType, onSave, onClose }: {
 
   const m = useMutation({
     mutationFn: (p: object) => apiClient.post<ItemDetail>('/items', p).then(r => r.data),
-    onSuccess: item => { (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', itemType.id] })); onSave(item) },
+    onSuccess: item => { (qc.invalidateQueries({ queryKey: ['items-search'] }), qc.invalidateQueries({ queryKey: ['items', itemType.id] })); onSave(item) },
   })
 
   // Mm. only has one real per-item dimension (Largo) — the class already fixes the

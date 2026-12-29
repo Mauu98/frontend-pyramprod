@@ -3,12 +3,12 @@ import { useNavigate } from '@tanstack/react-router'
 import { AlertDialog } from '@/components/ui/alert-dialog'
 import { HelpTip } from '@/components/ui/HelpTip'
 import { DEFAULT_REPORT, REPORT_OPTIONS, UNAVAILABLE_SUFFIX, resolveReport, type ReportTarget } from '@/lib/item-reports'
-import type { ItemIndexEntry } from '@/lib/item-search'
+import type { ItemSearchEntry } from '@/lib/item-search'
 
 const REPORTS_HELP = 'Elegí el informe y tocá “Ver” para abrirlo filtrado por el artículo seleccionado. En los artículos de compra (segmentos 1, 2, 3 y 6) se abren sus cotizaciones.'
 
 /** "Informes": picks one of the item reports and opens the v2 screen that shows it for the selected item. */
-export function ItemReportsSelector({ item }: { item: ItemIndexEntry | null }) {
+export function ItemReportsSelector({ item }: { item: ItemSearchEntry | null }) {
   const navigate = useNavigate()
   const [report, setReport] = useState(DEFAULT_REPORT)
   const [message, setMessage] = useState<{ title: string; text: string } | null>(null)

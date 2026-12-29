@@ -51,7 +51,7 @@ interface ColRow { id: number; code: string; name: string }
  * the edited list would leave stale item names on screen.
  */
 function invalidateCatalogNames(qc: QueryClient) {
-  for (const key of ['families', 'families-all', 'item-classes', 'items', 'items-index', 'item-detail']) {
+  for (const key of ['families', 'families-all', 'item-classes', 'items', 'items-search', 'item-detail']) {
     qc.invalidateQueries({ queryKey: [key] })
   }
 }
@@ -771,7 +771,7 @@ function BatchImportForm({ typeId, typeLabel, onSave, onClose }: {
   const m = useMutation({
     mutationFn: () => apiClient.post(`/item-classes/${typeId}/items/batch-text`, { text: text.trim() }),
     onSuccess: () => {
-      (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', typeId] }))
+      (qc.invalidateQueries({ queryKey: ['items-search'] }), qc.invalidateQueries({ queryKey: ['items', typeId] }))
       onSave()
     },
     onError: err => setSubmitError(translateApiError(err, 'fallback.importItems')),
@@ -2229,7 +2229,7 @@ export function CodificacionPage() {
   const cloneItemMut = useMutation({
     mutationFn: (id: number) => apiClient.post<ItemDetail>(`/items/${id}/clone`).then(r => r.data),
     onSuccess: clone => {
-      (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', selClass?.id] }))
+      (qc.invalidateQueries({ queryKey: ['items-search'] }), qc.invalidateQueries({ queryKey: ['items', selClass?.id] }))
       setEditItemId(clone.id)
     },
     onError: err => setEditLoadErr(translateApiError(err)),
@@ -2272,7 +2272,7 @@ export function CodificacionPage() {
   const deleteItemMut = useMutation({
     mutationFn: (id: number) => apiClient.delete(`/items/${id}`),
     onSuccess: () => {
-      (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', selClass?.id] }))
+      (qc.invalidateQueries({ queryKey: ['items-search'] }), qc.invalidateQueries({ queryKey: ['items', selClass?.id] }))
       if (selItem?.id === delTarget?.row.id) setSelItem(null)
       setDelTarget(null); setDelApiErr(null)
     },
@@ -2483,7 +2483,7 @@ export function CodificacionPage() {
           segmentLabel={`${selSeg.code} — ${selSeg.name}`}
           familyLabel={`${selFam.code} — ${selFam.name}`}
           familyName={selFam.name}
-          onSaved={() => (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', selClass.id] }))}
+          onSaved={() => (qc.invalidateQueries({ queryKey: ['items-search'] }), qc.invalidateQueries({ queryKey: ['items', selClass.id] }))}
           onClose={() => setDupItemId(null)}
         />
       )}
@@ -2495,7 +2495,7 @@ export function CodificacionPage() {
           segmentLabel={`${selSeg.code} — ${selSeg.name}`}
           familyLabel={`${selFam.code} — ${selFam.name}`}
           familyName={selFam.name}
-          onSaved={() => (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', selClass.id] }))}
+          onSaved={() => (qc.invalidateQueries({ queryKey: ['items-search'] }), qc.invalidateQueries({ queryKey: ['items', selClass.id] }))}
           onClose={() => setEditItemId(null)}
         />
       )}
@@ -2504,7 +2504,7 @@ export function CodificacionPage() {
           open={!!editItemId && !renameOpen}
           item={editItemDetail}
           onClose={() => setEditItemId(null)}
-          onSaved={() => (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', selClass?.id] }))}
+          onSaved={() => (qc.invalidateQueries({ queryKey: ['items-search'] }), qc.invalidateQueries({ queryKey: ['items', selClass?.id] }))}
         />
       )}
 
@@ -2536,7 +2536,7 @@ export function CodificacionPage() {
             typeId={renameTarget.id}
             typeLabel={renameTarget.label}
             onSave={() => {
-              (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', renameTarget.id] }))
+              (qc.invalidateQueries({ queryKey: ['items-search'] }), qc.invalidateQueries({ queryKey: ['items', renameTarget.id] }))
               qc.invalidateQueries({ queryKey: ['item-changes'] })
               closeRename()
             }}

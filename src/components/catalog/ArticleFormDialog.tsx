@@ -273,7 +273,7 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
       ? apiClient.put<ItemDetail>(`/items/${item.id}`, payload).then(r => r.data)
       : apiClient.post<ItemDetail>('/items', payload).then(r => r.data),
     onSuccess: saved => {
-      (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', itemClass.id] }))
+      (qc.invalidateQueries({ queryKey: ['items-search'] }), qc.invalidateQueries({ queryKey: ['items', itemClass.id] }))
       if (item) {
         qc.invalidateQueries({ queryKey: ['item-detail', item.id] })
         qc.invalidateQueries({ queryKey: ['item-changes', item.id] })

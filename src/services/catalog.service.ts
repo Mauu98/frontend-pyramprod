@@ -95,6 +95,10 @@ export const catalogService = {
   batchImportItems: (typeId: number, text: string) =>
     apiClient.post<ItemDetail[]>(`/item-classes/${typeId}/items/batch-text`, { text }).then(r => r.data),
 
+  /** Locations already used by any item of the company, so a typed one can be picked again. */
+  getUsedLocations: () =>
+    apiClient.get<string[]>('/items/find/locations').then(r => r.data),
+
   updateItemLocations: (id: number, locations: ItemLocationsPayload) =>
     apiClient.patch<ItemDetail>(`/items/${id}/locations`, locations).then(r => r.data),
 

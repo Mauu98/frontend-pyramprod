@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ClipboardPaste, Search } from 'lucide-react'
+import { ClipboardPaste, MapPin, Search, X } from 'lucide-react'
 import { apiClient } from '@/lib/api-client'
 import { translateApiError } from '@/lib/api-error'
 import { cn } from '@/lib/utils'
@@ -12,66 +12,108 @@ import { ItemFilesSelector } from '@/components/buscador/ItemFilesSelector'
 import { ItemReportsSelector } from '@/components/buscador/ItemReportsSelector'
 import { NewItemDialog } from '@/components/buscador/NewItemDialog'
 import { ItemResultsList } from '@/components/buscador/ItemResultsList'
+import { SortMenu } from '@/components/buscador/SortMenu'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { ItemImagePreview } from '@/components/formulas/ItemImagePreview'
 import { useFileMigration } from '@/hooks/useFileMigration'
 import { readBuscadorSession, writeBuscadorSession } from '@/lib/buscador-session'
 import {
-  buildSearchIndex, countLabel, exportResultsXlsx, exportReviewXlsx, filterAndSortItems, nextConditions, segmentOf,
-  type FormulaReviewIssue, type ItemIndexEntry, type SearchOrder,
+  countLabel, exportReviewXlsx, MAX_CONDITION_LENGTH, nextConditions, segmentOf,
+  type FormulaReviewIssue, type ItemSearchEntry, type SearchOrder,
 } from '@/lib/item-search'
-import type { Segment } from '@/types/api.types'
+import { catalogService } from '@/services/catalog.service'
+import { itemSearchService, type ItemSearchFilters } from '@/services/item-search.service'
+import type { ItemDetail, Segment } from '@/types/api.types'
 
-const SEARCH_HELP = 'Tipeá cualquier fragmento conocido del código o de la descripción. Cada búsqueda se suma a la anterior y va achicando la lista; para empezar de cero, borrá el texto. «Buscar lo copiado» busca directamente lo que tengas en el portapapeles, por ejemplo un código copiado desde un Excel o un correo. El orden puede ser por código o por nombre, sin perder lo que buscaste.'
+const SEARCH_HELP = 'Tipeá cualquier fragmento conocido del código o de la descripción. Cada búsqueda se suma a la anterior y va achicando la lista; para empezar de cero, borrá el texto. «Buscar lo copiado» busca directamente lo que tengas en el portapapeles, por ejemplo un código copiado desde un Excel o un correo. Debajo podés filtrar además por ubicación (por ejemplo «galpón 2» o «S3-Z1»), y ordenar la lista por código o por nombre sin perder lo que buscaste.'
 const ACTIONS_HELP = '“Fórmula” abre la receta del artículo. Los segmentos 4, 5 y 8 la pueden editar; en los demás segmentos se muestra en solo lectura, junto con los productos donde se usa el artículo. “Ficha del artículo” abre todos sus datos: propiedades, ubicaciones, documentos e historial de cambios.'
-const TOOLS_HELP = '“Exportar resultados” descarga un Excel con la lista tal como está filtrada. “Revisar fórmulas” controla todas las recetas del Sistema y, si encuentra errores, descarga un Excel con el listado. “Migración de archivos” copia o renombra en lote los archivos de una carpeta de tu PC según una lista de códigos, mediante el programa de escritorio.'
+const TOOLS_HELP = '“Exportar resultados” descarga un Excel con todos los resultados de la búsqueda actual. “Revisar fórmulas” controla todas las recetas del Sistema y, si encuentra errores, descarga un Excel con el listado. “Migración de archivos” copia o renombra en lote los archivos de una carpeta de tu PC según una lista de códigos, mediante el programa de escritorio.'
 
 const BTN = 'inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#D3D8D0] bg-white px-3.5 text-[13px] font-semibold text-[#2F3833] transition hover:bg-[#F6F7F4] disabled:cursor-not-allowed disabled:opacity-50'
 const BTN_PRIMARY = 'inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#2C6B2F] bg-[#2C6B2F] px-3.5 text-[13px] font-semibold text-white transition hover:bg-[#24582A]'
 
 interface Notice { title: string; text: string }
 
+const TYPING_DEBOUNCE_MS = 250
+
+/** Returns `value` after it stopped changing for `delayMs`, so a request is not sent on every keystroke. */
+function useDebounced<T>(value: T, delayMs: number): T {
+  const [debounced, setDebounced] = useState(value)
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delayMs)
+    return () => clearTimeout(timer)
+  }, [value, delayMs])
+  return debounced
+}
+
 /** General item search: cumulative filter over every item, plus the item's formula, sheet, files and reports. */
 export function BuscadorPage() {
   const { toast } = useToast()
-  const queryClient = useQueryClient()
   // Restored from the tab session so "back" from an item's sheet lands on the same search.
   const [restored] = useState(readBuscadorSession)
   const [text, setText] = useState(restored?.text ?? '')
   const [conditions, setConditions] = useState<string[]>(restored?.conditions ?? [])
   const [order, setOrder] = useState<SearchOrder>(restored?.order ?? 'code')
   const [selectedId, setSelectedId] = useState<number | null>(restored?.selectedId ?? null)
+  const [location, setLocation] = useState(restored?.location ?? '')
   const [notice, setNotice] = useState<Notice | null>(null)
   const [reviewing, setReviewing] = useState(false)
   const [creating, setCreating] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
-  const { data: items = [], isLoading, isError } = useQuery<ItemIndexEntry[]>({
-    queryKey: ['items-index'],
+  const liveFilters = useMemo<ItemSearchFilters>(() => ({ conditions, location, order }), [conditions, location, order])
+  const filters = useDebounced(liveFilters, TYPING_DEBOUNCE_MS)
+  const filtersKey = JSON.stringify(filters)
+  const settledOnLiveFilters = filtersKey === JSON.stringify(liveFilters)
+
+  const search = useInfiniteQuery({
+    queryKey: ['items-search', filters],
+    queryFn: ({ pageParam, signal }) => itemSearchService.searchPage(filters, pageParam, signal),
+    initialPageParam: null as string | null,
+    getNextPageParam: lastPage => lastPage.nextCursor,
+    placeholderData: keepPreviousData,
     refetchOnMount: 'always',
-    queryFn: () => apiClient.get<ItemIndexEntry[]>('/items/index').then(r => r.data),
   })
+  const { fetchNextPage, hasNextPage, isFetchingNextPage } = search
+  const items = useMemo(() => search.data?.pages.flatMap(page => page.items) ?? [], [search.data])
+  const total = search.data?.pages[0]?.total ?? null
+  const searching = search.isLoading || search.isPlaceholderData || !settledOnLiveFilters
   const { data: segments = [] } = useQuery({
     queryKey: ['segments'],
     queryFn: () => apiClient.get<Segment[]>('/segments').then(r => r.data),
   })
 
   useEffect(() => {
-    writeBuscadorSession({ text, conditions, order, selectedId })
-  }, [text, conditions, order, selectedId])
+    writeBuscadorSession({ text, conditions, order, selectedId, location })
+  }, [text, conditions, order, selectedId, location])
 
-  const searchIndex = useMemo(() => buildSearchIndex(items), [items])
-  const results = useMemo(() => filterAndSortItems(searchIndex, conditions, order), [searchIndex, conditions, order])
-  const migration = useFileMigration(results.map(i => i.fullCode))
-  const selected = useMemo(() => results.find(i => i.id === selectedId) ?? null, [results, selectedId])
+  const migration = useFileMigration(() => itemSearchService.codes(filters))
+  const listedSelection = useMemo(() => items.find(i => i.id === selectedId) ?? null, [items, selectedId])
+  // A selection beyond the loaded pages (restored after coming back from the item sheet) is read on its own.
+  const { data: selectedDetail } = useQuery({
+    queryKey: ['item-detail', selectedId],
+    queryFn: () => apiClient.get<ItemDetail>(`/items/${selectedId}`).then(r => r.data),
+    enabled: selectedId !== null && listedSelection === null,
+  })
+  const selected: ItemSearchEntry | null = listedSelection ?? (selectedDetail && selectedDetail.id === selectedId
+    ? { id: selectedDetail.id, fullCode: selectedDetail.fullCode, fullName: selectedDetail.fullName, locations: selectedDetail.locations ?? [] }
+    : null)
 
   const segmentName = selected ? segments.find(s => s.code === segmentOf(selected.fullCode))?.name : undefined
 
-  /** Applies new conditions and drops the selection when the new result set no longer contains it. */
-  const applyConditions = (next: string[]) => {
-    setConditions(next)
-    const stillListed = filterAndSortItems(searchIndex, next, order).some(i => i.id === selectedId)
-    if (!stillListed) setSelectedId(null)
+  // When the filters change, the selection is dropped once the new search settled without listing it. A selection
+  // restored with the same filters stays even if it sits beyond the first page.
+  const [checkedFilters, setCheckedFilters] = useState(filtersKey)
+  if (filtersKey !== checkedFilters && !searching && !search.isFetching) {
+    setCheckedFilters(filtersKey)
+    if (selectedId !== null && listedSelection === null) setSelectedId(null)
   }
+
+  const loadMore = useCallback(() => { void fetchNextPage() }, [fetchNextPage])
+
+  const applyConditions = (next: string[]) => setConditions(next)
+
+  const changeLocation = (value: string) => setLocation(value)
 
   const changeText = (value: string) => {
     applyConditions(nextConditions(conditions, text, value))
@@ -85,13 +127,24 @@ export function BuscadorPage() {
   const searchClipboard = async () => {
     try {
       const raw = await navigator.clipboard.readText()
-      const copied = raw.split(/\r?\n/)[0].trim()
+      const copied = raw.split(/\r?\n/)[0].trim().slice(0, MAX_CONDITION_LENGTH)
       if (!copied) { toast('No hay nada copiado para buscar.', { variant: 'error' }); return }
       setText(copied)
       applyConditions([copied])
       toast(`Se buscó lo copiado: ${copied}`)
     } catch {
       toast('No pudimos leer el portapapeles. Permití el acceso desde el navegador o pegá el texto en el buscador.', { variant: 'error' })
+    }
+  }
+
+  const exportResults = async () => {
+    setExporting(true)
+    try {
+      await itemSearchService.exportXlsx(filters)
+    } catch (err) {
+      toast(translateApiError(err), { variant: 'error' })
+    } finally {
+      setExporting(false)
     }
   }
 
@@ -123,54 +176,76 @@ export function BuscadorPage() {
 
           <div className="flex flex-wrap items-start gap-4">
             <section className="min-w-0 flex-[999_1_560px] overflow-hidden rounded-xl border border-[#D3D8D0] bg-white shadow-sm">
-              <div className="flex flex-wrap items-center gap-2.5 border-b border-[#D3D8D0] p-3.5">
-                <div className="flex h-11 min-w-[260px] flex-1 items-center gap-2 rounded-lg border border-[#D3D8D0] pl-3 pr-1.5">
-                  <Search size={16} className="shrink-0 text-[#4B5550]" aria-hidden="true" />
-                  <input
-                    aria-label="Buscar por código o descripción"
-                    value={text}
-                    onChange={e => changeText(e.target.value)}
-                    placeholder="Código o descripción…"
-                    className="min-w-0 flex-1 bg-transparent text-[15px] outline-none"
-                    autoFocus
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void searchClipboard()}
-                    title="Buscar lo copiado en el portapapeles"
-                    className={cn(BTN, 'h-8 px-2.5 text-[12px]')}
-                  >
-                    <ClipboardPaste size={14} aria-hidden="true" />
-                    Buscar lo copiado
-                  </button>
-                </div>
-                <HelpTip text={SEARCH_HELP} label="Ayuda: búsqueda" align="right" className="ml-0" />
-                <div role="group" aria-label="Ordenar" className="flex overflow-hidden rounded-lg border border-[#D3D8D0]">
-                  {([['code', 'Por código'], ['name', 'Por nombre']] as const).map(([key, label]) => (
+              <div className="flex flex-col gap-2.5 border-b border-[#D3D8D0] p-3.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-[#D3D8D0] pl-3 pr-1.5">
+                    <Search size={16} className="shrink-0 text-[#4B5550]" aria-hidden="true" />
+                    <input
+                      aria-label="Buscar por código o descripción"
+                      value={text}
+                      onChange={e => changeText(e.target.value)}
+                      placeholder="Código o descripción…"
+                      maxLength={MAX_CONDITION_LENGTH}
+                      className="min-w-0 flex-1 bg-transparent text-[15px] outline-none"
+                      autoFocus
+                    />
                     <button
-                      key={key}
                       type="button"
-                      aria-pressed={order === key}
-                      onClick={() => changeOrder(key)}
-                      className={cn(
-                        'h-[42px] px-3 text-[13px] font-semibold first:border-r first:border-[#D3D8D0]',
-                        order === key ? 'bg-[#2C6B2F] text-white' : 'bg-white text-[#2F3833] hover:bg-[#F6F7F4]',
-                      )}
+                      onClick={() => void searchClipboard()}
+                      title="Buscar lo copiado en el portapapeles"
+                      className={cn(BTN, 'h-8 shrink-0 px-2.5 text-[12px]')}
                     >
-                      {label}
+                      <ClipboardPaste size={14} aria-hidden="true" />
+                      Buscar lo copiado
                     </button>
-                  ))}
+                  </div>
+                  <HelpTip text={SEARCH_HELP} label="Ayuda: búsqueda" align="right" className="ml-0" />
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex h-10 min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-[#D3D8D0] pl-3 pr-1.5">
+                    <MapPin size={16} className="shrink-0 text-[#4B5550]" aria-hidden="true" />
+                    <input
+                      aria-label="Filtrar por ubicación"
+                      value={location}
+                      onChange={e => changeLocation(e.target.value)}
+                      placeholder="Filtrar por ubicación (ej. galpón 2, S3-Z1)…"
+                      maxLength={MAX_CONDITION_LENGTH}
+                      className="min-w-0 flex-1 bg-transparent text-[14px] outline-none"
+                    />
+                    {location !== '' && (
+                      <button type="button" onClick={() => changeLocation('')} aria-label="Quitar filtro de ubicación"
+                        className="flex h-8 w-8 items-center justify-center rounded text-[#4B5550] hover:bg-[#F6F7F4]">
+                        <X size={14} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                  <SortMenu value={order} onChange={changeOrder} />
                 </div>
               </div>
               <div className="border-b border-[#E4E8E2] px-4 py-2 text-[12px] text-[#4B5550]" aria-live="polite">
-                {isLoading ? 'Cargando artículos…' : isError ? 'No se pudieron cargar los artículos.' : countLabel(results.length, items.length, conditions.length)}
+                {search.isError ? translateApiError(search.error) : searching || total === null ? 'Buscando artículos…' : countLabel(total, conditions.length, location)}
               </div>
-              <ItemResultsList items={results} selectedId={selectedId} onSelect={item => setSelectedId(item.id)} />
+              <ItemResultsList
+                items={items}
+                selectedId={selectedId}
+                onSelect={item => setSelectedId(item.id)}
+                resetKey={filtersKey}
+                hasMore={hasNextPage}
+                loadingMore={isFetchingNextPage}
+                loadMoreFailed={search.isFetchNextPageError}
+                onEndReached={loadMore}
+                emptyMessage={search.isError ? 'No se pudieron cargar los artículos.' : searching ? null : 'Ningún artículo coincide con la búsqueda.'}
+              />
+              {search.isFetchNextPageError && (
+                <div className="flex items-center gap-2 border-t border-[#E4E8E2] px-4 py-2 text-[12px] text-[#B42318]" role="alert">
+                  No se pudieron cargar más artículos.
+                  <button type="button" onClick={loadMore} className="font-semibold text-[#2C6B2F] hover:underline">Reintentar</button>
+                </div>
+              )}
               <div className="flex flex-wrap items-center gap-2 border-t border-[#D3D8D0] bg-[#F6F7F4] px-3.5 py-3">
-                <button type="button" className={BTN} disabled={results.length === 0} onClick={() => exportResultsXlsx(results)}>Exportar resultados (XLSX)</button>
+                <button type="button" className={BTN} disabled={exporting || searching || items.length === 0} onClick={() => void exportResults()}>{exporting ? 'Exportando…' : 'Exportar resultados (XLSX)'}</button>
                 <button type="button" className={BTN} disabled={reviewing} onClick={() => void reviewFormulas()}>{reviewing ? 'Revisando…' : 'Revisar fórmulas'}</button>
-                <button type="button" className={BTN} disabled={!migration.available} onClick={migration.start}>Migración de archivos</button>
-                <button type="button" className={BTN} disabled>Relocalizar</button>
+                <button type="button" className={BTN} disabled={!migration.available || migration.starting || searching || items.length === 0} onClick={migration.start}>{migration.starting ? 'Preparando…' : 'Migración de archivos'}</button>
                 <span className="ml-auto flex items-center"><HelpTip text={TOOLS_HELP} label="Ayuda: herramientas" placement="above" align="right" className="ml-0" /></span>
               </div>
             </section>
@@ -184,6 +259,11 @@ export function BuscadorPage() {
                       <span className="font-mono text-[15px] font-bold text-[#141A15]">{selected.fullCode}</span>
                       <span className="text-[15px] font-semibold leading-snug text-[#141A15]">{selected.fullName}</span>
                       <span className="text-[13px] text-[#4B5550]">Seg. {segmentOf(selected.fullCode)}{segmentName ? ` · ${segmentName}` : ''}</span>
+                      <span className="text-[13px] text-[#4B5550]">
+                        {selected.locations && selected.locations.length > 0
+                          ? <>Ubicación: <span className="font-medium text-[#2F3833]">{selected.locations.join(' / ')}</span></>
+                          : 'Sin ubicación asignada'}
+                      </span>
                     </div>
                   </>
                 ) : (
@@ -224,11 +304,11 @@ export function BuscadorPage() {
         open={creating}
         onClose={() => setCreating(false)}
         onCreated={async itemId => {
-          // Clear the search so the new article is not hidden by the current filter.
-          setText('')
-          setConditions([])
-          // Select it only once the refreshed index lists it, so the panel never flashes the empty state.
-          await queryClient.refetchQueries({ queryKey: ['items-index'] })
+          // Search by the new code so the article is listed whatever the previous filter was, then select it.
+          const { fullCode } = await catalogService.getItem(itemId)
+          setText(fullCode)
+          setConditions([fullCode])
+          setLocation('')
           setSelectedId(itemId)
         }}
       />

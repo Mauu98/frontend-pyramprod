@@ -6,6 +6,7 @@ export interface BuscadorSession {
   conditions: string[]
   order: SearchOrder
   selectedId: number | null
+  location: string
 }
 
 const KEY = 'pyramprod:buscador'
@@ -21,6 +22,7 @@ export function readBuscadorSession(): BuscadorSession | null {
       conditions,
       order: value.order === 'name' ? 'name' : 'code',
       selectedId: typeof value.selectedId === 'number' && Number.isInteger(value.selectedId) ? value.selectedId : null,
+      location: typeof value.location === 'string' ? value.location : '',
     }
   } catch {
     return null

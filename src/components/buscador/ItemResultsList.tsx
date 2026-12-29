@@ -1,24 +1,44 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { cn } from '@/lib/utils'
-import { isRecipeSegment, segmentOf, type ItemIndexEntry } from '@/lib/item-search'
+import { isRecipeSegment, segmentOf, type ItemSearchEntry } from '@/lib/item-search'
 
 const ROW_HEIGHT = 40
 const VIEWPORT_HEIGHT = 470
 const OVERSCAN = 8
 
-/** Windowed list of "code : name" rows: only the visible slice is rendered, so thousands of items stay light. */
-export function ItemResultsList({ items, selectedId, onSelect }: {
-  items: ItemIndexEntry[]
+const END_THRESHOLD_ROWS = 10
+
+/**
+ * Windowed list of "code : name" rows: only the visible slice is rendered, so thousands of items stay light.
+ * `onEndReached` fires when the user scrolls near the last loaded row; `resetKey` changes with every new search
+ * so the list goes back to the top (appending a page keeps the scroll position).
+ */
+export function ItemResultsList({ items, selectedId, onSelect, resetKey, hasMore, loadingMore, loadMoreFailed, onEndReached, emptyMessage }: {
+  items: ItemSearchEntry[]
   selectedId: number | null
-  onSelect: (item: ItemIndexEntry) => void
+  onSelect: (item: ItemSearchEntry) => void
+  resetKey: string
+  hasMore: boolean
+  loadingMore: boolean
+  /** True after a failed page load: stops automatic retries until the user asks again. */
+  loadMoreFailed: boolean
+  onEndReached: () => void
+  /** Text shown when there are no rows; null while a search is still running. */
+  emptyMessage: string | null
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [scrollTop, setScrollTop] = useState(0)
 
-  // A new result set starts at the top.
+  // A new search starts at the top.
   useEffect(() => {
     if (containerRef.current) containerRef.current.scrollTop = 0
-  }, [items])
+  }, [resetKey])
+
+  // Asks for the next page when the visible window gets close to the end of what is loaded.
+  const nearEnd = scrollTop + VIEWPORT_HEIGHT >= (items.length - END_THRESHOLD_ROWS) * ROW_HEIGHT
+  useEffect(() => {
+    if (hasMore && !loadingMore && !loadMoreFailed && nearEnd) onEndReached()
+  }, [hasMore, loadingMore, loadMoreFailed, nearEnd, items.length, onEndReached])
 
   const first = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN)
   const last = Math.min(items.length, Math.ceil((scrollTop + VIEWPORT_HEIGHT) / ROW_HEIGHT) + OVERSCAN)
@@ -50,8 +70,8 @@ export function ItemResultsList({ items, selectedId, onSelect }: {
       className="overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#2C6B2F]"
       style={{ height: VIEWPORT_HEIGHT }}
     >
-      {items.length === 0 && (
-        <p className="py-16 text-center text-[14px] text-[#646D67]">Ningún artículo coincide con la búsqueda.</p>
+      {items.length === 0 && emptyMessage && (
+        <p className="py-16 text-center text-[14px] text-[#646D67]">{emptyMessage}</p>
       )}
       <div style={{ height: items.length * ROW_HEIGHT, position: 'relative' }}>
         {items.slice(first, last).map((item, offset) => {
@@ -83,6 +103,7 @@ export function ItemResultsList({ items, selectedId, onSelect }: {
           )
         })}
       </div>
+      {loadingMore && <p className="py-3 text-center text-[12px] text-[#646D67]">Cargando más artículos…</p>}
     </div>
   )
 }
