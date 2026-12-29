@@ -1,6 +1,7 @@
 import { createRouter, createRoute, createRootRoute, redirect } from '@tanstack/react-router'
 import { AppLayout } from '@/layouts/AppLayout'
 import { LoginPage } from '@/pages/LoginPage'
+import { BuscadorPage } from '@/pages/catalog/BuscadorPage'
 import { CodificacionPage } from '@/pages/catalog/CodificacionPage'
 import { ItemFichaPage } from '@/pages/catalog/ItemFichaPage'
 import { MedidasPage } from '@/pages/catalog/MedidasPage'
@@ -35,6 +36,12 @@ const catalogRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/catalog',
   component: CodificacionPage,
+})
+
+const buscadorRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/buscador',
+  component: BuscadorPage,
 })
 
 const measuresRoute = createRoute({
@@ -83,6 +90,10 @@ const productionRoute = createRoute({
 const purchasingRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/purchasing',
+  validateSearch: (search: Record<string, unknown>): { itemId?: number } => {
+    const id = Number(search.itemId)
+    return Number.isInteger(id) && id > 0 ? { itemId: id } : {}
+  },
   component: PurchasingPage,
 })
 
@@ -103,7 +114,7 @@ const indexRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   indexRoute,
   loginRoute,
-  appRoute.addChildren([catalogRoute, itemDetailRoute, measuresRoute, layoutRoute, formulasRoute, stockRoute, productionRoute, purchasingRoute, salesRoute]),
+  appRoute.addChildren([catalogRoute, buscadorRoute, itemDetailRoute, measuresRoute, layoutRoute, formulasRoute, stockRoute, productionRoute, purchasingRoute, salesRoute]),
 ])
 
 export const router = createRouter({ routeTree })

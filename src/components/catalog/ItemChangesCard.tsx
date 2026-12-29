@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import * as XLSX from 'xlsx'
 import { useInfiniteQuery } from '@tanstack/react-query'
+import { useRouterState } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { formatNumber } from '@/lib/item-units'
 import { catalogService } from '@/services/catalog.service'
@@ -224,6 +225,7 @@ export function ItemChangesCard({ itemId, fullCode, className }: {
   fullCode: string
   className?: string
 }) {
+  const sectionRef = useRef<HTMLElement>(null)
   const {
     data, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage,
   } = useInfiniteQuery({
@@ -269,8 +271,17 @@ export function ItemChangesCard({ itemId, fullCode, className }: {
     }
   }
 
+  // Opened from the Buscador's "Historial de cambios" report: bring the card into view.
+  // Router navigation uses pushState (no hashchange event), so the hash is read from the router location.
+  const hash = useRouterState({ select: state => state.location.hash })
+  useEffect(() => {
+    if (hash === 'historial' || hash === '#historial') sectionRef.current?.scrollIntoView({ block: 'start' })
+  }, [hash])
+
   return (
     <section
+      id="historial"
+      ref={sectionRef}
       aria-labelledby="item-changes-title"
       className={cn('flex flex-col rounded-xl border border-[#E4E7EC] bg-white', className)}
     >

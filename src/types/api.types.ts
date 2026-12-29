@@ -855,7 +855,7 @@ export interface ItemPdfRequest {
   titleBlock: ItemTitleBlock
 }
 
-export type DesktopJobKind = 'WRITE_TITLE_BLOCK' | 'CONNECTION_TEST' | 'OPEN_DOCUMENT'
+export type DesktopJobKind = 'WRITE_TITLE_BLOCK' | 'CONNECTION_TEST' | 'OPEN_DOCUMENT' | 'MIGRATE_FILES'
 export type DesktopJobStatus = 'PENDING' | 'CLAIMED' | 'DONE' | 'EXPIRED'
 export type DesktopResultCode =
   | 'OK'
@@ -867,6 +867,13 @@ export type DesktopResultCode =
   | 'DRAWINGS_FOLDER_NOT_SET'
   | 'DOCUMENT_NOT_FOUND'
   | 'NO_PROGRAM_FOR_FILE'
+  | 'FILES_ROOT_NOT_SET'
+  | 'ORIGIN_NOT_FOUND'
+  | 'DESTINATION_NOT_SET'
+  | 'NO_FILES_FOUND'
+  | 'MIGRATION_ERRORS'
+  | 'CANCELLED'
+  | 'HELPER_OUTDATED'
   | 'FAILED'
 
 export interface DesktopJobRequest {
@@ -874,6 +881,32 @@ export interface DesktopJobRequest {
   itemId?: number
   /** Required for OPEN_DOCUMENT; PDFs are opened by the browser, never by the helper. */
   documentType?: ItemDocumentType
+  /** Required for MIGRATE_FILES. */
+  migration?: FileMigrationRequest
+}
+
+export type FileMigrationOperation = 'EXPORT' | 'RENAME'
+export type FileMigrationType =
+  | 'JPG' | 'BMP' | 'PNG' | 'XLS' | 'CSV' | 'DOC' | 'PDF' | 'DWG' | 'DXF' | 'SLDPRT' | 'SLDASM' | 'SLDDRW'
+
+export interface FileMigrationEntry {
+  /** File name without extension. */
+  code: string
+  /** New name without extension; only for RENAME. */
+  newName?: string
+}
+
+export interface FileMigrationRequest {
+  operation: FileMigrationOperation
+  fileType: FileMigrationType
+  /** Lets the user pick another origin folder on the PC instead of the company folder's arch_* subfolder. */
+  chooseOrigin?: boolean
+  entries: FileMigrationEntry[]
+}
+
+export interface CompanySettings {
+  /** Root folder of the company's shared files; null when not configured. */
+  filesRoot: string | null
 }
 
 export interface DesktopJobCreated {
@@ -891,6 +924,10 @@ export interface DesktopJob {
   detectedProducts: string[]
   agentVersion: string | null
   finishedAt: string | null
+  /** Outcome counters of a MIGRATE_FILES job. */
+  filesDone?: number | null
+  filesNotFound?: number | null
+  filesFailed?: number | null
 }
 
 export interface DesktopInfo {

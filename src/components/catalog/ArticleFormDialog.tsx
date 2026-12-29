@@ -132,7 +132,8 @@ export interface ArticleFormDialogProps {
   familyLabel: string
   /** Family name, used only for the final-description preview. */
   familyName?: string | null
-  onSaved: () => void
+  /** Receives the saved article (create or edit). */
+  onSaved: (saved?: ItemDetail) => void
   onClose: () => void
 }
 
@@ -271,14 +272,14 @@ function ArticleFormBody({ itemClass, item, template, familyName, onSaved, onClo
     mutationFn: (payload: Record<string, unknown>) => item
       ? apiClient.put<ItemDetail>(`/items/${item.id}`, payload).then(r => r.data)
       : apiClient.post<ItemDetail>('/items', payload).then(r => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['items', itemClass.id] })
+    onSuccess: saved => {
+      (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', itemClass.id] }))
       if (item) {
         qc.invalidateQueries({ queryKey: ['item-detail', item.id] })
         qc.invalidateQueries({ queryKey: ['item-changes', item.id] })
       }
       setConfirmOpen(false)
-      onSaved()
+      onSaved(saved)
       onClose()
     },
     onError: () => setConfirmOpen(false),

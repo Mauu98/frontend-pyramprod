@@ -17,13 +17,14 @@ import {
 } from '@/components/ui/form-field'
 import type { Segment, Family, ItemClass, ItemSummary, ItemDetail } from '@/types/api.types'
 import { NewItemForm } from '@/components/catalog/NewItemForm'
+import { HelpTip } from '@/components/ui/HelpTip'
 import { EditItemDialog } from '@/components/catalog/EditItemDialog'
 import { ArticleFormDialog } from '@/components/catalog/ArticleFormDialog'
 import { MaterialReferenceGallery } from '@/components/catalog/MaterialReferenceGallery'
 import {
   Plus, Search, Pencil, Trash2, ChevronRight, Layers, Copy, CopyPlus,
   AlertCircle, User, LayoutGrid, FolderOpen, Package, Tag, ListPlus, Replace,
-  FileSpreadsheet, ArrowDownUp, HelpCircle, Hash, Type, Ruler, Check,
+  FileSpreadsheet, ArrowDownUp, Hash, Type, Ruler, Check,
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -49,7 +50,7 @@ interface ColRow { id: number; code: string; name: string }
  * the edited list would leave stale item names on screen.
  */
 function invalidateCatalogNames(qc: QueryClient) {
-  for (const key of ['families', 'families-all', 'item-classes', 'items', 'item-detail']) {
+  for (const key of ['families', 'families-all', 'item-classes', 'items', 'items-index', 'item-detail']) {
     qc.invalidateQueries({ queryKey: [key] })
   }
 }
@@ -769,7 +770,7 @@ function BatchImportForm({ typeId, typeLabel, onSave, onClose }: {
   const m = useMutation({
     mutationFn: () => apiClient.post(`/item-classes/${typeId}/items/batch-text`, { text: text.trim() }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['items', typeId] })
+      (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', typeId] }))
       onSave()
     },
     onError: err => setSubmitError(translateApiError(err, 'fallback.importItems')),
@@ -1501,28 +1502,6 @@ function WeightWizardDialog({
   )
 }
 
-// ─── Inline help tip (small "?" button + floating text panel) ────────────────
-function HelpTip({ text }: { text: string }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <span className="relative ml-1.5 inline-flex">
-      <button
-        type="button"
-        onClick={() => setOpen(v => !v)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
-        className="flex h-4 w-4 items-center justify-center rounded-full text-[#98A2B3] transition hover:text-[#2C6B2F]"
-      >
-        <HelpCircle size={14} strokeWidth={2} />
-      </button>
-      {open && (
-        <div className="absolute left-0 top-6 z-10 w-72 rounded-lg border border-[#E4E7EC] bg-white p-3 text-[12px] font-normal leading-relaxed text-[#475467] shadow-lg">
-          {text}
-        </div>
-      )}
-    </span>
-  )
-}
-
 const NAME_HELP_BASE = 'Definí un nombre de material que incluya sus medidas por defecto, independientemente de cómo sea la presentación final de los artículos que deriven de esta clase.'
 const NAME_HELP_BY_MODE: Record<DimMode, string> = {
   'Mm.':  'Esta clase consume por largo de corte (modalidad 1): el nombre debe hacer referencia a los datos dimensionales de la sección del material.',
@@ -2249,7 +2228,7 @@ export function CodificacionPage() {
   const cloneItemMut = useMutation({
     mutationFn: (id: number) => apiClient.post<ItemDetail>(`/items/${id}/clone`).then(r => r.data),
     onSuccess: clone => {
-      qc.invalidateQueries({ queryKey: ['items', selClass?.id] })
+      (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', selClass?.id] }))
       setEditItemId(clone.id)
     },
     onError: err => setEditLoadErr(translateApiError(err)),
@@ -2292,7 +2271,7 @@ export function CodificacionPage() {
   const deleteItemMut = useMutation({
     mutationFn: (id: number) => apiClient.delete(`/items/${id}`),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['items', selClass?.id] })
+      (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', selClass?.id] }))
       if (selItem?.id === delTarget?.row.id) setSelItem(null)
       setDelTarget(null); setDelApiErr(null)
     },
@@ -2528,7 +2507,7 @@ export function CodificacionPage() {
           segmentLabel={`${selSeg.code} — ${selSeg.name}`}
           familyLabel={`${selFam.code} — ${selFam.name}`}
           familyName={selFam.name}
-          onSaved={() => qc.invalidateQueries({ queryKey: ['items', selClass.id] })}
+          onSaved={() => (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', selClass.id] }))}
           onClose={() => setDupItemId(null)}
         />
       )}
@@ -2540,7 +2519,7 @@ export function CodificacionPage() {
           segmentLabel={`${selSeg.code} — ${selSeg.name}`}
           familyLabel={`${selFam.code} — ${selFam.name}`}
           familyName={selFam.name}
-          onSaved={() => qc.invalidateQueries({ queryKey: ['items', selClass.id] })}
+          onSaved={() => (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', selClass.id] }))}
           onClose={() => setEditItemId(null)}
         />
       )}
@@ -2549,7 +2528,7 @@ export function CodificacionPage() {
           open={!!editItemId && !renameOpen}
           item={editItemDetail}
           onClose={() => setEditItemId(null)}
-          onSaved={() => qc.invalidateQueries({ queryKey: ['items', selClass?.id] })}
+          onSaved={() => (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', selClass?.id] }))}
         />
       )}
 
@@ -2581,7 +2560,7 @@ export function CodificacionPage() {
             typeId={renameTarget.id}
             typeLabel={renameTarget.label}
             onSave={() => {
-              qc.invalidateQueries({ queryKey: ['items', renameTarget.id] })
+              (qc.invalidateQueries({ queryKey: ['items-index'] }), qc.invalidateQueries({ queryKey: ['items', renameTarget.id] }))
               qc.invalidateQueries({ queryKey: ['item-changes'] })
               closeRename()
             }}

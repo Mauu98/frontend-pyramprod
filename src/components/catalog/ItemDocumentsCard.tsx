@@ -13,27 +13,7 @@ import {
 } from '@/lib/desktop-job'
 import type { DesktopJobState } from '@/lib/desktop-job'
 import type { ItemDocument, ItemDocumentType } from '@/types/api.types'
-
-interface TypeInfo {
-  type: ItemDocumentType
-  ext: string
-  kind: string
-  /** Desktop program that opens the file; PDFs are opened by the browser instead. */
-  program?: string
-}
-
-const OFFICE_TYPES: TypeInfo[] = [
-  { type: 'PDF', ext: 'pdf', kind: 'PDF' },
-  { type: 'DOCX', ext: 'docx', kind: 'Word', program: 'Word' },
-  { type: 'XLSX', ext: 'xlsx', kind: 'Excel', program: 'Excel' },
-]
-
-const CAD_TYPES: TypeInfo[] = [
-  { type: 'DWG', ext: 'dwg', kind: 'AutoCAD', program: 'AutoCAD' },
-  { type: 'SLDPRT', ext: 'sldprt', kind: 'SolidWorks pieza', program: 'SolidWorks' },
-  { type: 'SLDASM', ext: 'sldasm', kind: 'SolidWorks ensamble', program: 'SolidWorks' },
-  { type: 'SLDDRW', ext: 'slddrw', kind: 'SolidWorks plano', program: 'SolidWorks' },
-]
+import { CAD_TYPES, OFFICE_TYPES, type TypeInfo } from '@/lib/item-document-types'
 
 const TOTAL_TYPES = OFFICE_TYPES.length + CAD_TYPES.length
 const BYTES_PER_KB = 1024
@@ -169,7 +149,7 @@ function DocumentTile({ info, doc, busy, opening, confirming, dropping, handlers
 }
 
 /** Progress and outcome of an "Abrir con ..." desktop job, with the install/download fallback. */
-function OpenStatus({ info, fullCode, state, installerError, onDownloadInstaller, onDownloadFile, onDismiss }: {
+export function OpenStatus({ info, fullCode, state, installerError, onDownloadInstaller, onDownloadFile, onDismiss }: {
   info: TypeInfo
   fullCode: string
   state: DesktopJobState

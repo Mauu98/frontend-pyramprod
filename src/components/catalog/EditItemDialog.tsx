@@ -61,6 +61,7 @@ export function EditItemDialog({ open, item, onClose, onSaved }: {
   const m = useMutation({
     mutationFn: (d: Record<string, unknown>) => apiClient.put(`/items/${item.id}`, d),
     onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['items-index'] })
       qc.invalidateQueries({ queryKey: ['item-detail', item.id] })
       qc.invalidateQueries({ queryKey: ['item-changes', item.id] })
       toast('Cambios guardados')

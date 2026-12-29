@@ -9,7 +9,11 @@ export type DesktopJobState =
   /** `link` is set once the job exists, so the UI can offer a manual retry with a fresh user click. */
   /** `slow` means the helper has not claimed the job after `slowHintMs`: the UI may suggest a fallback while still waiting. */
   | { phase: 'waiting'; claimed: boolean; link?: string; slow?: boolean }
-  | { phase: 'done'; resultCode: DesktopResultCode | null; message: string | null; detectedProducts: string[] }
+  | {
+      phase: 'done'; resultCode: DesktopResultCode | null; message: string | null; detectedProducts: string[]
+      /** Only reported by MIGRATE_FILES jobs. */
+      filesDone?: number; filesNotFound?: number; filesFailed?: number
+    }
   | { phase: 'notOpened' }
   | { phase: 'error'; error: unknown }
 
@@ -74,7 +78,10 @@ export function runDesktopJob(body: DesktopJobRequest, deps: DesktopJobRunnerDep
         emit({ phase: 'waiting', claimed: true, link })
       }
       if (job.status === 'DONE') {
-        finish({ phase: 'done', resultCode: job.resultCode, message: job.message, detectedProducts: job.detectedProducts ?? [] })
+        finish({
+          phase: 'done', resultCode: job.resultCode, message: job.message, detectedProducts: job.detectedProducts ?? [],
+          filesDone: job.filesDone ?? undefined, filesNotFound: job.filesNotFound ?? undefined, filesFailed: job.filesFailed ?? undefined,
+        })
         return
       }
       if (job.status === 'EXPIRED') {

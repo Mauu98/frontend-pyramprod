@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useSearch } from '@tanstack/react-router'
 import { ShoppingCart, Search, Plus, X, FileText, Truck, Receipt } from 'lucide-react'
 import { apiClient } from '@/lib/api-client'
 import { translateApiError } from '@/lib/api-error'
@@ -356,9 +357,9 @@ function QuotesTab({ supplier }: { supplier: Supplier }) {
 
 // ─── Compare Prices Tab ───────────────────────────────────────────────────────
 
-function ComparePricesTab() {
-  const [itemIdInput, setItemIdInput] = useState('')
-  const [searchItemId, setSearchItemId] = useState<number | null>(null)
+function ComparePricesTab({ initialItemId }: { initialItemId?: number }) {
+  const [itemIdInput, setItemIdInput] = useState(initialItemId ? String(initialItemId) : '')
+  const [searchItemId, setSearchItemId] = useState<number | null>(initialItemId ?? null)
 
   const { data: lines = [], isLoading } = useQuery<PriceComparisonLine[]>({
     queryKey: ['purchasing-compare', searchItemId],
@@ -1695,18 +1696,21 @@ function InvoicesTab() {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-type TopTab = 'proveedores' | 'ordenes' | 'remitos' | 'facturas'
+type TopTab = 'proveedores' | 'ordenes' | 'remitos' | 'facturas' | 'cotizaciones'
 
 const TOP_TAB_LABELS: Record<TopTab, string> = {
   proveedores: 'Proveedores',
   ordenes: 'Órdenes de Compra',
   remitos: 'Remitos',
   facturas: 'Facturas',
+  cotizaciones: 'Cotizaciones por artículo',
 }
 
 export function PurchasingPage() {
   const [selected, setSelected] = useState<Supplier | null>(null)
-  const [topTab, setTopTab] = useState<TopTab>('proveedores')
+  const { itemId } = useSearch({ from: '/app/purchasing' })
+  // Arriving with an item (from the Buscador) opens that item's quotations directly.
+  const [topTab, setTopTab] = useState<TopTab>(itemId ? 'cotizaciones' : 'proveedores')
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-[#f7f8fa]">
@@ -1741,7 +1745,7 @@ export function PurchasingPage() {
 
       {/* Top-level tab bar */}
       <div className="mx-6 mb-2 flex gap-1 border-b border-gray-200">
-        {(['proveedores', 'ordenes', 'remitos', 'facturas'] as TopTab[]).map(t => (
+        {(['proveedores', 'ordenes', 'remitos', 'facturas', 'cotizaciones'] as TopTab[]).map(t => (
           <button
             key={t}
             onClick={() => setTopTab(t)}
@@ -1756,6 +1760,7 @@ export function PurchasingPage() {
             {t === 'ordenes' && <FileText size={13} />}
             {t === 'remitos' && <Truck size={13} />}
             {t === 'facturas' && <Receipt size={13} />}
+            {t === 'cotizaciones' && <FileText size={13} />}
             {TOP_TAB_LABELS[t]}
           </button>
         ))}
@@ -1777,6 +1782,12 @@ export function PurchasingPage() {
       {topTab === 'remitos' && (
         <div className="mx-6 mb-6 min-h-0 flex-1 overflow-y-auto rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
           <DeliveryNotesTab />
+        </div>
+      )}
+
+      {topTab === 'cotizaciones' && (
+        <div className="mx-6 mb-6 min-h-0 flex-1 overflow-y-auto rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+          <ComparePricesTab key={itemId ?? 'none'} initialItemId={itemId} />
         </div>
       )}
 

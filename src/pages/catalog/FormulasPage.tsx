@@ -10,9 +10,10 @@ import { ExplosionCard } from '@/components/formulas/ExplosionCard'
 import { FormulaCard } from '@/components/formulas/FormulaCard'
 import { ItemImagePreview } from '@/components/formulas/ItemImagePreview'
 import { ItemSearchInput } from '@/components/formulas/ItemSearchInput'
+import { ReadOnlyRecipeWorkspace } from '@/components/formulas/ReadOnlyRecipeWorkspace'
 import { RecipeComponentsCard } from '@/components/formulas/RecipeComponentsCard'
 
-/** Recipes (BOM) workspace: open a product of segment 4, 5 or 8 and manage its components. */
+/** Recipes (BOM) workspace: segments 4, 5 and 8 are editable; any other item opens read-only with its destinations. */
 export function FormulasPage() {
   const { itemId } = useSearch({ from: '/app/formulas' })
   const navigate = useNavigate()
@@ -43,12 +44,11 @@ export function FormulasPage() {
             key={itemId ?? 'none'}
             selected={null}
             onSelect={r => { if (r) open(r.id) }}
-            ariaLabel="Buscar producto"
-            placeholder="Buscar producto (segmentos 4, 5 y 8)..."
-            filter={r => canHaveRecipe(r.fullCode)}
+            ariaLabel="Buscar artículo"
+            placeholder="Buscar artículo por código o nombre..."
           />
         </div>
-        {isRecipeOwner && item && (
+        {item && (
           <>
             <span className="rounded-lg bg-[#F2F4F7] px-3 py-1.5 font-mono text-[13px] font-bold text-[#344054]">
               {item.fullCode} <span className="font-sans font-semibold">{item.fullName}</span>
@@ -80,15 +80,15 @@ export function FormulasPage() {
       <div className="flex-1 overflow-y-auto px-6 py-6">
         <div className="mx-auto max-w-[1280px]">
           {itemId === undefined ? (
-            <Placeholder text="Buscá un producto de los segmentos 4, 5 u 8 para abrir su receta." />
+            <Placeholder text="Buscá un artículo para abrir su receta. Los segmentos 4, 5 y 8 se pueden editar; el resto se muestra en solo lectura." />
           ) : isLoading ? (
             <Placeholder text="Cargando receta..." />
           ) : isError || !item ? (
             <Placeholder text="No se encontró el artículo." />
-          ) : !isRecipeOwner ? (
-            <Placeholder text="Este artículo no puede tener receta: solo los segmentos 4, 5 y 8." />
-          ) : (
+          ) : isRecipeOwner ? (
             <RecipeWorkspace key={item.id} product={{ id: item.id, code: item.fullCode, name: item.fullName }} />
+          ) : (
+            <ReadOnlyRecipeWorkspace key={item.id} product={{ id: item.id, code: item.fullCode, name: item.fullName }} />
           )}
         </div>
       </div>
